@@ -1,0 +1,46 @@
+/* components/empty-state/empty-state.wxss */
+
+.empty-state-container {
+  text-align: center;
+  padding: 80rpx 30rpx;
+  background: #ffffff;
+  border-radius: 16rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
+}
+
+.empty-icon {
+  width: 120rpx;
+  height: 120rpx;
+  margin: 0 auto 30rpx;
+  opacity: 0.5;
+}
+
+.empty-text {
+  display: block;
+  font-size: 28rpx;
+  color: #999999;
+  margin-bottom: 16rpx;
+}
+
+.empty-desc {
+  display: block;
+  font-size: 24rpx;
+  color: #cccccc;
+  margin-bottom: 40rpx;
+  line-height: 1.5;
+}
+
+.empty-action {
+  background: var(--primary-color, #1890ff);
+  color: #ffffff;
+  border: none;
+  border-radius: 24rpx;
+  padding: 20rpx 40rpx;
+  font-size: 28rpx;
+  transition: all 0.3s ease;
+}
+
+.empty-action:active {
+  background: #096dd9;
+  transform: translateY(-2rpx);
+}

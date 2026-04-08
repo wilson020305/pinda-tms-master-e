@@ -1,0 +1,11 @@
+server:
+  port: 8197
+spring:
+  application:
+    name: pd-signature
+  profiles:
+    active: local
+  cloud:
+    nacos:
+      config:
+        enabled: false

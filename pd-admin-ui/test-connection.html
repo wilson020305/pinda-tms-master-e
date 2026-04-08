@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TMS前后端连接测试</title>
+    <style>
+        body { font-family: 'Microsoft YaHei', Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ddd; border-radius: 5px; }
+        .test-button { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin: 5px; }
+        .result { margin-top: 10px; padding: 10px; border-radius: 5px; white-space: pre-wrap; font-family: monospace; }
+        .success { background: #d4edda; border: 1px solid #c3e6cb; color: #155724; }
+        .error { background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+        .info { background: #d1ecf1; border: 1px solid #bee5eb; color: #0c5460; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 TMS前后端连接测试工具</h1>
+        
+        <div class="test-section">
+            <h3>📊 系统状态检查</h3>
+            <button class="test-button" onclick="checkSystemStatus()">检查系统状态</button>
+            <div id="systemStatus" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🔗 后端直接连接测试</h3>
+            <button class="test-button" onclick="testBackendDirect()">测试后端直接连接</button>
+            <div id="backendDirect" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🌐 前端代理连接测试</h3>
+            <button class="test-button" onclick="testFrontendProxy()">测试前端代理</button>
+            <div id="frontendProxy" class="result"></div>
+        </div>
+    </div>
+
+    <script>
+        function log(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            element.innerHTML = message;
+            element.className = `result ${type}`;
+        }
+
+        async function checkSystemStatus() {
+            log('systemStatus', '正在检查系统状态...', 'info');
+            try {
+                const response = await fetch('/api/');
+                if (response.ok) {
+                    const data = await response.json();
+                    log('systemStatus', `✅ 后端服务正常\n状态码: ${response.status}\n响应数据: ${JSON.stringify(data, null, 2)}`, 'success');
+                } else {
+                    log('systemStatus', `❌ 后端服务异常\n状态码: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                log('systemStatus', `❌ 连接失败\n错误: ${error.message}`, 'error');
+            }
+        }
+
+        async function testBackendDirect() {
+            log('backendDirect', '正在测试后端直接连接...', 'info');
+            try {
+                const response = await fetch('http://localhost:8191/tms-api/');
+                if (response.ok) {
+                    const data = await response.json();
+                    log('backendDirect', `✅ 后端直接连接成功\n状态码: ${response.status}\n响应数据: ${JSON.stringify(data, null, 2)}`, 'success');
+                } else {
+                    log('backendDirect', `❌ 后端直接连接失败\n状态码: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                log('backendDirect', `❌ 直接连接失败\n错误: ${error.message}`, 'error');
+            }
+        }
+
+        async function testFrontendProxy() {
+            log('frontendProxy', '正在测试前端代理连接...', 'info');
+            try {
+                const response = await fetch('/api/');
+                if (response.ok) {
+                    const data = await response.json();
+                    log('frontendProxy', `✅ 前端代理连接成功\n状态码: ${response.status}\n响应数据: ${JSON.stringify(data, null, 2)}`, 'success');
+                } else {
+                    log('frontendProxy', `❌ 前端代理连接失败\n状态码: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                log('frontendProxy', `❌ 代理连接失败\n错误: ${error.message}`, 'error');
+            }
+        }
+
+        // 页面加载完成后自动运行测试
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                checkSystemStatus();
+                testBackendDirect();
+                testFrontendProxy();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

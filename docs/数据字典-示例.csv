@@ -1,0 +1,13 @@
+表,字段,类型,主键/外键,约束,说明
+pd_order,id,varchar(50),PK,NOT NULL,订单ID
+pd_order,order_no,varchar(50),,NOT NULL,订单编号
+pd_order,order_type,int,,DEFAULT 1,订单类型
+pd_order,create_time,datetime,,DEFAULT CURRENT_TIMESTAMP,下单时间
+pd_waybill,id,varchar(32),PK,NOT NULL,运单ID
+pd_waybill,order_id,varchar(32),FK->pd_order.id,NOT NULL,关联订单
+pd_waybill,vehicle_id,varchar(32),FK->pd_vehicle.id,,车辆
+pd_waybill,driver_id,varchar(32),FK->pd_driver.id,,司机
+pd_partner,id,bigint,PK,NOT NULL,合作伙伴ID
+pd_partner,partner_code,varchar(50),,NOT NULL,合作伙伴编码
+pd_partner,partner_name,varchar(100),,NOT NULL,合作伙伴名称
+

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itheima.pinda.mapper.PartnerMapper">
+
+    <!-- 分页查询合作伙伴列表 -->
+    <select id="selectPartnerPage" resultType="com.itheima.pinda.vo.PartnerVO">
+        SELECT
+            id,
+            partner_code AS partnerCode,
+            partner_name AS partnerName,
+            partner_type AS partnerType,
+            contact_person AS contactPerson,
+            contact_phone AS contactPhone,
+            contact_email AS contactEmail,
+            status,
+            credit_level AS creditLevel,
+            create_time AS createTime,
+            update_time AS lastActiveTime,
+            CONCAT(IFNULL(province, ''), IFNULL(city, ''), IFNULL(district, ''), IFNULL(address_detail, '')) AS fullAddress
+        FROM pd_partner
+        <where>
+            is_deleted = 0
+            <if test="query.partnerType != null">
+                AND partner_type = #{query.partnerType}
+            </if>
+            <if test="query.status != null">
+                AND status = #{query.status}
+            </if>
+            <if test="query.creditLevel != null and query.creditLevel != ''">
+                AND credit_level = #{query.creditLevel}
+            </if>
+            <if test="query.province != null and query.province != ''">
+                AND province = #{query.province}
+            </if>
+            <if test="query.city != null and query.city != ''">
+                AND city = #{query.city}
+            </if>
+            <if test="query.keyword != null and query.keyword != ''">
+                AND (
+                    partner_name LIKE CONCAT('%', #{query.keyword}, '%')
+                    OR contact_person LIKE CONCAT('%', #{query.keyword}, '%')
+                    OR contact_phone LIKE CONCAT('%', #{query.keyword}, '%')
+                )
+            </if>
+            <if test="query.startTime != null and query.startTime != ''">
+                AND create_time &gt;= #{query.startTime}
+            </if>
+            <if test="query.endTime != null and query.endTime != ''">
+                AND create_time &lt;= #{query.endTime}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 批量更新合作伙伴状态 -->
+    <update id="batchUpdateStatus">
+        UPDATE pd_partner
+        SET status = #{status},
+            update_user_id = #{updateUserId},
+            update_time = NOW()
+        WHERE is_deleted = 0
+          AND id IN
+        <foreach collection="partnerIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+</mapper>
+

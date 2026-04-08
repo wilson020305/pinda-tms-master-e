@@ -1,0 +1,184 @@
+# 测试环境配置文件
+spring:
+  profiles:
+    active: test
+  
+  # 数据源配置
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password: 
+    
+  # H2数据库配置
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      
+  # JPA配置
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+        format_sql: true
+        
+  # MyBatis-Plus配置
+  mybatis-plus:
+    configuration:
+      log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+      map-underscore-to-camel-case: true
+    global-config:
+      db-config:
+        id-type: auto
+        logic-delete-field: deleted
+        logic-delete-value: 1
+        logic-not-delete-value: 0
+        
+  # 缓存配置
+  cache:
+    type: simple
+    
+  # 日志配置
+  logging:
+    level:
+      com.itheima.pinda: DEBUG
+      org.springframework.security: DEBUG
+      org.springframework.web: DEBUG
+    pattern:
+      console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+      
+# 测试配置
+test:
+  # 测试数据配置
+  data:
+    # 是否初始化测试数据
+    init: true
+    # 测试数据文件路径
+    file: classpath:test-data.sql
+    
+  # Mock配置
+  mock:
+    # 是否启用Mock
+    enabled: true
+    # Mock超时时间
+    timeout: 5000
+    
+# 应用配置
+pinda:
+  # 应用名称
+  name: pd-auth-server-test
+  # 应用版本
+  version: 1.0.0-test
+  
+  # 数据库配置
+  database:
+    # 数据库类型
+    type: h2
+    # 是否显示SQL
+    show-sql: true
+    
+  # 缓存配置
+  cache:
+    # 缓存类型
+    type: simple
+    # 缓存过期时间
+    expire: 3600
+    
+  # 安全配置
+  security:
+    # 是否启用安全
+    enabled: false
+    # JWT密钥
+    jwt:
+      secret: test-secret-key
+      expiration: 86400000
+      
+  # 文件上传配置
+  file:
+    # 上传路径
+    upload-path: ./uploads/test
+    # 最大文件大小
+    max-size: 10MB
+    
+  # 邮件配置
+  mail:
+    # 是否启用邮件
+    enabled: false
+    # SMTP主机
+    host: localhost
+    # SMTP端口
+    port: 587
+    # 用户名
+    username: test@example.com
+    # 密码
+    password: test-password
+    
+  # 短信配置
+  sms:
+    # 是否启用短信
+    enabled: false
+    # 短信服务商
+    provider: aliyun
+    # 访问密钥
+    access-key: test-access-key
+    # 访问密钥ID
+    access-key-id: test-access-key-id
+    
+  # 第三方服务配置
+  third-party:
+    # 微信配置
+    wechat:
+      # 是否启用微信
+      enabled: false
+      # 应用ID
+      app-id: test-app-id
+      # 应用密钥
+      app-secret: test-app-secret
+      
+    # 支付宝配置
+    alipay:
+      # 是否启用支付宝
+      enabled: false
+      # 应用ID
+      app-id: test-app-id
+      # 私钥
+      private-key: test-private-key
+      # 公钥
+      public-key: test-public-key
+      
+# 服务器配置
+server:
+  # 端口
+  port: 0
+  # 上下文路径
+  servlet:
+    context-path: /test
+  
+# 管理端点配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+      
+# 测试工具配置
+testcontainers:
+  # 是否启用测试容器
+  enabled: false
+  # 数据库镜像
+  database:
+    image: postgres:13
+    environment:
+      POSTGRES_DB: testdb
+      POSTGRES_USER: testuser
+      POSTGRES_PASSWORD: testpass
+    ports:
+      - "5432:5432"
+

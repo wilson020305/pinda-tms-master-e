@@ -1,0 +1,10 @@
+- [ ] ROLE_OPS 登录后仅可见订单管理、运输调度、基础管理、费用计算相关菜单
+- [ ] ROLE_OPS 登录后看不到客户管理、报表管理、货物主数据、系统管理菜单
+- [ ] ROLE_OPS 在订单页可见新建/编辑/批量确认/批量调度/生命周期按钮
+- [ ] ROLE_OPS 访问 /report/performance、/customer/list、/system/user 被拦截到 401
+- [ ] ROLE_BUSI_ADMIN 登录后可见客户列表、报表管理、货物模板维护、复杂调度与异常仲裁入口
+- [ ] ROLE_BUSI_ADMIN 在客户列表可见审核通过/拒绝，不可见系统管理按钮
+- [ ] ROLE_BUSI_ADMIN 访问 /system/user、/system/role、/system/permission 被拦截到 401
+- [ ] ROLE_SYS_ADMIN 登录后可见全部菜单与全部按钮
+- [ ] ROLE_SYS_ADMIN 能直接访问任意业务与系统路由且无按钮缺失
+- [ ] 三角色分别验证后无越权访问与无功能缺失

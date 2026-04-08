@@ -1,0 +1,96 @@
+server:
+  port: 8161
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: pd-web-manager
+
+  # 数据源配置（本地开发）
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/pinda_tms?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+
+  # Redis配置（本地开发）
+  redis:
+    host: 192.168.0.188
+    port: 6379
+    password:
+    database: 0
+    timeout: 10000ms
+    lettuce:
+      pool:
+        max-active: 8
+        max-wait: -1ms
+        max-idle: 8
+        min-idle: 0
+
+  # JPA配置
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
+
+# MyBatis Plus配置
+mybatis-plus:
+  mapper-locations: classpath*:mapper/*.xml
+  type-aliases-package: com.itheima.pinda.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    call-setters-on-nulls: true
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# 日志配置
+logging:
+  level:
+    root: info
+    com.itheima.pinda: debug
+    org.springframework.web: debug
+  pattern:
+    console: '%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n'
+
+# Swagger配置
+swagger:
+  title: TMS运输管理系统 - Web管理后台API
+  description: 品达物流TMS系统Web管理后台接口文档
+  version: 1.0.0
+  base-package: com.itheima.pinda.controller
+
+
+# Ribbon 静态服务配置（本地直连模式）
+pd-work:
+  ribbon:
+    listOfServers: localhost:8192
+    NFLoadBalancerRuleClassName: com.netflix.loadbalancer.RandomRule
+    NIWSServerListClassName: com.netflix.loadbalancer.ConfigurationBasedServerList
+
+pd-oms:
+  ribbon:
+    listOfServers: localhost:8187
+    NFLoadBalancerRuleClassName: com.netflix.loadbalancer.RandomRule
+    NIWSServerListClassName: com.netflix.loadbalancer.ConfigurationBasedServerList
+
+pd-aggregation:
+  ribbon:
+    listOfServers: localhost:8191
+    NFLoadBalancerRuleClassName: com.netflix.loadbalancer.RandomRule
+    NIWSServerListClassName: com.netflix.loadbalancer.ConfigurationBasedServerList
+    # 禁用Eureka服务发现
+    eureka:
+      enabled: false
+    # 健康检查配置
+    ServerListRefreshInterval: 15000
+    # 连接超时配置
+    ConnectTimeout: 3000
+    ReadTimeout: 60000

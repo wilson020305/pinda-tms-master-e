@@ -1,0 +1,86 @@
+<!--pages/login/login.wxml-->
+<view class="container">
+  <!-- 顶部装饰 -->
+  <view class="header-decoration"></view>
+
+  <!-- Logo区域 -->
+  <view class="logo-section">
+    <view class="logo-icon">🚛</view>
+    <text class="app-name">TMS运输管理</text>
+    <text class="app-desc">智能物流·高效运输</text>
+  </view>
+
+  <!-- 登录卡片 -->
+  <view class="login-card">
+    <view class="card-header">
+      <text class="card-title">账号登录</text>
+    </view>
+
+    <!-- 登录表单 -->
+    <view class="form-section">
+      <view class="input-item">
+        <view class="input-icon">👤</view>
+        <input
+          class="input-field"
+          type="text"
+          placeholder="请输入用户名"
+          value="{{username}}"
+          bindinput="onUsernameInput"
+        />
+      </view>
+
+      <view class="input-item">
+        <view class="input-icon">🔒</view>
+        <input
+          class="input-field"
+          type="password"
+          placeholder="请输入密码"
+          value="{{password}}"
+          bindinput="onPasswordInput"
+        />
+      </view>
+
+      <button
+        class="login-btn"
+        bindtap="handleLogin"
+        loading="{{isLoading}}"
+        disabled="{{isLoading}}"
+      >
+        <text class="btn-text">{{isLoading ? '登录中...' : '立即登录'}}</text>
+      </button>
+    </view>
+
+    <!-- 快速登录 -->
+    <view class="quick-login">
+      <view class="quick-title">
+        <view class="line"></view>
+        <text class="title-text">快速体验</text>
+        <view class="line"></view>
+      </view>
+      <view class="demo-accounts">
+        <view class="demo-item" data-type="customer" bindtap="useDemoAccount">
+          <view class="demo-avatar">👨‍💼</view>
+          <text class="demo-name">普通客户</text>
+          <text class="demo-desc">customer/123456</text>
+        </view>
+        <view class="demo-item" data-type="manager" bindtap="useDemoAccount">
+          <view class="demo-avatar">👩‍💼</view>
+          <text class="demo-name">客户经理</text>
+          <text class="demo-desc">manager/123456</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- API模式切换 -->
+  <view class="api-mode-switch">
+    <text class="mode-label">API模式：</text>
+    <text class="mode-status">{{useRealApi ? '真实API' : '模拟API'}}</text>
+    <button class="switch-btn" bindtap="toggleApiMode" size="mini">切换</button>
+  </view>
+
+  <!-- 底部信息 -->
+  <view class="footer">
+    <text class="footer-text">© 2025 品达物流科技</text>
+  </view>
+</view>

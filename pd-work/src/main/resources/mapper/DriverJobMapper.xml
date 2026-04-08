@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itheima.pinda.mapper.DriverJobMapper">
+    <select id="findByPage" resultType="com.itheima.pinda.DTO.DriverJobDTO"
+            parameterType="com.itheima.pinda.DTO.AppDriverQueryDTO">
+        SELECT
+            dj.id,
+            dj.start_agency_id AS startAgencyId,
+            dj.end_agency_id AS endAgencyId,
+            dj.status,
+            dj.driver_id AS driverId,
+            dj.task_transport_id AS taskTransportId,
+            dj.start_handover AS startHandover,
+            dj.finish_handover AS finishHandover,
+            dj.plan_departure_time AS planDepartureTime,
+            dj.actual_departure_time AS actualDepartureTime,
+            dj.plan_arrival_time AS planArrivalTime,
+            dj.actual_arrival_time AS actualArrivalTime,
+            dj.create_time AS createTime
+        FROM pd_driver_job dj
+        <where>
+            dj.is_deleted = 0
+            <if test="params.driverId != null and params.driverId != ''">
+                AND dj.driver_id = #{params.driverId}
+            </if>
+            <if test="params.status != null">
+                AND dj.status = #{params.status}
+            </if>
+            <if test="params.keyword != null and params.keyword != ''">
+                AND (dj.start_handover LIKE CONCAT('%', #{params.keyword}, '%')
+                     OR dj.finish_handover LIKE CONCAT('%', #{params.keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY dj.create_time DESC
+    </select>
+</mapper>

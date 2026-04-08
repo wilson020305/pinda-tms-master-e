@@ -1,0 +1,252 @@
+// Element UI 样式覆盖
+
+// 按钮样式
+.el-button {
+  border-radius: 3px !important;
+  
+  &.el-button--primary {
+    background-color: $--color-primary;
+    border-color: $--color-primary;
+    
+    &:hover,
+    &:focus {
+      background-color: lighten($--color-primary, 10%);
+      border-color: lighten($--color-primary, 10%);
+    }
+  }
+  
+  &.el-button--success {
+    background-color: $--color-success;
+    border-color: $--color-success;
+    
+    &:hover,
+    &:focus {
+      background-color: lighten($--color-success, 10%);
+      border-color: lighten($--color-success, 10%);
+    }
+  }
+  
+  &.el-button--warning {
+    background-color: $--color-warning;
+    border-color: $--color-warning;
+    
+    &:hover,
+    &:focus {
+      background-color: lighten($--color-warning, 10%);
+      border-color: lighten($--color-warning, 10%);
+    }
+  }
+  
+  &.el-button--danger {
+    background-color: $--color-danger;
+    border-color: $--color-danger;
+    
+    &:hover,
+    &:focus {
+      background-color: lighten($--color-danger, 10%);
+      border-color: lighten($--color-danger, 10%);
+    }
+  }
+}
+
+// 输入框样式
+.el-input {
+  .el-input__inner {
+    border-radius: 3px !important;
+    font-size: 0.85rem !important;
+    
+    &:focus {
+      border-color: $--color-primary;
+    }
+  }
+}
+
+// 选择器样式
+.el-select {
+  .el-input__inner {
+    border-radius: 3px !important;
+  }
+}
+
+// 表格样式
+.el-table {
+  border-radius: 4px;
+  overflow: hidden;
+  
+  .el-table__header-wrapper {
+    .el-table__header {
+      th {
+        background-color: #f5f7fa;
+        color: #606266;
+        font-weight: 500;
+        font-size: 13px;
+        border-bottom: 1px solid #ebeef5;
+      }
+    }
+  }
+  
+  .el-table__body-wrapper {
+    .el-table__body {
+      tr {
+        &:hover {
+          background-color: #f5f7fa;
+        }
+        
+        td {
+          border-bottom: 1px solid #ebeef5;
+          padding: 12px 0;
+        }
+      }
+    }
+  }
+}
+
+// 分页样式
+.el-pagination {
+  text-align: center;
+  margin-top: 20px;
+  
+  .el-pager li {
+    border-radius: 3px;
+    
+    &.active {
+      background-color: $--color-primary;
+      color: white;
+    }
+  }
+}
+
+// 弹窗样式
+.el-dialog {
+  border-radius: 6px;
+  overflow: hidden;
+  
+  .el-dialog__header {
+    background-color: #f5f7fa;
+    padding: 20px;
+    border-bottom: 1px solid #ebeef5;
+    
+    .el-dialog__title {
+      font-size: 16px;
+      font-weight: 500;
+      color: #303133;
+    }
+  }
+  
+  .el-dialog__body {
+    padding: 20px;
+  }
+  
+  .el-dialog__footer {
+    padding: 20px;
+    border-top: 1px solid #ebeef5;
+    text-align: right;
+    background-color: #f5f7fa;
+  }
+}
+
+// 表单样式
+.el-form {
+  .el-form-item {
+    margin-bottom: 20px;
+    
+    .el-form-item__label {
+      font-weight: 500;
+      color: #606266;
+    }
+    
+    .el-form-item__content {
+      .el-form-item__error {
+        color: $--color-danger;
+        font-size: 12px;
+        line-height: 1;
+        padding-top: 4px;
+        position: absolute;
+        top: 100%;
+        left: 0;
+      }
+    }
+  }
+}
+
+// 卡片样式
+.el-card {
+  border-radius: 6px;
+  border: 1px solid #ebeef5;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  
+  .el-card__header {
+    padding: 15px 20px;
+    border-bottom: 1px solid #ebeef5;
+    background-color: #f5f7fa;
+    
+    .el-card__title {
+      font-size: 16px;
+      font-weight: 500;
+      color: #303133;
+    }
+  }
+  
+  .el-card__body {
+    padding: 20px;
+  }
+}
+
+// 标签页样式
+.el-tabs {
+  .el-tabs__header {
+    border-bottom: 1px solid #ebeef5;
+    
+    .el-tabs__nav-wrap {
+      .el-tabs__nav-scroll {
+        .el-tabs__nav {
+          .el-tabs__item {
+            font-size: 14px;
+            color: #606266;
+            
+            &.is-active {
+              color: $--color-primary;
+            }
+            
+            &:hover {
+              color: $--color-primary;
+            }
+          }
+        }
+      }
+    }
+  }
+  
+  .el-tabs__content {
+    padding: 20px 0;
+  }
+}
+
+// 消息提示样式
+.el-message {
+  border-radius: 4px;
+  
+  &.el-message--success {
+    background-color: #f0f9ff;
+    border-color: #b3d8ff;
+    color: $--color-success;
+  }
+  
+  &.el-message--warning {
+    background-color: #fdf6ec;
+    border-color: #f5dab1;
+    color: $--color-warning;
+  }
+  
+  &.el-message--error {
+    background-color: #fef0f0;
+    border-color: #fbc4c4;
+    color: $--color-danger;
+  }
+  
+  &.el-message--info {
+    background-color: #f4f4f5;
+    border-color: #d3d4d6;
+    color: $--color-info;
+  }
+}

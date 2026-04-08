@@ -1,0 +1,17 @@
+| 角色编码 | 角色值 | 功能键 | 功能名称 | 类型 | 路由 | 权限码 | 动作码 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| ROLE_OPS | business_user | MENU_ORDER | 订单录入/编辑 | MENU | /order/list | order:view | - |
+| ROLE_OPS | business_user | BTN_ORDER_CREATE | 订单录入 | BUTTON | /order/list | order:create | order.create |
+| ROLE_OPS | business_user | BTN_ORDER_EDIT | 订单编辑 | BUTTON | /order/list | order:update | order.edit |
+| ROLE_OPS | business_user | MENU_ASSIGN | 车辆司机指派 | MENU | /transport/dispatch | order:assign | order.batch.dispatch |
+| ROLE_OPS | business_user | BTN_DISPATCH_CONFIRM | 发车登记 | BUTTON | /order/list | order:dispatch:confirm | order.batch.confirm |
+| ROLE_OPS | business_user | BTN_RECEIPT_REGISTER | 回单登记 | BUTTON | /order/list | order:receipt:register | order.lifecycle |
+| ROLE_OPS | business_user | MENU_BILLING_BASE | 基础费用录入 | MENU | /billing/calculation | billing:calculation:view | - |
+| ROLE_BUSI_ADMIN | business_admin | MENU_CUSTOMER_REVIEW | 客户档案终审 | MENU | /customer/list | customer:review:approve | - |
+| ROLE_BUSI_ADMIN | business_admin | BTN_CUSTOMER_REVIEW_APPROVE | 客户终审通过/拒绝 | BUTTON | /customer/list | customer:review:approve | - |
+| ROLE_BUSI_ADMIN | business_admin | MENU_PRICING_RATE | 运价费率维护 | MENU | /billing/reconciliation | pricing:rate:manage | - |
+| ROLE_BUSI_ADMIN | business_admin | MENU_CARGO_TEMPLATE | 货物模板维护 | MENU | /cargo/category | pricing:cargo:template:manage | - |
+| ROLE_BUSI_ADMIN | business_admin | MENU_COMPLEX_DISPATCH | 复杂订单调度 | MENU | /transport/dispatch | transport:dispatch:view | - |
+| ROLE_BUSI_ADMIN | business_admin | MENU_EXCEPTION_ARBITRATION | 异常仲裁 | MENU | /transport/geofence | transport:exception:handle | - |
+| ROLE_BUSI_ADMIN | business_admin | MENU_OPERATION_REPORT | 运营报表 | MENU | /report/performance | report:view | - |
+| ROLE_SYS_ADMIN | system_admin | MENU_ALL | 全部菜单与按钮权限 | MENU | * | *:*:* | * |

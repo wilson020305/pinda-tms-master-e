@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>剩余5张数据表结构</title>
+  <style>
+    body {
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      margin: 24px;
+      color: #111;
+    }
+    h1 {
+      text-align: center;
+      font-size: 26px;
+      margin-bottom: 28px;
+    }
+    h2 {
+      font-size: 30px;
+      margin: 20px 0 8px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .desc {
+      font-size: 30px;
+      margin: 12px 0 6px;
+    }
+    .caption {
+      text-align: center;
+      font-size: 42px;
+      font-weight: 600;
+      margin: 2px 0 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 26px;
+      table-layout: fixed;
+      border-top: 2px solid #111;
+      border-bottom: 2px solid #111;
+    }
+    th, td {
+      border: 1px solid #bbb;
+      padding: 8px 10px;
+      text-align: center;
+      word-break: break-all;
+      font-size: 24px;
+    }
+    th {
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <h1>数据库表结构（剩余5张）</h1>
+
+  <div class="desc">（8）司机信息表：用于存放司机档案信息。</div>
+  <div class="caption">表 4-8 司机信息表</div>
+  <table>
+    <thead>
+      <tr>
+        <th>字段名称</th><th>是否自增</th><th>字段说明</th><th>是否只读</th><th>字段长度</th><th>是否可为空</th><th>数据类型</th><th>是否主键</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>id</td><td>TRUE</td><td>司机id</td><td>FALSE</td><td>20</td><td>FALSE</td><td>BIGINT</td><td>TRUE</td></tr>
+      <tr><td>name</td><td>FALSE</td><td>司机姓名</td><td>FALSE</td><td>50</td><td>FALSE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>id_number</td><td>FALSE</td><td>身份证号（唯一）</td><td>FALSE</td><td>18</td><td>FALSE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>driver_license_number</td><td>FALSE</td><td>驾驶证号（唯一）</td><td>FALSE</td><td>50</td><td>FALSE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>driver_license_type</td><td>FALSE</td><td>驾驶证类型</td><td>FALSE</td><td>20</td><td>FALSE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>phone</td><td>FALSE</td><td>手机号（唯一）</td><td>FALSE</td><td>11</td><td>FALSE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>fleet_id</td><td>FALSE</td><td>所属车队id</td><td>FALSE</td><td>20</td><td>TRUE</td><td>BIGINT</td><td>FALSE</td></tr>
+      <tr><td>status</td><td>FALSE</td><td>状态（ACTIVE/INACTIVE/SUSPENDED）</td><td>FALSE</td><td>20</td><td>FALSE</td><td>VARCHAR</td><td>FALSE</td></tr>
+    </tbody>
+  </table>
+
+  <div class="desc">（9）运单信息表：用于存放运输环节运单信息。</div>
+  <div class="caption">表 4-9 运单信息表</div>
+  <table>
+    <thead>
+      <tr>
+        <th>字段名称</th><th>是否自增</th><th>字段说明</th><th>是否只读</th><th>字段长度</th><th>是否可为空</th><th>数据类型</th><th>是否主键</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>id</td><td>FALSE</td><td>运单id</td><td>FALSE</td><td>50</td><td>FALSE</td><td>VARCHAR</td><td>TRUE</td></tr>
+      <tr><td>order_id</td><td>FALSE</td><td>订单id</td><td>FALSE</td><td>50</td><td>TRUE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>status</td><td>FALSE</td><td>运单状态</td><td>FALSE</td><td>11</td><td>TRUE</td><td>INT</td><td>FALSE</td></tr>
+      <tr><td>scheduling_status</td><td>FALSE</td><td>调度状态</td><td>FALSE</td><td>11</td><td>TRUE</td><td>INT</td><td>FALSE</td></tr>
+      <tr><td>create_time</td><td>FALSE</td><td>创建时间</td><td>TRUE</td><td>19</td><td>TRUE</td><td>DATETIME</td><td>FALSE</td></tr>
+      <tr><td>update_time</td><td>FALSE</td><td>更新时间</td><td>TRUE</td><td>19</td><td>TRUE</td><td>DATETIME</td><td>FALSE</td></tr>
+      <tr><td>create_user</td><td>FALSE</td><td>创建人</td><td>FALSE</td><td>50</td><td>TRUE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>is_deleted</td><td>FALSE</td><td>删除标记</td><td>FALSE</td><td>11</td><td>TRUE</td><td>INT</td><td>FALSE</td></tr>
+    </tbody>
+  </table>
+
+  <div class="desc">（10）运输任务表：用于存放运输执行任务。</div>
+  <div class="caption">表 4-10 运输任务表</div>
+  <table>
+    <thead>
+      <tr>
+        <th>字段名称</th><th>是否自增</th><th>字段说明</th><th>是否只读</th><th>字段长度</th><th>是否可为空</th><th>数据类型</th><th>是否主键</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>id</td><td>TRUE</td><td>任务id</td><td>FALSE</td><td>20</td><td>FALSE</td><td>BIGINT</td><td>TRUE</td></tr>
+      <tr><td>task_no</td><td>FALSE</td><td>任务编号（唯一）</td><td>FALSE</td><td>50</td><td>FALSE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>transport_line_id</td><td>FALSE</td><td>线路id</td><td>FALSE</td><td>20</td><td>TRUE</td><td>BIGINT</td><td>FALSE</td></tr>
+      <tr><td>vehicle_id</td><td>FALSE</td><td>车辆id</td><td>FALSE</td><td>20</td><td>TRUE</td><td>BIGINT</td><td>FALSE</td></tr>
+      <tr><td>driver_id</td><td>FALSE</td><td>司机id</td><td>FALSE</td><td>20</td><td>TRUE</td><td>BIGINT</td><td>FALSE</td></tr>
+      <tr><td>planned_start_time</td><td>FALSE</td><td>计划发车时间</td><td>FALSE</td><td>19</td><td>TRUE</td><td>DATETIME</td><td>FALSE</td></tr>
+      <tr><td>planned_arrival_time</td><td>FALSE</td><td>计划到达时间</td><td>FALSE</td><td>19</td><td>TRUE</td><td>DATETIME</td><td>FALSE</td></tr>
+      <tr><td>task_status</td><td>FALSE</td><td>任务状态（1待执行/2执行中/3已完成/4异常）</td><td>FALSE</td><td>11</td><td>TRUE</td><td>INT</td><td>FALSE</td></tr>
+    </tbody>
+  </table>
+
+  <div class="desc">（11）车辆司机分配关系表：用于记录车辆与司机的分配历史（关系表）。</div>
+  <div class="caption">表 4-11 车辆司机分配关系表</div>
+  <table>
+    <thead>
+      <tr>
+        <th>字段名称</th><th>是否自增</th><th>字段说明</th><th>是否只读</th><th>字段长度</th><th>是否可为空</th><th>数据类型</th><th>是否主键</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>id</td><td>TRUE</td><td>关系id</td><td>FALSE</td><td>20</td><td>FALSE</td><td>BIGINT</td><td>TRUE</td></tr>
+      <tr><td>vehicle_id</td><td>FALSE</td><td>车辆id</td><td>FALSE</td><td>20</td><td>FALSE</td><td>BIGINT</td><td>FALSE</td></tr>
+      <tr><td>driver_id</td><td>FALSE</td><td>司机id</td><td>FALSE</td><td>20</td><td>FALSE</td><td>BIGINT</td><td>FALSE</td></tr>
+      <tr><td>assignment_date</td><td>FALSE</td><td>分配时间</td><td>FALSE</td><td>19</td><td>FALSE</td><td>DATETIME</td><td>FALSE</td></tr>
+      <tr><td>unassignment_date</td><td>FALSE</td><td>取消分配时间</td><td>FALSE</td><td>19</td><td>TRUE</td><td>DATETIME</td><td>FALSE</td></tr>
+      <tr><td>assignment_type</td><td>FALSE</td><td>分配类型（MANUAL/AUTO）</td><td>FALSE</td><td>20</td><td>FALSE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>status</td><td>FALSE</td><td>关系状态（ACTIVE/INACTIVE）</td><td>FALSE</td><td>20</td><td>FALSE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>remark</td><td>FALSE</td><td>备注</td><td>FALSE</td><td>500</td><td>TRUE</td><td>VARCHAR</td><td>FALSE</td></tr>
+    </tbody>
+  </table>
+
+  <div class="desc">（12）用户角色关系表：用于维护用户与角色的多对多关系。</div>
+  <div class="caption">表 4-12 用户角色关系表</div>
+  <table>
+    <thead>
+      <tr>
+        <th>字段名称</th><th>是否自增</th><th>字段说明</th><th>是否只读</th><th>字段长度</th><th>是否可为空</th><th>数据类型</th><th>是否主键</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>id</td><td>TRUE</td><td>关系id</td><td>FALSE</td><td>20</td><td>FALSE</td><td>BIGINT</td><td>TRUE</td></tr>
+      <tr><td>user_id</td><td>FALSE</td><td>用户id</td><td>FALSE</td><td>20</td><td>FALSE</td><td>BIGINT</td><td>FALSE</td></tr>
+      <tr><td>role_id</td><td>FALSE</td><td>角色id</td><td>FALSE</td><td>20</td><td>FALSE</td><td>BIGINT</td><td>FALSE</td></tr>
+      <tr><td>create_time</td><td>FALSE</td><td>创建时间</td><td>TRUE</td><td>19</td><td>TRUE</td><td>DATETIME</td><td>FALSE</td></tr>
+      <tr><td>uk_user_role</td><td>FALSE</td><td>唯一约束（user_id + role_id）</td><td>TRUE</td><td>-</td><td>FALSE</td><td>UNIQUE KEY</td><td>FALSE</td></tr>
+      <tr><td>idx_user_id</td><td>FALSE</td><td>用户索引</td><td>TRUE</td><td>-</td><td>FALSE</td><td>INDEX</td><td>FALSE</td></tr>
+      <tr><td>idx_role_id</td><td>FALSE</td><td>角色索引</td><td>TRUE</td><td>-</td><td>FALSE</td><td>INDEX</td><td>FALSE</td></tr>
+      <tr><td>note</td><td>FALSE</td><td>用于用户权限分配</td><td>TRUE</td><td>-</td><td>TRUE</td><td>DESC</td><td>FALSE</td></tr>
+    </tbody>
+  </table>
+
+  <div class="desc">（13）合作伙伴信息表：用于存放合作伙伴基础信息。</div>
+  <div class="caption">表 4-13 合作伙伴信息表</div>
+  <table>
+    <thead>
+      <tr>
+        <th>字段名称</th><th>是否自增</th><th>字段说明</th><th>是否只读</th><th>字段长度</th><th>是否可为空</th><th>数据类型</th><th>是否主键</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>id</td><td>TRUE</td><td>合作伙伴ID</td><td>FALSE</td><td>20</td><td>FALSE</td><td>BIGINT</td><td>TRUE</td></tr>
+      <tr><td>partner_code</td><td>FALSE</td><td>合作伙伴编码（唯一）</td><td>FALSE</td><td>50</td><td>FALSE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>partner_name</td><td>FALSE</td><td>合作伙伴名称</td><td>FALSE</td><td>100</td><td>FALSE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>partner_type</td><td>FALSE</td><td>合作伙伴类型（CUSTOMER/CARRIER/SUPPLIER）</td><td>FALSE</td><td>32</td><td>FALSE</td><td>ENUM</td><td>FALSE</td></tr>
+      <tr><td>business_license</td><td>FALSE</td><td>营业执照号</td><td>FALSE</td><td>50</td><td>TRUE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>contact_person</td><td>FALSE</td><td>联系人</td><td>FALSE</td><td>50</td><td>FALSE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>contact_phone</td><td>FALSE</td><td>联系电话</td><td>FALSE</td><td>20</td><td>FALSE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>contact_email</td><td>FALSE</td><td>联系邮箱</td><td>FALSE</td><td>100</td><td>TRUE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>province</td><td>FALSE</td><td>省份</td><td>FALSE</td><td>50</td><td>TRUE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>city</td><td>FALSE</td><td>城市</td><td>FALSE</td><td>50</td><td>TRUE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>district</td><td>FALSE</td><td>区县</td><td>FALSE</td><td>50</td><td>TRUE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>address_detail</td><td>FALSE</td><td>详细地址</td><td>FALSE</td><td>200</td><td>TRUE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>business_scope</td><td>FALSE</td><td>经营范围</td><td>FALSE</td><td>-</td><td>TRUE</td><td>TEXT</td><td>FALSE</td></tr>
+      <tr><td>description</td><td>FALSE</td><td>描述信息</td><td>FALSE</td><td>-</td><td>TRUE</td><td>TEXT</td><td>FALSE</td></tr>
+      <tr><td>status</td><td>FALSE</td><td>状态（PENDING/ACTIVE/SUSPENDED/BLACKLIST/CANCELLED）</td><td>FALSE</td><td>32</td><td>TRUE</td><td>ENUM</td><td>FALSE</td></tr>
+      <tr><td>credit_level</td><td>FALSE</td><td>信用等级（A/B/C/D）</td><td>FALSE</td><td>4</td><td>TRUE</td><td>ENUM</td><td>FALSE</td></tr>
+      <tr><td>create_time</td><td>FALSE</td><td>创建时间</td><td>TRUE</td><td>19</td><td>TRUE</td><td>DATETIME</td><td>FALSE</td></tr>
+      <tr><td>update_time</td><td>FALSE</td><td>更新时间</td><td>TRUE</td><td>19</td><td>TRUE</td><td>DATETIME</td><td>FALSE</td></tr>
+      <tr><td>is_deleted</td><td>FALSE</td><td>删除标记（0未删除/1已删除）</td><td>FALSE</td><td>4</td><td>TRUE</td><td>TINYINT</td><td>FALSE</td></tr>
+    </tbody>
+  </table>
+
+  <div class="desc">（14）客户信息表：用于维护客户基础档案信息。</div>
+  <div class="caption">表 4-14 客户信息表</div>
+  <table>
+    <thead>
+      <tr>
+        <th>字段名称</th><th>是否自增</th><th>字段说明</th><th>是否只读</th><th>字段长度</th><th>是否可为空</th><th>数据类型</th><th>是否主键</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>id</td><td>TRUE</td><td>客户ID</td><td>FALSE</td><td>20</td><td>FALSE</td><td>BIGINT</td><td>TRUE</td></tr>
+      <tr><td>customer_code</td><td>FALSE</td><td>客户编码（唯一）</td><td>FALSE</td><td>50</td><td>FALSE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>customer_name</td><td>FALSE</td><td>客户名称</td><td>FALSE</td><td>100</td><td>FALSE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>contact_person</td><td>FALSE</td><td>联系人</td><td>FALSE</td><td>50</td><td>TRUE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>contact_phone</td><td>FALSE</td><td>联系电话</td><td>FALSE</td><td>20</td><td>TRUE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>province</td><td>FALSE</td><td>省份</td><td>FALSE</td><td>50</td><td>TRUE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>city</td><td>FALSE</td><td>城市</td><td>FALSE</td><td>50</td><td>TRUE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>district</td><td>FALSE</td><td>区县</td><td>FALSE</td><td>50</td><td>TRUE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>address_detail</td><td>FALSE</td><td>详细地址</td><td>FALSE</td><td>200</td><td>TRUE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>status</td><td>FALSE</td><td>状态（1启用/0禁用）</td><td>FALSE</td><td>11</td><td>TRUE</td><td>INT</td><td>FALSE</td></tr>
+      <tr><td>create_time</td><td>FALSE</td><td>创建时间</td><td>TRUE</td><td>19</td><td>TRUE</td><td>DATETIME</td><td>FALSE</td></tr>
+      <tr><td>update_time</td><td>FALSE</td><td>更新时间</td><td>TRUE</td><td>19</td><td>TRUE</td><td>DATETIME</td><td>FALSE</td></tr>
+      <tr><td>is_deleted</td><td>FALSE</td><td>删除标记（0未删除/1已删除）</td><td>FALSE</td><td>11</td><td>TRUE</td><td>INT</td><td>FALSE</td></tr>
+    </tbody>
+  </table>
+
+  <div class="desc">（15）货物类型信息表：用于维护货物分类及计费基础类型。</div>
+  <div class="caption">表 4-15 货物类型信息表</div>
+  <table>
+    <thead>
+      <tr>
+        <th>字段名称</th><th>是否自增</th><th>字段说明</th><th>是否只读</th><th>字段长度</th><th>是否可为空</th><th>数据类型</th><th>是否主键</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>id</td><td>TRUE</td><td>货物类型ID</td><td>FALSE</td><td>20</td><td>FALSE</td><td>BIGINT</td><td>TRUE</td></tr>
+      <tr><td>type_code</td><td>FALSE</td><td>类型编码（唯一）</td><td>FALSE</td><td>50</td><td>FALSE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>type_name</td><td>FALSE</td><td>类型名称</td><td>FALSE</td><td>100</td><td>FALSE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>parent_id</td><td>FALSE</td><td>父级类型ID</td><td>FALSE</td><td>20</td><td>TRUE</td><td>BIGINT</td><td>FALSE</td></tr>
+      <tr><td>danger_flag</td><td>FALSE</td><td>是否危险品（1是/0否）</td><td>FALSE</td><td>11</td><td>TRUE</td><td>INT</td><td>FALSE</td></tr>
+      <tr><td>temperature_control_flag</td><td>FALSE</td><td>是否温控（1是/0否）</td><td>FALSE</td><td>11</td><td>TRUE</td><td>INT</td><td>FALSE</td></tr>
+      <tr><td>description</td><td>FALSE</td><td>类型描述</td><td>FALSE</td><td>200</td><td>TRUE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>status</td><td>FALSE</td><td>状态（1启用/0禁用）</td><td>FALSE</td><td>11</td><td>TRUE</td><td>INT</td><td>FALSE</td></tr>
+      <tr><td>create_time</td><td>FALSE</td><td>创建时间</td><td>TRUE</td><td>19</td><td>TRUE</td><td>DATETIME</td><td>FALSE</td></tr>
+      <tr><td>update_time</td><td>FALSE</td><td>更新时间</td><td>TRUE</td><td>19</td><td>TRUE</td><td>DATETIME</td><td>FALSE</td></tr>
+      <tr><td>is_deleted</td><td>FALSE</td><td>删除标记（0未删除/1已删除）</td><td>FALSE</td><td>11</td><td>TRUE</td><td>INT</td><td>FALSE</td></tr>
+    </tbody>
+  </table>
+
+  <div class="desc">（16）车辆类型货物类型关系表：用于维护车型与货类适配关系。</div>
+  <div class="caption">表 4-16 车辆类型货物类型关系表</div>
+  <table>
+    <thead>
+      <tr>
+        <th>字段名称</th><th>是否自增</th><th>字段说明</th><th>是否只读</th><th>字段长度</th><th>是否可为空</th><th>数据类型</th><th>是否主键</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>id</td><td>FALSE</td><td>关联ID</td><td>FALSE</td><td>50</td><td>FALSE</td><td>VARCHAR</td><td>TRUE</td></tr>
+      <tr><td>truck_type_id</td><td>FALSE</td><td>车辆类型ID</td><td>FALSE</td><td>50</td><td>FALSE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>goods_type_id</td><td>FALSE</td><td>货物类型ID</td><td>FALSE</td><td>50</td><td>FALSE</td><td>VARCHAR</td><td>FALSE</td></tr>
+    </tbody>
+  </table>
+
+  <div class="desc">（17）合作伙伴申请表：用于合作伙伴入驻申请与审核。</div>
+  <div class="caption">表 4-17 合作伙伴申请表</div>
+  <table>
+    <thead>
+      <tr>
+        <th>字段名称</th><th>是否自增</th><th>字段说明</th><th>是否只读</th><th>字段长度</th><th>是否可为空</th><th>数据类型</th><th>是否主键</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>id</td><td>TRUE</td><td>申请ID</td><td>FALSE</td><td>20</td><td>FALSE</td><td>BIGINT</td><td>TRUE</td></tr>
+      <tr><td>application_code</td><td>FALSE</td><td>申请编码（唯一）</td><td>FALSE</td><td>50</td><td>FALSE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>partner_name</td><td>FALSE</td><td>合作伙伴名称</td><td>FALSE</td><td>100</td><td>FALSE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>partner_type</td><td>FALSE</td><td>合作伙伴类型</td><td>FALSE</td><td>32</td><td>FALSE</td><td>ENUM</td><td>FALSE</td></tr>
+      <tr><td>contact_person</td><td>FALSE</td><td>联系人</td><td>FALSE</td><td>50</td><td>FALSE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>contact_phone</td><td>FALSE</td><td>联系电话</td><td>FALSE</td><td>20</td><td>FALSE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>status</td><td>FALSE</td><td>申请状态（待审核/通过/驳回）</td><td>FALSE</td><td>32</td><td>TRUE</td><td>ENUM</td><td>FALSE</td></tr>
+      <tr><td>review_time</td><td>FALSE</td><td>审核时间</td><td>TRUE</td><td>19</td><td>TRUE</td><td>DATETIME</td><td>FALSE</td></tr>
+      <tr><td>partner_id</td><td>FALSE</td><td>生成的合作伙伴ID</td><td>FALSE</td><td>20</td><td>TRUE</td><td>BIGINT</td><td>FALSE</td></tr>
+    </tbody>
+  </table>
+
+  <div class="desc">（18）合作伙伴协议表：用于维护合作协议周期与签署状态。</div>
+  <div class="caption">表 4-18 合作伙伴协议表</div>
+  <table>
+    <thead>
+      <tr>
+        <th>字段名称</th><th>是否自增</th><th>字段说明</th><th>是否只读</th><th>字段长度</th><th>是否可为空</th><th>数据类型</th><th>是否主键</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>id</td><td>TRUE</td><td>协议ID</td><td>FALSE</td><td>20</td><td>FALSE</td><td>BIGINT</td><td>TRUE</td></tr>
+      <tr><td>agreement_code</td><td>FALSE</td><td>协议编码（唯一）</td><td>FALSE</td><td>50</td><td>FALSE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>partner_id</td><td>FALSE</td><td>合作伙伴ID</td><td>FALSE</td><td>20</td><td>FALSE</td><td>BIGINT</td><td>FALSE</td></tr>
+      <tr><td>agreement_name</td><td>FALSE</td><td>协议名称</td><td>FALSE</td><td>100</td><td>FALSE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>agreement_type</td><td>FALSE</td><td>协议类型</td><td>FALSE</td><td>32</td><td>FALSE</td><td>ENUM</td><td>FALSE</td></tr>
+      <tr><td>start_date</td><td>FALSE</td><td>开始日期</td><td>FALSE</td><td>10</td><td>FALSE</td><td>DATE</td><td>FALSE</td></tr>
+      <tr><td>end_date</td><td>FALSE</td><td>结束日期</td><td>FALSE</td><td>10</td><td>FALSE</td><td>DATE</td><td>FALSE</td></tr>
+      <tr><td>status</td><td>FALSE</td><td>协议状态</td><td>FALSE</td><td>32</td><td>TRUE</td><td>ENUM</td><td>FALSE</td></tr>
+      <tr><td>sign_time</td><td>FALSE</td><td>签署时间</td><td>TRUE</td><td>19</td><td>TRUE</td><td>DATETIME</td><td>FALSE</td></tr>
+    </tbody>
+  </table>
+
+  <div class="desc">（19）合作伙伴绩效评估表：用于合作伙伴周期绩效评分。</div>
+  <div class="caption">表 4-19 合作伙伴绩效评估表</div>
+  <table>
+    <thead>
+      <tr>
+        <th>字段名称</th><th>是否自增</th><th>字段说明</th><th>是否只读</th><th>字段长度</th><th>是否可为空</th><th>数据类型</th><th>是否主键</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>id</td><td>TRUE</td><td>评估ID</td><td>FALSE</td><td>20</td><td>FALSE</td><td>BIGINT</td><td>TRUE</td></tr>
+      <tr><td>partner_id</td><td>FALSE</td><td>合作伙伴ID</td><td>FALSE</td><td>20</td><td>FALSE</td><td>BIGINT</td><td>FALSE</td></tr>
+      <tr><td>evaluation_period</td><td>FALSE</td><td>评估周期</td><td>FALSE</td><td>20</td><td>FALSE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>overall_score</td><td>FALSE</td><td>综合得分</td><td>FALSE</td><td>5,2</td><td>TRUE</td><td>DECIMAL</td><td>FALSE</td></tr>
+      <tr><td>service_quality_score</td><td>FALSE</td><td>服务质量得分</td><td>FALSE</td><td>5,2</td><td>TRUE</td><td>DECIMAL</td><td>FALSE</td></tr>
+      <tr><td>delivery_timeliness_score</td><td>FALSE</td><td>交付及时性得分</td><td>FALSE</td><td>5,2</td><td>TRUE</td><td>DECIMAL</td><td>FALSE</td></tr>
+      <tr><td>cost_effectiveness_score</td><td>FALSE</td><td>成本效益得分</td><td>FALSE</td><td>5,2</td><td>TRUE</td><td>DECIMAL</td><td>FALSE</td></tr>
+      <tr><td>evaluation_level</td><td>FALSE</td><td>评估等级</td><td>FALSE</td><td>16</td><td>TRUE</td><td>ENUM</td><td>FALSE</td></tr>
+      <tr><td>evaluation_time</td><td>FALSE</td><td>评估时间</td><td>TRUE</td><td>19</td><td>TRUE</td><td>DATETIME</td><td>FALSE</td></tr>
+    </tbody>
+  </table>
+
+  <div class="desc">（20）合作伙伴状态变更历史表：用于记录合作伙伴状态流转。</div>
+  <div class="caption">表 4-20 合作伙伴状态变更历史表</div>
+  <table>
+    <thead>
+      <tr>
+        <th>字段名称</th><th>是否自增</th><th>字段说明</th><th>是否只读</th><th>字段长度</th><th>是否可为空</th><th>数据类型</th><th>是否主键</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>id</td><td>TRUE</td><td>历史记录ID</td><td>FALSE</td><td>20</td><td>FALSE</td><td>BIGINT</td><td>TRUE</td></tr>
+      <tr><td>partner_id</td><td>FALSE</td><td>合作伙伴ID</td><td>FALSE</td><td>20</td><td>FALSE</td><td>BIGINT</td><td>FALSE</td></tr>
+      <tr><td>from_status</td><td>FALSE</td><td>原状态</td><td>FALSE</td><td>20</td><td>TRUE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>to_status</td><td>FALSE</td><td>新状态</td><td>FALSE</td><td>20</td><td>FALSE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>change_reason</td><td>FALSE</td><td>变更原因</td><td>FALSE</td><td>-</td><td>TRUE</td><td>TEXT</td><td>FALSE</td></tr>
+      <tr><td>effective_time</td><td>FALSE</td><td>生效时间</td><td>TRUE</td><td>19</td><td>TRUE</td><td>DATETIME</td><td>FALSE</td></tr>
+      <tr><td>operator_id</td><td>FALSE</td><td>操作人ID</td><td>FALSE</td><td>20</td><td>TRUE</td><td>BIGINT</td><td>FALSE</td></tr>
+      <tr><td>operator_name</td><td>FALSE</td><td>操作人姓名</td><td>FALSE</td><td>50</td><td>TRUE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>create_time</td><td>FALSE</td><td>创建时间</td><td>TRUE</td><td>19</td><td>TRUE</td><td>DATETIME</td><td>FALSE</td></tr>
+    </tbody>
+  </table>
+
+  <div class="desc">（21）运输线路信息表：用于维护运输线路主数据。</div>
+  <div class="caption">表 4-21 运输线路信息表</div>
+  <table>
+    <thead>
+      <tr>
+        <th>字段名称</th><th>是否自增</th><th>字段说明</th><th>是否只读</th><th>字段长度</th><th>是否可为空</th><th>数据类型</th><th>是否主键</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>id</td><td>TRUE</td><td>线路ID</td><td>FALSE</td><td>20</td><td>FALSE</td><td>BIGINT</td><td>TRUE</td></tr>
+      <tr><td>line_name</td><td>FALSE</td><td>线路名称</td><td>FALSE</td><td>100</td><td>FALSE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>line_code</td><td>FALSE</td><td>线路编码（唯一）</td><td>FALSE</td><td>50</td><td>FALSE</td><td>VARCHAR</td><td>FALSE</td></tr>
+      <tr><td>start_agency_id</td><td>FALSE</td><td>起点机构ID</td><td>FALSE</td><td>20</td><td>FALSE</td><td>BIGINT</td><td>FALSE</td></tr>
+      <tr><td>end_agency_id</td><td>FALSE</td><td>终点机构ID</td><td>FALSE</td><td>20</td><td>FALSE</td><td>BIGINT</td><td>FALSE</td></tr>
+      <tr><td>distance</td><td>FALSE</td><td>里程（公里）</td><td>FALSE</td><td>10,2</td><td>TRUE</td><td>DECIMAL</td><td>FALSE</td></tr>
+      <tr><td>estimated_time</td><td>FALSE</td><td>预计时长（小时）</td><td>FALSE</td><td>11</td><td>TRUE</td><td>INT</td><td>FALSE</td></tr>
+      <tr><td>cost</td><td>FALSE</td><td>运输成本</td><td>FALSE</td><td>10,2</td><td>TRUE</td><td>DECIMAL</td><td>FALSE</td></tr>
+      <tr><td>status</td><td>FALSE</td><td>状态（1启用/0禁用）</td><td>FALSE</td><td>11</td><td>TRUE</td><td>INT</td><td>FALSE</td></tr>
+      <tr><td>create_time</td><td>FALSE</td><td>创建时间</td><td>TRUE</td><td>19</td><td>TRUE</td><td>DATETIME</td><td>FALSE</td></tr>
+      <tr><td>update_time</td><td>FALSE</td><td>更新时间</td><td>TRUE</td><td>19</td><td>TRUE</td><td>DATETIME</td><td>FALSE</td></tr>
+      <tr><td>is_deleted</td><td>FALSE</td><td>删除标记（0未删除/1已删除）</td><td>FALSE</td><td>11</td><td>TRUE</td><td>INT</td><td>FALSE</td></tr>
+    </tbody>
+  </table>
+</body>
+</html>

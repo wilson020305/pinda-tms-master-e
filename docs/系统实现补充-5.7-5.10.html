@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第五章系统实现补充（5.7-5.10）</title>
+  <style>
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; margin: 28px; color: #111; line-height: 1.8; }
+    h1 { text-align: center; font-size: 30px; margin-bottom: 24px; }
+    h2 { font-size: 24px; margin: 24px 0 8px; border-left: 4px solid #222; padding-left: 10px; }
+    h3 { font-size: 20px; margin: 18px 0 8px; }
+    p { font-size: 16px; margin: 8px 0; text-align: justify; }
+    .figure { text-align: center; margin: 10px 0 18px; color: #444; font-size: 15px; }
+    pre { background: #f7f7f7; border: 1px solid #ddd; padding: 12px; overflow-x: auto; font-size: 14px; }
+    code { font-family: Consolas, "Courier New", monospace; }
+  </style>
+</head>
+<body>
+  <h1>第五章 系统实现（补充）</h1>
+
+  <h2>5.7 系统管理模块</h2>
+  <p>系统管理模块负责用户、角色、权限等基础管理能力，是平台安全控制与运维管理的核心入口。本模块在设计上采用“前端管理台 + 权限中心服务”的分层实现思路：前端负责交互引导、参数收集与结果展示，后端负责规则校验、业务编排与数据持久化，从而将页面体验与业务约束解耦，保证后续扩展时不需要大规模改动页面代码。</p>
+  <p>在实现路径上，前端在 <code>pd-admin-ui/src/views/system</code> 下提供用户管理、角色管理、权限管理页面，并通过统一 Axios 封装调用 <code>/authority/*</code> 接口；后端由 <code>pd-auth-server</code> 的 <code>/user</code>、<code>/role</code>、<code>/resource</code> 控制器承载核心能力。系统通过统一返回结构和统一错误提示机制，使“查询、创建、修改、删除、授权”形成一致的处理流程，降低了管理类页面的学习成本和操作风险。</p>
+  <div class="figure">图5-7 系统管理模块界面（用户管理/角色管理/权限管理）</div>
+
+  <h3>5.7.1 用户管理</h3>
+  <p>用户管理页面支持用户分页查询、创建、编辑、删除与密码维护。页面进入后会自动触发数据加载逻辑，首先读取分页参数与筛选条件，再通过统一 API 方法提交至后端分页接口。前端在列表层面提供了“状态可视化、操作按钮分组、危险操作提示”等交互策略，以提升管理效率并减少误操作。</p>
+  <p>在删除流程中，系统采用“参数归一化 + 批量接口复用”的方法实现，即无论用户执行单条删除还是批量删除，前端都会将 id 统一转换为数组后再发起 <code>DELETE /authority/user</code> 请求。后端接收后执行参数校验和业务删除，成功后前端立即刷新列表并反馈提示消息。该实现形成了“提交—校验—执行—回显”的闭环处理链路，既保证了接口通用性，也增强了页面的可维护性。</p>
+  <div class="figure">图5-8 用户管理核心代码</div>
+  <pre><code class="language-javascript">export function getUserList(params) {
+  return axiosApi({
+    url: `/authority/user/page`,
+    method: 'GET',
+    formData: true,
+    data: normalizePageParams(params)
+  })
+}
+
+export function deleteUser(ids) {
+  const idList = Array.isArray(ids) ? ids : [ids]
+  return axiosApi({
+    url: `/authority/user`,
+    method: 'DELETE',
+    data: { ids: idList }
+  })
+}</code></pre>
+
+  <h3>5.7.2 角色与权限管理</h3>
+  <p>角色管理支持角色创建、修改、删除，以及“角色-资源”授权。系统在角色侧采用“功能角色 + 资源集合”的实现方式，将角色定义为权限资源的聚合容器，避免在用户维度逐条分配资源导致的维护复杂度上升。权限管理页面用于维护资源点（按钮、接口、菜单资源），确保前端可见权限与后端访问权限来源一致。</p>
+  <p>在授权交互中，前端将树形资源勾选结果拆分为 <code>menuIdList</code> 与 <code>resourceIdList</code> 两类集合，再通过授权接口一次性提交。后端由 <code>RoleController</code> 与 <code>ResourceController</code> 进行业务处理，完成关系写入和缓存刷新。通过这种“前端聚合参数、后端统一落库”的方式，系统实现了菜单可见性控制与接口鉴权控制的一体化，保证用户看到的功能与其可调用的接口严格一致。</p>
+  <div class="figure">图5-9 角色权限分配核心代码</div>
+  <pre><code class="language-javascript">export function assignPermissionsToRole(roleId, permissions) {
+  const menuIdList = permissions?.menuIdList || []
+  const resourceIdList = permissions?.resourceIdList || []
+  return axiosApi({
+    url: `/authority/role/authority`,
+    method: 'POST',
+    data: { roleId, menuIdList, resourceIdList }
+  })
+}
+
+export function deletePermission(ids) {
+  const idList = Array.isArray(ids) ? ids : [ids]
+  return axiosApi({
+    url: `/authority/resource`,
+    method: 'DELETE',
+    data: { ids: idList }
+  })
+}</code></pre>
+  <pre><code class="language-java">@DeleteMapping
+public R&lt;Boolean&gt; delete(@RequestParam("ids[]") List&lt;Long&gt; ids) {
+    return success(resourceService.removeByIdWithCache(ids));
+}</code></pre>
+
+  <h3>5.7.3 司机管理</h3>
+  <p>用户在前台通过“基础管理-司机管理”进入司机管理页面，路由跳转到 <code>/base/driver</code>，由 <code>src/views/pinda/base/driver/Index.vue</code> 组件承载。页面顶部提供姓名与手机号筛选项，支持搜索、重置、新增、编辑、删除等典型管理动作；列表展示姓名、手机号、年龄、所属车队、创建时间等字段，并通过分页组件控制数据浏览范围。</p>
+  <p>组件在 <code>created()</code> 生命周期中执行 <code>getList()</code>，通过 <code>resourceApi.driverPage</code> 调用后端 <code>/resource/driver/page</code> 接口获取分页数据。新增或编辑时弹出表单对话框，提交前执行手机号格式校验，提交后根据是否存在 <code>id</code> 自动选择 <code>driverSave</code> 或 <code>driverUpdate</code> 接口，实现“同一表单覆盖新增与编辑”的复用机制；删除动作调用 <code>/resource/driver/{id}</code>，成功后刷新列表回显结果。</p>
+  <div class="figure">图5-10 司机管理核心代码</div>
+  <pre><code class="language-javascript">created() {
+  this.getList()
+},
+methods: {
+  getList() {
+    this.loading = true
+    resourceApi.driverPage(this.queryParams).then(res => {
+      const pageData = (res.data && res.data.data) || {}
+      this.tableData = pageData.items || pageData.records || []
+      this.total = Number(pageData.counts || pageData.total || 0)
+    }).finally(() => {
+      this.loading = false
+    })
+  },
+  submit() {
+    this.form.phone = this.normalizePhone(this.form.phone)
+    this.$refs.form.validate(valid => {
+      if (valid) {
+        const api = this.form.id ? resourceApi.driverUpdate : resourceApi.driverSave
+        api(this.form).then(() => {
+          this.$message.success('操作成功')
+          this.dialogVisible = false
+          this.getList()
+        })
+      }
+    })
+  }
+}</code></pre>
+
+  <h3>5.7.4 车辆管理</h3>
+  <p>车辆管理页面通过“基础管理-车辆管理”进入，路由为 <code>/base/vehicle</code>，前端组件位于 <code>src/views/pinda/base/vehicle/Index.vue</code>。页面支持按车牌号、品牌进行组合查询，并展示车牌号、品牌、装载率、所属车队、创建时间等关键字段。界面交互与司机管理保持统一风格，降低了业务人员在不同管理页面之间切换时的学习成本。</p>
+  <p>在数据加载流程中，组件调用 <code>resourceApi.vehiclePage</code> 请求 <code>/resource/vehicle/page</code>，并在前端对字段进行兼容映射（如 <code>plateNumber</code> 归一为 <code>licensePlate</code>）。新增与编辑共用对话框表单，通过 <code>vehicleSave</code>、<code>vehicleUpdate</code> 完成持久化；删除时调用 <code>/resource/vehicle/{id}</code>，执行成功后即时刷新列表，形成“查询—维护—回显”闭环管理流程。</p>
+  <div class="figure">图5-11 车辆管理核心代码</div>
+  <pre><code class="language-javascript">getList() {
+  this.loading = true
+  resourceApi.vehiclePage(this.queryParams).then(res => {
+    const pageData = (res.data && res.data.data) || {}
+    const items = pageData.items || pageData.records || []
+    this.tableData = items.map(item => ({
+      ...item,
+      licensePlate: item.licensePlate || item.plateNumber,
+      brand: item.brand || item.brandModel,
+      loadingRatio: item.loadingRatio || item.loadCapacity
+    }))
+    const resolvedTotal = Number(pageData.counts || pageData.total || 0)
+    this.total = resolvedTotal > 0 ? resolvedTotal : this.tableData.length
+  }).finally(() => {
+    this.loading = false
+  })
+},
+submit() {
+  this.$refs.form.validate(valid => {
+    if (valid) {
+      const api = this.form.id ? resourceApi.vehicleUpdate : resourceApi.vehicleSave
+      api(this.form).then(() => {
+        this.$message.success('操作成功')
+        this.dialogVisible = false
+        this.getList()
+      })
+    }
+  })
+}</code></pre>
+
+  <h2>5.8 运单管理模块</h2>
+  <p>运单管理模块用于承接订单执行过程，支持运单分页查询、详情查看、打印与状态跟踪。该模块采用“列表页承载全局检索 + 详情页承载业务动作”的页面组织方式，用户可先在列表页完成运单定位，再进入详情执行进一步操作，整体交互路径清晰且符合业务人员的日常习惯。</p>
+  <p>前端路由进入 <code>/waybill/index</code> 后，在组件生命周期中调用 <code>findWaybillPage</code> 获取数据；查询条件由表单统一归并为分页参数提交到聚合接口 <code>/transport-order-manager/page</code>。返回数据通过统一映射写入表格与分页组件，确保“页码、总量、筛选条件”始终同步。对于打印、查看详情等操作，系统通过运单 id 精确定位目标记录并跳转对应页面，形成“查询—定位—处理”的标准化处理流程。</p>
+  <div class="figure">图5-10 运单管理界面</div>
+  <div class="figure">图5-11 运单管理核心代码</div>
+  <pre><code class="language-javascript">export function findWaybillPage(data) {
+  return request({
+    url: '/transport-order-manager/page',
+    method: 'post',
+    data
+  })
+}
+
+export function getWaybillDetail(id) {
+  return request({
+    url: `/transport-order-manager/${id}`,
+    method: 'get'
+  })
+}</code></pre>
+  <pre><code class="language-javascript">async loadData() {
+  this.loading = true
+  const payload = {
+    current: this.pagination.current,
+    size: this.pagination.size,
+    ...this.queryForm
+  }
+  const res = await findWaybillPage(payload)
+  if (res && res.code === 0) {
+    this.tableData = res.data.records || []
+    this.pagination.total = res.data.total || 0
+  }
+  this.loading = false
+}</code></pre>
+
+  <h3>5.8.1 调度管理</h3>
+  <p>调度管理用于将订单、司机、车辆进行匹配并形成可执行调度任务。用户通过“运输管理-调度管理”进入页面，路由为 <code>/transport/dispatch</code>，对应组件 <code>src/views/transport/Dispatch.vue</code>。页面列表展示任务编码、任务名、状态、优先级、算法、执行时长等信息，并提供查看详情、编辑调度等操作入口。</p>
+  <p>组件在 <code>mounted()</code> 阶段并行加载调度列表与可用资源：一方面调用 <code>getDispatchList()</code> 拉取任务清单并规范化状态与时长字段；另一方面调用 <code>getAvailableOrders</code>、<code>getAvailableDrivers</code>、<code>getAvailableVehicles</code> 作为调度分配数据源。用户提交分配后调用 <code>createDispatch</code>，编辑场景调用 <code>updateDispatch</code>，处理成功后回到列表刷新，保证任务状态与资源分配结果实时一致。</p>
+  <div class="figure">图5-12 调度管理核心代码</div>
+  <pre><code class="language-javascript">mounted() {
+  this.loadDispatchList()
+  this.loadAvailableData()
+},
+methods: {
+  async loadDispatchList() {
+    this.loading = true
+    const response = await getDispatchList()
+    const payload = response.data && response.data.records ? response.data
+      : (response.data && response.data.data ? response.data.data : response.data)
+    const records = payload && payload.records
+      ? payload.records
+      : (payload && payload.items ? payload.items : [])
+    this.dispatchList = records.map(item => ({
+      id: item.id || item.taskId,
+      taskCode: item.taskCode || `TASK-${item.id || item.taskId || ''}`,
+      status: this.normalizeStatus(item.status)
+    }))
+    this.loading = false
+  },
+  async confirmDispatch() {
+    await createDispatch(this.dispatchForm)
+    this.$message.success('车辆分配成功！')
+    this.dispatchDialogVisible = false
+    this.loadDispatchList()
+  },
+  async saveEdit() {
+    await updateDispatch(this.editForm.id, {
+      status: this.editForm.status,
+      estimatedTime: this.editForm.estimatedTime
+    })
+    this.$message.success('调度信息更新成功！')
+    this.editDialogVisible = false
+    this.loadDispatchList()
+  }
+}</code></pre>
+
+  <h2>5.9 计费管理模块</h2>
+  <p>计费管理模块由费用计算、对账管理、应付账款与付款审批构成，整体采用“业务阶段化拆分”的实现思路：先计算、再对账、后审批、最终付款，从而使复杂财务流程在页面层面具备清晰的阶段边界。该设计有助于将业务责任落实到具体岗位，同时便于后续增加审批策略与风控规则。</p>
+  <p>在技术实现上，前端按业务场景拆分为多个页面组件，后端按子域提供 REST 接口；所有请求统一经过请求封装层处理 token、异常与消息提示，保证不同页面在错误反馈、权限校验、状态刷新方面保持一致。通过这一统一机制，计费链路实现了“操作可追踪、状态可回显、结果可核对”的目标。</p>
+  <div class="figure">图5-12 计费管理模块界面（费用计算/对账/审批）</div>
+
+  <h3>5.9.1 费用计算</h3>
+  <p>费用计算页面提供起始地、目的地、重量、体积、货物类型等参数。用户进入页面后按照表单引导依次录入数据，系统在提交前进行必要的完整性校验，避免关键字段为空导致的错误计算。通过“先校验再计算”的方式，系统能够在前端阶段拦截大部分无效输入，提高交互效率。</p>
+  <p>当用户点击“计算费用”后，页面触发核心计算方法，按“基础运费 + 重量附加 + 体积附加 + 特殊货物附加”生成费用明细并展示总价。当前实现采用前端模拟计算逻辑，便于演示与快速验证；在工程上已预留接口化替换能力，后续可无缝切换到后端计价引擎，实现统一计价规则与审计留痕。</p>
+  <div class="figure">图5-13 费用计算核心代码</div>
+  <pre><code class="language-javascript">calculatePrice() {
+  if (!this.calculationForm.origin || !this.calculationForm.destination) {
+    this.$message.warning('请填写起始地和目的地')
+    return
+  }
+  const basePrice = 50
+  const weightPrice = this.calculationForm.weight * 2
+  const volumePrice = this.calculationForm.volume * 100
+  const specialPrice = this.calculationForm.cargoType === 'fragile' ? 20 : 0
+  this.priceResult = {
+    basePrice,
+    weightPrice,
+    volumePrice,
+    specialPrice,
+    totalPrice: basePrice + weightPrice + volumePrice + specialPrice
+  }
+}</code></pre>
+
+  <h3>5.9.2 对账管理</h3>
+  <p>对账页面基于“条件查询 + 状态过滤 + 日期区间”进行列表检索。系统会将页面输入条件转换为后端可识别参数，并在接口返回后按状态映射为统一标签，确保业务人员能够快速识别“待对账、已执行、已确认、异常”不同阶段。该实现降低了人工核对成本，提升了对账处理的可读性和可追踪性。</p>
+  <div class="figure">图5-14 对账与审批核心代码</div>
+  <pre><code class="language-javascript">const res = await getReconciliationList(params)
+const ok = res && (res.success === true || res.code === 200 || res.code === 0)
+this.records = ok ? (res.data || []) : []</code></pre>
+
+  <h3>5.9.3 应付账款</h3>
+  <p>应付账款页面用于对合作伙伴应付记录进行分页检索、状态筛选与批量发起付款审批。用户从“计费管理-应付账款”进入 <code>/billing/payable</code>，前端组件为 <code>src/views/billing/PayableList.vue</code>。页面核心字段包括订单号、合作伙伴、应付金额、已付金额、付款状态、创建时间等，能够支持财务人员快速完成待付记录识别与批量处理。</p>
+  <p>组件在 <code>created()</code> 中执行 <code>loadData(true)</code>，通过 <code>getPayableRecords</code> 调用 <code>/payable/records</code> 接口完成分页加载；用户勾选记录后点击“发起审批”，系统将选中记录 <code>id</code> 组装为 <code>recordIds</code> 并调用 <code>createPaymentApproval</code> 写入审批流。该流程实现了“应付记录筛选—批量提交审批—状态回显刷新”的闭环。</p>
+  <div class="figure">图5-15 应付账款核心代码</div>
+  <pre><code class="language-javascript">async loadData(reset) {
+  if (reset) this.page.current = 1
+  const params = {
+    current: this.page.current,
+    size: this.page.size,
+    partnerId: this.query.partnerId || undefined,
+    status: this.query.status || undefined,
+    startDate: this.query.dates && this.query.dates[0] || undefined,
+    endDate: this.query.dates && this.query.dates[1] || undefined
+  }
+  const res = await getPayableRecords(params)
+  const payload = (res && res.data) || {}
+  const pageData = Array.isArray(payload.records) ? payload : ((payload && payload.data) || {})
+  this.tableData = Array.isArray(pageData.records) ? pageData.records : []
+  this.page.total = Number(pageData.total || 0)
+},
+async submitApproval() {
+  const payload = {
+    title: this.approvalForm.title || '付款审批',
+    expectedPayDate: this.approvalForm.expectedPayDate || '',
+    recordIds: this.multipleSelection.map(i => i.id)
+  }
+  await createPaymentApproval(payload)
+  this.$message.success('已提交审批')
+  this.loadData(true)
+}</code></pre>
+
+  <h3>5.9.4 付款审批</h3>
+  <p>付款审批页面承接应付账款提交后的审批流转，路由为 <code>/billing/payable-approval</code>，前端组件位于 <code>src/views/billing/PayableApprovalList.vue</code>。页面支持按审批状态、审批人进行检索，展示审批ID、应付记录ID、申请人、审批人、申请金额、实际金额、申请时间、审批时间等字段，并提供“通过/拒绝/详情”操作。</p>
+  <p>业务规则上，系统仅允许“待审批”记录进入审批动作，且可根据当前登录人和审批人匹配结果进行按钮可用性控制。审批通过调用 <code>/payable/approval/{id}/approve</code>，审批拒绝调用 <code>/payable/approval/{id}/reject</code>；接口执行成功后刷新列表并回显状态。通过这一实现，付款审批流程实现了可追踪、可回放、可审计的闭环管理。</p>
+  <div class="figure">图5-16 付款审批核心代码</div>
+  <pre><code class="language-javascript">async loadData(reset) {
+  if (reset) this.page.current = 1
+  const res = await getPaymentApprovals({
+    current: this.page.current,
+    size: this.page.size,
+    status: this.query.status || undefined,
+    approver: this.query.approver || undefined
+  })
+  const payload = (res && res.data) || {}
+  const pageData = Array.isArray(payload.records) ? payload : ((payload && payload.data) || {})
+  this.tableData = Array.isArray(pageData.records) ? pageData.records : []
+  this.page.total = Number(pageData.total || 0)
+},
+async doApprove() {
+  await approvePayment(this.drawer.current.id, {
+    approver: this.$store?.state?.user?.id || '',
+    comment: this.drawer.opinion || ''
+  })
+  this.$message.success('审批已通过')
+  this.loadData(true)
+},
+async doReject() {
+  await rejectPayment(this.drawer.current.id, {
+    approver: this.$store?.state?.user?.id || '',
+    reason: this.drawer.opinion || ''
+  })
+  this.$message.success('已拒绝')
+  this.loadData(true)
+}</code></pre>
+
+  <h2>5.10 网站之间的互联互通</h2>
+  <p>本系统采用“前端代理 + 网关路由 + 统一鉴权”的方法实现多站点、多服务互联互通。前端开发环境通过 <code>vue.config.js</code> 代理不同业务前缀，屏蔽浏览器跨域细节；服务端通过 Zuul 网关统一接入 user、oms、work、dispatch、partner、payable 等微服务，将分散服务收敛到一致入口，避免前端直接感知服务拓扑变化。</p>
+  <p>在请求链路中，Axios 拦截器会自动注入 Bearer Token，实现跨服务身份透传与访问控制。也就是说，用户在管理端完成一次登录后，后续访问各业务服务都沿用统一认证上下文，避免重复登录和权限割裂。该机制对“管理端网站—业务服务网站—权限中心网站”联动场景尤其关键，能够确保鉴权策略的一致执行。</p>
+  <p>该方案的工程优势体现在四个方面：第一，接口入口统一，前端仅关注业务路径；第二，跨域问题被代理层和网关层吸收；第三，服务可以独立部署与扩容，新增模块仅需新增路由配置；第四，权限策略集中在权限中心与网关层统一治理，提升系统安全性和可维护性。通过这种实现方式，系统能够在保持低耦合的同时实现高可扩展的站点互联能力。</p>
+  <div class="figure">图5-15 站点互联互通实现代码</div>
+  <pre><code class="language-javascript">// pd-admin-ui/vue.config.js（前端代理）
+proxy: {
+  '/api/authority/resource': {
+    target: 'http://localhost:8764',
+    changeOrigin: true,
+    pathRewrite: { '^/api/authority': '' }
+  },
+  '/api': {
+    target: 'http://localhost:8760/api/gate',
+    changeOrigin: true,
+    pathRewrite: { '^/api': '' }
+  }
+}</code></pre>
+  <pre><code class="language-yaml"># pd-gateway/application.yml（网关聚合路由）
+zuul:
+  routes:
+    user:
+      path: /user/**
+      url: http://localhost:8186/user-api
+    authority:
+      path: /authority/**
+      url: http://localhost:8764
+    partner:
+      path: /partner/**
+      url: http://localhost:8211/partner-api
+    payable:
+      path: /payable/**
+      url: http://localhost:8213/payable-api</code></pre>
+  <pre><code class="language-javascript">// pd-admin-ui/src/utils/request.js（统一token透传）
+service.interceptors.request.use(config => {
+  const token = getToken()
+  if (token) {
+    config.headers['Authorization'] = `Bearer ${token}`
+  }
+  return config
+})</code></pre>
+</body>
+</html>

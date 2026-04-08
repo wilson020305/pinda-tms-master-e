@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "创建订单",
+  "navigationBarBackgroundColor": "#1890ff",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#f0f2f5",
+  "enablePullDownRefresh": false,
+  "disableScroll": false
+}

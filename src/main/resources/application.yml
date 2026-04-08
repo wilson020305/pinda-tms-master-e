@@ -1,0 +1,53 @@
+spring:
+  application:
+    name: pd-base
+  profiles:
+    active: local
+
+  # 数据源配置 - 使用H2内存数据库进行测试
+  datasource:
+    url: jdbc:h2:mem:testdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+
+# Seata配置 - 禁用
+seata:
+  enabled: false
+
+# 服务器配置
+server:
+  port: 8185
+  servlet:
+    context-path: /base-api
+
+# MyBatis Plus配置
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*.xml
+  type-aliases-package: com.itheima.pinda.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    cache-enabled: false
+  global-config:
+    db-config:
+      id-type: AUTO
+
+# 日志配置
+logging:
+  level:
+    com.itheima.pinda: DEBUG
+    org.springframework: INFO
+    root: INFO
+
+# 管理端点配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always

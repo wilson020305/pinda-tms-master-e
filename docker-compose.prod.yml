@@ -1,0 +1,288 @@
+version: '3.8'
+
+services:
+  # MySQL主从配置
+  mysql-master:
+    image: mysql:8.0
+    container_name: tms-mysql-master
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: pinda_tms
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_CHARACTER_SET_SERVER: utf8mb4
+      MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
+      TZ: ${TZ}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_master_data:/var/lib/mysql
+      - ./database:/docker-entrypoint-initdb.d
+      - ./mysql/master.cnf:/etc/mysql/conf.d/master.cnf
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --sql-mode=STRICT_TRANS_TABLES,NO_ZERO_DATE,NO_ZERO_IN_DATE,ERROR_FOR_DIVISION_BY_ZERO --server-id=1 --log-bin=mysql-bin --binlog-format=ROW
+    networks:
+      - tms-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      timeout: 20s
+      retries: 10
+      start_period: 30s
+
+  mysql-slave:
+    image: mysql:8.0
+    container_name: tms-mysql-slave
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: pinda_tms
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_CHARACTER_SET_SERVER: utf8mb4
+      MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
+      TZ: ${TZ}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_slave_data:/var/lib/mysql
+      - ./mysql/slave.cnf:/etc/mysql/conf.d/slave.cnf
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --sql-mode=STRICT_TRANS_TABLES,NO_ZERO_DATE,NO_ZERO_IN_DATE,ERROR_FOR_DIVISION_BY_ZERO --server-id=2 --relay-log=relay-bin --log-slave-updates=1
+    depends_on:
+      mysql-master:
+        condition: service_healthy
+    networks:
+      - tms-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      timeout: 20s
+      retries: 10
+      start_period: 30s
+
+  # Redis集群配置
+  redis-master:
+    image: redis:7-alpine
+    container_name: tms-redis-master
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_master_data:/data
+      - ./redis/redis-master.conf:/usr/local/etc/redis/redis.conf
+    command: redis-server /usr/local/etc/redis/redis.conf --appendonly yes --requirepass ${REDIS_PASSWORD}
+    networks:
+      - tms-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      timeout: 10s
+      retries: 5
+      start_period: 10s
+
+  redis-slave:
+    image: redis:7-alpine
+    container_name: tms-redis-slave
+    restart: unless-stopped
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis_slave_data:/data
+      - ./redis/redis-slave.conf:/usr/local/etc/redis/redis.conf
+    command: redis-server /usr/local/etc/redis/redis.conf --appendonly yes --requirepass ${REDIS_PASSWORD} --slaveof redis-master 6379
+    depends_on:
+      redis-master:
+        condition: service_healthy
+    networks:
+      - tms-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      timeout: 10s
+      retries: 5
+      start_period: 10s
+
+  # 后端服务集群
+  backend-1:
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
+      args:
+        PACKAGE_PATH: ./pd-aggregation/target/pd-aggregation-1.0.0-SNAPSHOT.jar
+        EXPOSE_PORT: 8191
+    container_name: tms-backend-1
+    restart: unless-stopped
+    ports:
+      - "8191:8191"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-master:3306/pinda_tms?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=${TZ}&allowPublicKeyRetrieval=true&useJDBCCompliantTimezoneShift=true&useLegacyDatetimeCode=false
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
+      SPRING_REDIS_HOST: redis-master
+      SPRING_REDIS_PORT: 6379
+      SPRING_REDIS_PASSWORD: ${REDIS_PASSWORD}
+      SPRING_REDIS_DATABASE: 0
+      SPRING_REDIS_TIMEOUT: 5000ms
+      SPRING_REDIS_LETTUCE_POOL_MAX_ACTIVE: 16
+      SPRING_REDIS_LETTUCE_POOL_MAX_IDLE: 16
+      SPRING_REDIS_LETTUCE_POOL_MIN_IDLE: 4
+      SPRING_REDIS_LETTUCE_POOL_MAX_WAIT: -1ms
+      TZ: ${TZ}
+      JAVA_OPTS: -Xmx2g -Xms1g -XX:+UseG1GC -XX:MaxGCPauseMillis=200 -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/app/logs
+    depends_on:
+      mysql-master:
+        condition: service_healthy
+      redis-master:
+        condition: service_healthy
+    networks:
+      - tms-network
+    volumes:
+      - ./logs:/app/logs
+      - ./config:/app/config
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8191/actuator/health"]
+      timeout: 30s
+      retries: 5
+      start_period: 60s
+
+  backend-2:
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
+      args:
+        PACKAGE_PATH: ./pd-aggregation/target/pd-aggregation-1.0.0-SNAPSHOT.jar
+        EXPOSE_PORT: 8191
+    container_name: tms-backend-2
+    restart: unless-stopped
+    ports:
+      - "8192:8191"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-master:3306/pinda_tms?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=${TZ}&allowPublicKeyRetrieval=true&useJDBCCompliantTimezoneShift=true&useLegacyDatetimeCode=false
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
+      SPRING_REDIS_HOST: redis-master
+      SPRING_REDIS_PORT: 6379
+      SPRING_REDIS_PASSWORD: ${REDIS_PASSWORD}
+      SPRING_REDIS_DATABASE: 0
+      SPRING_REDIS_TIMEOUT: 5000ms
+      SPRING_REDIS_LETTUCE_POOL_MAX_ACTIVE: 16
+      SPRING_REDIS_LETTUCE_POOL_MAX_IDLE: 16
+      SPRING_REDIS_LETTUCE_POOL_MIN_IDLE: 4
+      SPRING_REDIS_LETTUCE_POOL_MAX_WAIT: -1ms
+      TZ: ${TZ}
+      JAVA_OPTS: -Xmx2g -Xms1g -XX:+UseG1GC -XX:MaxGCPauseMillis=200 -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/app/logs
+    depends_on:
+      mysql-master:
+        condition: service_healthy
+      redis-master:
+        condition: service_healthy
+    networks:
+      - tms-network
+    volumes:
+      - ./logs:/app/logs
+      - ./config:/app/config
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8191/actuator/health"]
+      timeout: 30s
+      retries: 5
+      start_period: 60s
+
+  # Nginx负载均衡器
+  nginx:
+    image: nginx:alpine
+    container_name: tms-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx-prod.conf:/etc/nginx/nginx.conf
+      - ./nginx/conf.d:/etc/nginx/conf.d
+      - ./nginx/ssl:/etc/nginx/ssl
+      - ./logs/nginx:/var/log/nginx
+    depends_on:
+      - backend-1
+      - backend-2
+      - frontend
+    networks:
+      - tms-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:80/"]
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # 前端服务
+  frontend:
+    image: nginx:alpine
+    container_name: tms-frontend
+    restart: unless-stopped
+    expose:
+      - "80"
+    volumes:
+      - ./pd-admin-ui/dist:/usr/share/nginx/html
+      - ./nginx/nginx-prod.conf:/etc/nginx/nginx.conf
+    networks:
+      - tms-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:80/"]
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # 监控服务
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: tms-prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=200h'
+      - '--web.enable-lifecycle'
+    networks:
+      - tms-network
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: tms-grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin123
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana:/etc/grafana/provisioning
+    depends_on:
+      - prometheus
+    networks:
+      - tms-network
+
+volumes:
+  mysql_master_data:
+    driver: local
+  mysql_slave_data:
+    driver: local
+  redis_master_data:
+    driver: local
+  redis_slave_data:
+    driver: local
+  prometheus_data:
+    driver: local
+  grafana_data:
+    driver: local
+
+networks:
+  tms-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16

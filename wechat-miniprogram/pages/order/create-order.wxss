@@ -1,0 +1,660 @@
+/* pages/order/create-order.wxss */
+
+.page {
+  background: #f0f2f5;
+  min-height: 100vh;
+  padding: 0;
+  margin: 0;
+  padding-bottom: 120rpx;
+}
+
+/* 进度指示器 */
+.progress-bar {
+  background: #ffffff;
+  padding: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+}
+
+.progress-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  position: relative;
+}
+
+.step-number {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  background: #d9d9d9;
+  color: #8c8c8c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  font-weight: 600;
+  margin-bottom: 8rpx;
+  transition: all 0.3s ease;
+}
+
+.progress-step.active .step-number {
+  background: #1890ff;
+  color: #ffffff;
+}
+
+.step-text {
+  font-size: 22rpx;
+  color: #8c8c8c;
+}
+
+.progress-step.active .step-text {
+  color: #1890ff;
+  font-weight: 500;
+}
+
+.progress-line {
+  position: absolute;
+  top: 24rpx;
+  left: 60%;
+  width: 80%;
+  height: 2rpx;
+  background: #d9d9d9;
+}
+
+.progress-line.active {
+  background: #1890ff;
+}
+
+/* 步骤内容 */
+.step-content {
+  padding: 24rpx;
+}
+
+.form-section {
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #262626;
+  margin-bottom: 24rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.add-cargo-btn {
+  background: #1890ff;
+  color: #ffffff;
+  border: none;
+  border-radius: 8rpx;
+  padding: 12rpx 20rpx;
+  font-size: 24rpx;
+  font-weight: 500;
+}
+
+.form-item {
+  margin-bottom: 24rpx;
+}
+
+.form-item.half {
+  width: 48%;
+  display: inline-block;
+  margin-right: 4%;
+}
+
+.form-item.half:nth-child(even) {
+  margin-right: 0;
+}
+
+.form-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 24rpx;
+}
+
+.label {
+  display: block;
+  font-size: 28rpx;
+  color: #262626;
+  margin-bottom: 12rpx;
+  font-weight: 500;
+}
+
+.input {
+  width: 100%;
+  height: 80rpx;
+  border: 2rpx solid #d9d9d9;
+  border-radius: 8rpx;
+  padding: 0 20rpx;
+  font-size: 28rpx;
+  color: #262626;
+  background: #ffffff;
+}
+
+.input:focus {
+  border-color: #1890ff;
+}
+
+.textarea {
+  width: calc(100% - 40rpx);
+  max-width: calc(100vw - 120rpx);
+  min-height: 100rpx;
+  border: 2rpx solid #d9d9d9;
+  border-radius: 8rpx;
+  padding: 16rpx;
+  font-size: 26rpx;
+  color: #262626;
+  background: #ffffff;
+  box-sizing: border-box;
+  margin: 0 auto;
+}
+
+.textarea:focus {
+  border-color: #1890ff;
+}
+
+.address-picker {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 80rpx;
+  border: 2rpx solid #d9d9d9;
+  border-radius: 8rpx;
+  padding: 0 20rpx;
+  background: #ffffff;
+}
+
+.address-text {
+  font-size: 28rpx;
+  color: #262626;
+  flex: 1;
+}
+
+.arrow {
+  font-size: 24rpx;
+  color: #8c8c8c;
+}
+
+.picker {
+  height: 80rpx;
+  border: 2rpx solid #d9d9d9;
+  border-radius: 8rpx;
+  padding: 0 20rpx;
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+}
+
+.picker-text {
+  font-size: 28rpx;
+  color: #262626;
+}
+
+/* 常用地址 */
+.common-addresses {
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+}
+
+.address-list {
+  margin-top: 16rpx;
+}
+
+.address-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx;
+  border: 2rpx solid #f0f0f0;
+  border-radius: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.address-item:last-child {
+  margin-bottom: 0;
+}
+
+.address-info {
+  flex: 1;
+}
+
+.name {
+  font-size: 28rpx;
+  color: #262626;
+  font-weight: 500;
+  margin-bottom: 8rpx;
+  display: block;
+}
+
+.phone {
+  font-size: 24rpx;
+  color: #8c8c8c;
+  margin-bottom: 8rpx;
+  display: block;
+}
+
+.address {
+  font-size: 26rpx;
+  color: #595959;
+  display: block;
+}
+
+.select-btn {
+  background: #1890ff;
+  color: #ffffff;
+  border: none;
+  border-radius: 8rpx;
+  padding: 12rpx 24rpx;
+  font-size: 24rpx;
+}
+
+/* 货物列表 */
+.cargo-list {
+  margin-top: 24rpx;
+}
+
+.cargo-item {
+  background: #f8f9fa;
+  border-radius: 12rpx;
+  padding: 24rpx;
+  margin-bottom: 24rpx;
+  border: 2rpx solid #e9ecef;
+}
+
+.cargo-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.cargo-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #262626;
+}
+
+.remove-cargo-btn {
+  background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 16rpx !important;
+  padding: 16rpx 24rpx !important;
+  font-size: 28rpx !important;
+  font-weight: 600 !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  box-shadow: 0 6rpx 16rpx rgba(76, 175, 80, 0.3) !important;
+  position: relative !important;
+  overflow: hidden !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 120rpx !important;
+  height: 64rpx !important;
+  text-align: center !important;
+  z-index: 999 !important;
+}
+
+.remove-cargo-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 100%);
+  border-radius: 8rpx;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.remove-cargo-btn:hover::before {
+  opacity: 1;
+}
+
+.remove-cargo-btn:active {
+  transform: scale(0.95);
+  box-shadow: 0 1rpx 4rpx rgba(255, 77, 109, 0.4);
+}
+
+.remove-cargo-btn:active::before {
+  opacity: 0.5;
+}
+
+/* 强制覆盖删除按钮样式 - 确保显示为现代化按钮 */
+button.remove-cargo-btn,
+.cargo-header .remove-cargo-btn,
+view .remove-cargo-btn {
+  background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 16rpx !important;
+  padding: 16rpx 24rpx !important;
+  font-size: 28rpx !important;
+  font-weight: 600 !important;
+  min-width: 120rpx !important;
+  height: 64rpx !important;
+  text-align: center !important;
+  z-index: 999 !important;
+  box-shadow: 0 6rpx 16rpx rgba(76, 175, 80, 0.3) !important;
+  transition: all 0.3s ease !important;
+}
+
+/* 删除按钮悬停效果 */
+.remove-cargo-btn:hover {
+  transform: translateY(-2rpx) !important;
+  box-shadow: 0 8rpx 20rpx rgba(76, 175, 80, 0.4) !important;
+}
+
+/* 删除按钮点击效果 */
+.remove-cargo-btn:active {
+  transform: scale(0.95) !important;
+  box-shadow: 0 4rpx 12rpx rgba(76, 175, 80, 0.5) !important;
+}
+
+/* 新的删除按钮样式 - 最高优先级 */
+.new-delete-btn {
+  background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 16rpx !important;
+  padding: 16rpx 24rpx !important;
+  font-size: 28rpx !important;
+  font-weight: 600 !important;
+  min-width: 120rpx !important;
+  height: 64rpx !important;
+  text-align: center !important;
+  box-shadow: 0 6rpx 16rpx rgba(76, 175, 80, 0.3) !important;
+  z-index: 9999 !important;
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.3s ease !important;
+}
+
+.new-delete-btn:hover {
+  transform: translateY(-2rpx) !important;
+  box-shadow: 0 8rpx 20rpx rgba(76, 175, 80, 0.4) !important;
+}
+
+.new-delete-btn:active {
+  transform: scale(0.95) !important;
+  box-shadow: 0 4rpx 12rpx rgba(76, 175, 80, 0.5) !important;
+}
+
+.cargo-form {
+  margin-top: 20rpx;
+}
+
+/* 货物汇总 */
+.cargo-summary {
+  background: #e6f7ff;
+  border-radius: 12rpx;
+  padding: 24rpx;
+  margin-top: 24rpx;
+  border: 2rpx solid #91d5ff;
+}
+
+.summary-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1890ff;
+  margin-bottom: 16rpx;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12rpx;
+}
+
+.summary-row:last-child {
+  margin-bottom: 0;
+}
+
+.summary-label {
+  font-size: 26rpx;
+  color: #595959;
+}
+
+.summary-value {
+  font-size: 26rpx;
+  color: #1890ff;
+  font-weight: 600;
+}
+
+/* 底部操作按钮 */
+.bottom-actions {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #ffffff;
+  padding: 24rpx;
+  display: flex;
+  gap: 24rpx;
+  box-shadow: 0 -2rpx 8rpx rgba(0, 0, 0, 0.06);
+}
+
+.btn {
+  flex: 1;
+  height: 88rpx;
+  border-radius: 12rpx;
+  font-size: 32rpx;
+  font-weight: 600;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn.primary {
+  background: #1890ff;
+  color: #ffffff;
+}
+
+.btn.secondary {
+  background: #f0f0f0;
+  color: #595959;
+}
+
+/* 增值服务 */
+.value-added-services {
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-top: 24rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+}
+
+.service-list {
+  margin-top: 16rpx;
+}
+
+.service-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx;
+  border: 2rpx solid #f0f0f0;
+  border-radius: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.service-item:last-child {
+  margin-bottom: 0;
+}
+
+.service-info {
+  flex: 1;
+}
+
+.service-name {
+  font-size: 28rpx;
+  color: #262626;
+  font-weight: 500;
+  margin-bottom: 8rpx;
+  display: block;
+}
+
+.service-desc {
+  font-size: 24rpx;
+  color: #8c8c8c;
+  margin-bottom: 8rpx;
+  display: block;
+}
+
+.service-price {
+  font-size: 26rpx;
+  color: #1890ff;
+  font-weight: 600;
+  display: block;
+}
+
+.service-checkbox {
+  width: 40rpx;
+  height: 40rpx;
+  border: 2rpx solid #d9d9d9;
+  border-radius: 8rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  color: #ffffff;
+}
+
+.service-checkbox.checked {
+  background: #1890ff;
+  border-color: #1890ff;
+}
+
+/* 订单确认页面 */
+.order-summary {
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+}
+
+.address-summary {
+  margin-bottom: 24rpx;
+}
+
+.address-item {
+  padding: 20rpx;
+  background: #f8f9fa;
+  border-radius: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.address-label {
+  font-size: 24rpx;
+  color: #8c8c8c;
+  margin-bottom: 12rpx;
+}
+
+.address-detail .name {
+  font-size: 28rpx;
+  color: #262626;
+  font-weight: 500;
+  margin-bottom: 8rpx;
+  display: block;
+}
+
+.address-detail .address {
+  font-size: 26rpx;
+  color: #595959;
+  display: block;
+}
+
+.address-arrow {
+  text-align: center;
+  font-size: 32rpx;
+  color: #1890ff;
+  margin: 16rpx 0;
+}
+
+.cargo-summary-detail {
+  margin-bottom: 24rpx;
+}
+
+.cargo-item-summary {
+  display: flex;
+  justify-content: space-between;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.cargo-item-summary:last-child {
+  border-bottom: none;
+}
+
+.cargo-name {
+  font-size: 26rpx;
+  color: #262626;
+}
+
+.cargo-detail {
+  font-size: 24rpx;
+  color: #8c8c8c;
+}
+
+.total-summary {
+  text-align: center;
+  padding: 16rpx;
+  background: #f0f2f5;
+  border-radius: 8rpx;
+  margin-top: 16rpx;
+  font-size: 26rpx;
+  color: #1890ff;
+  font-weight: 600;
+}
+
+.price-detail {
+  margin-bottom: 24rpx;
+}
+
+.price-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.price-row:last-child {
+  border-bottom: none;
+}
+
+.price-row.total {
+  font-weight: 600;
+  font-size: 30rpx;
+  color: #1890ff;
+  border-top: 2rpx solid #1890ff;
+  margin-top: 16rpx;
+  padding-top: 20rpx;
+}
+
+.price-label {
+  font-size: 26rpx;
+  color: #262626;
+}
+
+.price-value {
+  font-size: 26rpx;
+  color: #1890ff;
+  font-weight: 600;
+}

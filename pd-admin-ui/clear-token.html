@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>清除TOKEN - 调试工具</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .button {
+            background: #409EFF;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 10px;
+            font-size: 16px;
+        }
+        .button:hover {
+            background: #337ecc;
+        }
+        .button.danger {
+            background: #F56C6C;
+        }
+        .button.danger:hover {
+            background: #e45656;
+        }
+        .info {
+            background: #f0f9ff;
+            border: 1px solid #b3d8ff;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 20px 0;
+        }
+        .status {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 4px;
+        }
+        .status.success {
+            background: #f0f9ff;
+            border: 1px solid #67C23A;
+        }
+        .status.error {
+            background: #fef0f0;
+            border: 1px solid #F56C6C;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 TMS前端调试工具</h1>
+        <p>这个页面用于清除localStorage中的TOKEN，帮助调试登录问题。</p>
+        
+        <div class="info">
+            <h3>📋 当前状态</h3>
+            <div id="currentStatus"></div>
+        </div>
+        
+        <div class="info">
+            <h3>🎯 操作说明</h3>
+            <p>如果前端直接进入系统而不是显示登录页面，说明localStorage中可能存在TOKEN。</p>
+            <p>点击下面的按钮可以清除TOKEN，然后重新访问前端页面。</p>
+        </div>
+        
+        <div>
+            <button class="button" onclick="checkStatus()">🔍 检查当前状态</button>
+            <button class="button danger" onclick="clearToken()">🗑️ 清除TOKEN</button>
+            <button class="button" onclick="clearAll()">🧹 清除所有数据</button>
+            <button class="button" onclick="goToFrontend()">🚀 访问前端</button>
+        </div>
+        
+        <div id="result"></div>
+    </div>
+
+    <script>
+        function checkStatus() {
+            const token = localStorage.getItem('TOKEN');
+            const statusDiv = document.getElementById('currentStatus');
+            const resultDiv = document.getElementById('result');
+            
+            let statusHtml = '<h4>TOKEN状态:</h4>';
+            if (token) {
+                statusHtml += `<p><strong>存在TOKEN:</strong> ${token}</p>`;
+                statusHtml += `<p><strong>TOKEN长度:</strong> ${token.length}</p>`;
+                statusHtml += `<p><strong>TOKEN类型:</strong> ${typeof token}</p>`;
+            } else {
+                statusHtml += '<p><strong>无TOKEN</strong></p>';
+            }
+            
+            statusHtml += '<h4>所有localStorage数据:</h4>';
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                const value = localStorage.getItem(key);
+                statusHtml += `<p><strong>${key}:</strong> ${value}</p>`;
+            }
+            
+            statusDiv.innerHTML = statusHtml;
+            
+            resultDiv.innerHTML = '<div class="status success">✅ 状态检查完成</div>';
+        }
+        
+        function clearToken() {
+            localStorage.removeItem('TOKEN');
+            document.getElementById('result').innerHTML = '<div class="status success">✅ TOKEN已清除</div>';
+            checkStatus();
+        }
+        
+        function clearAll() {
+            localStorage.clear();
+            document.getElementById('result').innerHTML = '<div class="status success">✅ 所有localStorage数据已清除</div>';
+            checkStatus();
+        }
+        
+        function goToFrontend() {
+            // 根据配置的端口跳转
+            const port = 8080; // 修复后的端口
+            window.open(`http://localhost:${port}`, '_blank');
+        }
+        
+        // 页面加载时自动检查状态
+        window.onload = function() {
+            checkStatus();
+        };
+    </script>
+</body>
+</html>

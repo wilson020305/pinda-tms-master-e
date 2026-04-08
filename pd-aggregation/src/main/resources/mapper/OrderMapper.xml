@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.itheima.pinda.mapper.OrderMapper">
+
+    <!-- 基础结果映射 -->
+    <resultMap id="BaseResultMap" type="com.itheima.pinda.entity.Order">
+        <id column="id" property="id" jdbcType="VARCHAR"/>
+        <result column="order_no" property="orderNo" jdbcType="VARCHAR"/>
+        <result column="order_type" property="orderType" jdbcType="INTEGER"/>
+        <result column="pickup_type" property="pickupType" jdbcType="INTEGER"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+        <result column="ship_time" property="shipTime" jdbcType="TIMESTAMP"/>
+        <result column="cancel_time" property="cancelTime" jdbcType="TIMESTAMP"/>
+        <result column="member_id" property="memberId" jdbcType="VARCHAR"/>
+        <result column="receiver_province_id" property="receiverProvinceId" jdbcType="VARCHAR"/>
+        <result column="receiver_city_id" property="receiverCityId" jdbcType="VARCHAR"/>
+        <result column="receiver_county_id" property="receiverCountyId" jdbcType="VARCHAR"/>
+        <result column="receiver_address" property="receiverAddress" jdbcType="VARCHAR"/>
+        <result column="receiver_address_id" property="receiverAddressId" jdbcType="VARCHAR"/>
+        <result column="receiver_name" property="receiverName" jdbcType="VARCHAR"/>
+        <result column="receiver_phone" property="receiverPhone" jdbcType="VARCHAR"/>
+        <result column="sender_province_id" property="senderProvinceId" jdbcType="VARCHAR"/>
+        <result column="sender_city_id" property="senderCityId" jdbcType="VARCHAR"/>
+        <result column="sender_county_id" property="senderCountyId" jdbcType="VARCHAR"/>
+        <result column="sender_address" property="senderAddress" jdbcType="VARCHAR"/>
+        <result column="sender_address_id" property="senderAddressId" jdbcType="VARCHAR"/>
+        <result column="sender_name" property="senderName" jdbcType="VARCHAR"/>
+        <result column="sender_phone" property="senderPhone" jdbcType="VARCHAR"/>
+        <result column="current_agency_id" property="currentAgencyId" jdbcType="VARCHAR"/>
+        <result column="payment_method" property="paymentMethod" jdbcType="INTEGER"/>
+        <result column="payment_status" property="paymentStatus" jdbcType="INTEGER"/>
+        <result column="amount" property="amount" jdbcType="DECIMAL"/>
+        <result column="estimated_arrival_time" property="estimatedArrivalTime" jdbcType="TIMESTAMP"/>
+        <result column="distance" property="distance" jdbcType="DECIMAL"/>
+        <result column="status" property="status" jdbcType="INTEGER"/>
+        <result column="express_no" property="expressNo" jdbcType="VARCHAR"/>
+        <result column="weight" property="weight" jdbcType="DECIMAL"/>
+        <result column="volume" property="volume" jdbcType="DECIMAL"/>
+        <result column="quantity" property="quantity" jdbcType="INTEGER"/>
+        <result column="cargo_type" property="cargoType" jdbcType="VARCHAR"/>
+        <result column="cargo_description" property="cargoDescription" jdbcType="VARCHAR"/>
+        <result column="special_requirements" property="specialRequirements" jdbcType="VARCHAR"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="update_user" property="updateUser" jdbcType="VARCHAR"/>
+        <result column="is_deleted" property="isDeleted" jdbcType="INTEGER"/>
+    </resultMap>
+
+    <!-- 基础字段列表 -->
+    <sql id="Base_Column_List">
+        id, order_no, order_type, pickup_type, create_time, update_time, ship_time, cancel_time,
+        member_id, receiver_province_id, receiver_city_id, receiver_county_id, receiver_address,
+        receiver_address_id, receiver_name, receiver_phone, sender_province_id, sender_city_id,
+        sender_county_id, sender_address, sender_address_id, sender_name, sender_phone,
+        current_agency_id, payment_method, payment_status, amount, estimated_arrival_time,
+        distance, status, express_no, weight, volume, quantity, cargo_type, cargo_description,
+        special_requirements, remark, create_user, update_user, is_deleted
+    </sql>
+
+    <!-- 分页查询订单列表 -->
+    <select id="selectOrderPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_order
+        WHERE is_deleted = 0
+        <if test="params.orderNo != null and params.orderNo != ''">
+            AND order_no LIKE CONCAT('%', #{params.orderNo}, '%')
+        </if>
+        <if test="params.status != null">
+            AND status = #{params.status}
+        </if>
+        <if test="params.memberId != null and params.memberId != ''">
+            AND member_id = #{params.memberId}
+        </if>
+        <if test="params.senderName != null and params.senderName != ''">
+            AND sender_name LIKE CONCAT('%', #{params.senderName}, '%')
+        </if>
+        <if test="params.receiverName != null and params.receiverName != ''">
+            AND receiver_name LIKE CONCAT('%', #{params.receiverName}, '%')
+        </if>
+        <if test="params.startTime != null and params.startTime != ''">
+            AND create_time >= #{params.startTime}
+        </if>
+        <if test="params.endTime != null and params.endTime != ''">
+            AND create_time &lt;= #{params.endTime}
+        </if>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据用户角色查询订单 -->
+    <select id="selectOrdersByUserRole" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_order
+        WHERE is_deleted = 0
+        <if test="params.userRole == 'CUSTOMER'">
+            AND member_id = #{params.userId}
+        </if>
+        <if test="params.userRole == 'CUSTOMER_MANAGER'">
+            AND member_id IN (
+                SELECT customer_id FROM pd_customer_manager_relation 
+                WHERE manager_id = #{params.userId}
+            )
+        </if>
+        <!-- 管理员和调度员可以查看所有订单 -->
+        <if test="params.orderNo != null and params.orderNo != ''">
+            AND order_no LIKE CONCAT('%', #{params.orderNo}, '%')
+        </if>
+        <if test="params.status != null">
+            AND status = #{params.status}
+        </if>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 统计订单数量 -->
+    <select id="countOrders" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM pd_order
+        WHERE is_deleted = 0
+        <if test="params.status != null">
+            AND status = #{params.status}
+        </if>
+        <if test="params.memberId != null and params.memberId != ''">
+            AND member_id = #{params.memberId}
+        </if>
+        <if test="params.startTime != null and params.startTime != ''">
+            AND create_time >= #{params.startTime}
+        </if>
+        <if test="params.endTime != null and params.endTime != ''">
+            AND create_time &lt;= #{params.endTime}
+        </if>
+    </select>
+
+    <!-- 更新订单状态 -->
+    <update id="updateOrderStatus">
+        UPDATE pd_order 
+        SET status = #{newStatus}, update_time = NOW()
+        WHERE id = #{orderId} AND is_deleted = 0
+    </update>
+
+    <!-- 根据订单编号查询订单 -->
+    <select id="selectByOrderNo" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_order
+        WHERE order_no = #{orderNo} AND is_deleted = 0
+    </select>
+
+    <!-- 根据客户ID查询订单列表 -->
+    <select id="selectByMemberId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_order
+        WHERE member_id = #{memberId} AND is_deleted = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据状态查询订单列表 -->
+    <select id="selectByStatus" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_order
+        WHERE status = #{status} AND is_deleted = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据发货人信息查询订单 -->
+    <select id="selectBySender" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_order
+        WHERE is_deleted = 0
+        <if test="senderName != null and senderName != ''">
+            AND sender_name LIKE CONCAT('%', #{senderName}, '%')
+        </if>
+        <if test="senderPhone != null and senderPhone != ''">
+            AND sender_phone = #{senderPhone}
+        </if>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据收货人信息查询订单 -->
+    <select id="selectByReceiver" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_order
+        WHERE is_deleted = 0
+        <if test="receiverName != null and receiverName != ''">
+            AND receiver_name LIKE CONCAT('%', #{receiverName}, '%')
+        </if>
+        <if test="receiverPhone != null and receiverPhone != ''">
+            AND receiver_phone = #{receiverPhone}
+        </if>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据时间范围查询订单 -->
+    <select id="selectByTimeRange" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_order
+        WHERE is_deleted = 0
+        <if test="startTime != null and startTime != ''">
+            AND create_time >= #{startTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            AND create_time &lt;= #{endTime}
+        </if>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 统计客户订单数量 -->
+    <select id="countByMemberId" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM pd_order
+        WHERE member_id = #{memberId} AND is_deleted = 0
+    </select>
+
+    <!-- 统计各状态订单数量 -->
+    <select id="countByStatus" resultType="java.util.Map">
+        SELECT 
+            status,
+            COUNT(*) as count
+        FROM pd_order
+        WHERE is_deleted = 0
+        GROUP BY status
+    </select>
+
+    <!-- 统计今日订单数量 -->
+    <select id="countTodayOrders" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM pd_order
+        WHERE is_deleted = 0
+        AND DATE(create_time) = CURDATE()
+    </select>
+
+    <!-- 统计本月订单数量 -->
+    <select id="countMonthOrders" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM pd_order
+        WHERE is_deleted = 0
+        AND YEAR(create_time) = YEAR(NOW())
+        AND MONTH(create_time) = MONTH(NOW())
+    </select>
+
+    <!-- 获取订单金额统计 -->
+    <select id="getAmountStatistics" resultType="java.util.Map">
+        SELECT 
+            SUM(amount) as totalAmount,
+            AVG(amount) as avgAmount,
+            MAX(amount) as maxAmount,
+            MIN(amount) as minAmount
+        FROM pd_order
+        WHERE is_deleted = 0 AND amount IS NOT NULL
+    </select>
+
+</mapper>

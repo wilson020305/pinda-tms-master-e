@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itheima.pinda.authority.biz.dao.core.OrgMapper">
+
+    <select id="pageLike" resultType="com.itheima.pinda.authority.entity.core.Org">
+        SELECT
+        <include refid="Base_Column_List"/>
+        ,0 as jl
+        FROM pd_core_org
+        <where>
+            1 = 1
+            <if test="params.keyword != null">
+                AND (name LIKE concat('%',#{params.keyword},'%')
+                or abbreviation LIKE concat('%',#{params.keyword},'%')
+                )
+            </if>
+        </where>
+        order by jl asc
+    </select>
+</mapper>

@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TMS环境变量调试工具</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 8px;
+        }
+        .section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background: #fafafa;
+        }
+        .section h3 {
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        .env-var {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin: 5px 0;
+            background: white;
+            border-radius: 4px;
+            border-left: 4px solid #667eea;
+        }
+        .env-var .name {
+            font-weight: bold;
+            color: #333;
+        }
+        .env-var .value {
+            color: #666;
+            font-family: monospace;
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+        .env-var .status {
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .status.success { background: #d4edda; color: #155724; }
+        .status.warning { background: #fff3cd; color: #856404; }
+        .status.error { background: #f8d7da; color: #721c24; }
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            transition: background 0.3s;
+        }
+        .btn:hover {
+            background: #5a6fd8;
+        }
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .log {
+            background: #1e1e1e;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            max-height: 400px;
+            overflow-y: auto;
+            margin: 20px 0;
+        }
+        .test-result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+            border-left: 4px solid;
+        }
+        .test-result.success {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+        .test-result.error {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+        .test-result.warning {
+            background: #fff3cd;
+            border-color: #ffc107;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 TMS环境变量调试工具</h1>
+            <p>全面检查环境变量、配置文件和网络连接状态</p>
+        </div>
+
+        <div class="section">
+            <h3>🚀 快速诊断</h3>
+            <button class="btn" onclick="runFullDiagnosis()">运行完整诊断</button>
+            <button class="btn" onclick="checkEnvVars()">检查环境变量</button>
+            <button class="btn" onclick="testNetwork()">测试网络连接</button>
+            <button class="btn" onclick="clearLog()">清空日志</button>
+        </div>
+
+        <div class="section">
+            <h3>📊 环境变量状态</h3>
+            <div id="envVarsStatus"></div>
+        </div>
+
+        <div class="section">
+            <h3>🌐 网络连接测试</h3>
+            <div id="networkStatus"></div>
+        </div>
+
+        <div class="section">
+            <h3>⚙️ 配置文件检查</h3>
+            <div id="configStatus"></div>
+        </div>
+
+        <div class="section">
+            <h3>📝 详细日志</h3>
+            <div id="log" class="log"></div>
+        </div>
+    </div>
+
+    <script>
+        let logElement;
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            logElement = document.getElementById('log');
+            log('🔧 环境变量调试工具加载完成');
+            log('点击"运行完整诊断"开始检查');
+        });
+
+        // 日志函数
+        function log(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = `[${timestamp}] ${message}`;
+            logElement.innerHTML += logEntry + '\n';
+            logElement.scrollTop = logElement.scrollTop + 1000;
+            console.log(logEntry);
+        }
+
+        // 清空日志
+        function clearLog() {
+            logElement.innerHTML = '';
+            log('🧹 日志已清空');
+        }
+
+        // 检查环境变量
+        function checkEnvVars() {
+            log('🔍 开始检查环境变量...');
+            
+            const envVarsStatus = document.getElementById('envVarsStatus');
+            let html = '';
+
+            // 检查Vue环境变量
+            const vueEnvVars = [
+                'VUE_APP_BASE_API',
+                'VUE_APP_DEV_REQUEST_DOMAIN_PREFIX',
+                'VUE_APP_PROD_REQUEST_DOMAIN_PREFIX',
+                'VUE_APP_TITLE',
+                'VUE_APP_USE_MOCK',
+                'NODE_ENV'
+            ];
+
+            vueEnvVars.forEach(varName => {
+                const value = process.env[varName] || window[varName] || '未设置';
+                const status = value !== '未设置' ? 'success' : 'warning';
+                const statusText = value !== '未设置' ? '已设置' : '未设置';
+                
+                html += `
+                    <div class="env-var">
+                        <span class="name">${varName}</span>
+                        <span class="value">${value}</span>
+                        <span class="status ${status}">${statusText}</span>
+                    </div>
+                `;
+            });
+
+            // 检查全局变量
+            log('检查全局环境变量...');
+            const globalVars = [
+                'BACKEND_URL',
+                'FRONTEND_URL'
+            ];
+
+            globalVars.forEach(varName => {
+                const value = window[varName] || '未设置';
+                const status = value !== '未设置' ? 'success' : 'warning';
+                const statusText = value !== '未设置' ? '已设置' : '未设置';
+                
+                html += `
+                    <div class="env-var">
+                        <span class="name">${varName}</span>
+                        <span class="value">${value}</span>
+                        <span class="status ${status}">${statusText}</span>
+                    </div>
+                `;
+            });
+
+            // 检查process.env
+            log('检查process.env对象...');
+            try {
+                const processEnvKeys = Object.keys(process.env || {}).filter(key => key.startsWith('VUE_APP_'));
+                if (processEnvKeys.length > 0) {
+                    log(`发现 ${processEnvKeys.length} 个Vue环境变量`);
+                    processEnvKeys.forEach(key => {
+                        const value = process.env[key];
+                        html += `
+                            <div class="env-var">
+                                <span class="name">${key}</span>
+                                <span class="value">${value}</span>
+                                <span class="status success">已设置</span>
+                            </div>
+                        `;
+                    });
+                } else {
+                    log('未发现Vue环境变量');
+                }
+            } catch (error) {
+                log(`检查process.env时出错: ${error.message}`);
+            }
+
+            envVarsStatus.innerHTML = html;
+            log('✅ 环境变量检查完成');
+        }
+
+        // 测试网络连接
+        async function testNetwork() {
+            log('🌐 开始测试网络连接...');
+            
+            const networkStatus = document.getElementById('networkStatus');
+            let html = '';
+
+            // 测试前端服务
+            try {
+                const frontendResponse = await fetch('http://localhost:8081');
+                const frontendStatus = frontendResponse.status;
+                const status = frontendStatus === 200 ? 'success' : 'warning';
+                const statusText = frontendStatus === 200 ? '正常' : `状态码: ${frontendStatus}`;
+                
+                html += `
+                    <div class="test-result ${status}">
+                        <strong>前端服务 (8081):</strong> ${statusText}
+                    </div>
+                `;
+                log(`前端服务状态: ${frontendStatus}`);
+            } catch (error) {
+                html += `
+                    <div class="test-result error">
+                        <strong>前端服务 (8081):</strong> 连接失败 - ${error.message}
+                    </div>
+                `;
+                log(`前端服务错误: ${error.message}`);
+            }
+
+            // 测试后端服务
+            try {
+                const backendResponse = await fetch('http://localhost:8191/tms-api/authority/menu/router');
+                const backendStatus = backendResponse.status;
+                const status = backendStatus === 200 ? 'success' : 'warning';
+                const statusText = backendStatus === 200 ? '正常' : `状态码: ${backendStatus}`;
+                
+                html += `
+                    <div class="test-result ${status}">
+                        <strong>后端服务 (8191):</strong> ${statusText}
+                    </div>
+                `;
+                log(`后端服务状态: ${backendStatus}`);
+            } catch (error) {
+                html += `
+                    <div class="test-result error">
+                        <strong>后端服务 (8191):</strong> 连接失败 - ${error.message}
+                    </div>
+                `;
+                log(`后端服务错误: ${error.message}`);
+            }
+
+            // 测试API路径
+            const apiPaths = [
+                '/api/authority/anno/login',
+                '/api/authority/menu/router',
+                '/api/gate/dictionary/enums'
+            ];
+
+            for (const path of apiPaths) {
+                try {
+                    const response = await fetch(path);
+                    const status = response.status === 200 ? 'success' : 'warning';
+                    const statusText = response.status === 200 ? '正常' : `状态码: ${response.status}`;
+                    
+                    html += `
+                        <div class="test-result ${status}">
+                            <strong>${path}:</strong> ${statusText}
+                        </div>
+                    `;
+                    log(`${path} 状态: ${response.status}`);
+                } catch (error) {
+                    html += `
+                        <div class="test-result error">
+                            <strong>${path}:</strong> 连接失败 - ${error.message}
+                        </div>
+                    `;
+                    log(`${path} 错误: ${error.message}`);
+                }
+            }
+
+            networkStatus.innerHTML = html;
+            log('✅ 网络连接测试完成');
+        }
+
+        // 检查配置文件
+        function checkConfig() {
+            log('⚙️ 开始检查配置文件...');
+            
+            const configStatus = document.getElementById('configStatus');
+            let html = '';
+
+            // 检查当前页面URL
+            const currentUrl = window.location.href;
+            html += `
+                <div class="env-var">
+                    <span class="name">当前页面URL</span>
+                    <span class="value">${currentUrl}</span>
+                    <span class="status success">已获取</span>
+                </div>
+            `;
+
+            // 检查页面标题
+            const pageTitle = document.title;
+            html += `
+                <div class="env-var">
+                    <span class="name">页面标题</span>
+                    <span class="value">${pageTitle}</span>
+                    <span class="status success">已获取</span>
+                </div>
+            `;
+
+            // 检查是否在开发环境
+            const isDev = process.env.NODE_ENV === 'development' || window.location.hostname === 'localhost';
+            html += `
+                <div class="env-var">
+                    <span class="name">开发环境</span>
+                    <span class="value">${isDev ? '是' : '否'}</span>
+                    <span class="status ${isDev ? 'success' : 'warning'}">${isDev ? '是' : '否'}</span>
+                </div>
+            `;
+
+            // 检查Vue实例
+            try {
+                if (window.Vue) {
+                    html += `
+                        <div class="env-var">
+                            <span class="name">Vue实例</span>
+                            <span class="value">已加载</span>
+                            <span class="status success">正常</span>
+                        </div>
+                    `;
+                    log('Vue实例已加载');
+                } else {
+                    html += `
+                        <div class="env-var">
+                            <span class="name">Vue实例</span>
+                            <span class="value">未加载</span>
+                            <span class="status warning">未加载</span>
+                        </div>
+                    `;
+                    log('Vue实例未加载');
+                }
+            } catch (error) {
+                html += `
+                    <div class="env-var">
+                        <span class="name">Vue实例</span>
+                        <span class="value">检查失败</span>
+                        <span class="status error">检查失败</span>
+                    </div>
+                `;
+                log(`Vue实例检查失败: ${error.message}`);
+            }
+
+            configStatus.innerHTML = html;
+            log('✅ 配置文件检查完成');
+        }
+
+        // 运行完整诊断
+        async function runFullDiagnosis() {
+            log('🚀 开始运行完整诊断...');
+            
+            // 清空之前的结果
+            document.getElementById('envVarsStatus').innerHTML = '';
+            document.getElementById('networkStatus').innerHTML = '';
+            document.getElementById('configStatus').innerHTML = '';
+
+            // 依次运行各项检查
+            checkEnvVars();
+            await testNetwork();
+            checkConfig();
+            
+            log('🎉 完整诊断完成！');
+            log('请查看上方各项检查结果');
+        }
+    </script>
+</body>
+</html>

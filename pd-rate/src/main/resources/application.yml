@@ -1,0 +1,12 @@
+server:
+  port: 8206
+  servlet:
+    context-path: /rate-api
+spring:
+  cloud:
+    nacos:
+      config:
+        enabled: false
+      discovery:
+        enabled: false
+

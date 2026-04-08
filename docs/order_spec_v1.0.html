@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>订单管理原型设计与规格说明书 v1.0</title>
+    <style>
+        :root {
+            --primary-color: #e1251b; /* JD Red / Pinda Theme */
+            --text-color: #333;
+            --border-color: #dcdfe6;
+            --bg-color: #f0f2f5;
+            --annotation-color: #ff4d4f;
+            --sidebar-width: 200px;
+        }
+        body {
+            font-family: "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "微软雅黑", Arial, sans-serif;
+            background-color: #525659;
+            margin: 0;
+            padding: 20px;
+            color: var(--text-color);
+        }
+        .doc-container {
+            background: white;
+            width: 1200px;
+            margin: 0 auto;
+            padding: 40px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            min-height: 1800px;
+            position: relative;
+        }
+
+        /* --- Document Header --- */
+        .doc-header {
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 20px;
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+        .doc-title h1 { margin: 0; font-size: 28px; }
+        .doc-meta { text-align: right; font-size: 14px; color: #666; }
+
+        /* --- Prototype Stage --- */
+        .prototype-stage {
+            position: relative;
+            width: 100%;
+            height: 700px;
+            background-color: #fafafa;
+            border: 1px dashed #ccc;
+            margin-bottom: 40px;
+            overflow: hidden;
+        }
+        
+        .prototype-ui {
+            width: 1440px;
+            height: 900px;
+            background-color: #f0f2f5;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.7);
+            transform-origin: center center;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            display: flex;
+        }
+
+        /* --- UI Components --- */
+        .sidebar { width: var(--sidebar-width); background: #304156; height: 100%; color: white; display: flex; flex-direction: column; }
+        .sidebar-logo { height: 50px; line-height: 50px; text-align: center; font-weight: bold; font-size: 20px; background: #2b2f3a; }
+        .sidebar-item { padding: 15px 20px; font-size: 14px; display: flex; align-items: center; cursor: pointer; }
+        .sidebar-item:hover { background: #263445; }
+        .sidebar-item.active { background: #263445; color: #409EFF; border-left: 4px solid #409EFF; }
+        .sidebar-item i { margin-right: 10px; width: 16px; text-align: center; }
+
+        .main-content { flex: 1; display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+        .navbar { height: 50px; background: white; box-shadow: 0 1px 4px rgba(0,21,41,.08); display: flex; align-items: center; padding: 0 20px; justify-content: space-between; z-index: 10; }
+        
+        .app-main { padding: 20px; overflow-y: auto; flex: 1; }
+        .filter-container { background: white; padding: 20px 20px 0 20px; border-radius: 4px; margin-bottom: 20px; display: flex; flex-wrap: wrap; gap: 15px; }
+        .input-item { width: 200px; height: 32px; border: 1px solid #dcdfe6; border-radius: 4px; padding: 0 10px; font-size: 13px; color: #606266; display: flex; align-items: center; }
+        .btn { padding: 8px 15px; border-radius: 4px; border: none; font-size: 13px; cursor: pointer; color: white; }
+        .btn-primary { background: #409EFF; }
+        .btn-success { background: #67C23A; }
+        .btn-warning { background: #E6A23C; }
+        .btn-text { background: none; color: #409EFF; padding: 0 5px; }
+
+        .table-container { background: white; padding: 20px; border-radius: 4px; }
+        .table-header-actions { margin-bottom: 15px; display: flex; gap: 10px; }
+        
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        thead tr { background: #f5f7fa; color: #909399; }
+        th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid #ebeef5; }
+        th { font-weight: 500; }
+        .status-tag { padding: 2px 6px; border-radius: 4px; font-size: 12px; border: 1px solid transparent; }
+        .status-new { background: #f0f9eb; color: #67c23a; border-color: #e1f3d8; }
+        .status-pending { background: #fdf6ec; color: #e6a23c; border-color: #faecd8; }
+        .status-transit { background: #ecf5ff; color: #409eff; border-color: #d9ecff; }
+
+        .pagination { display: flex; justify-content: flex-end; margin-top: 20px; gap: 5px; }
+        .page-item { padding: 5px 10px; border: 1px solid #dcdfe6; border-radius: 4px; cursor: pointer; }
+        .page-item.active { background: #409EFF; color: white; border-color: #409EFF; }
+
+        /* --- Annotations Layer --- */
+        .svg-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 100; }
+        .note-box {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid var(--annotation-color);
+            border-left: 4px solid var(--annotation-color);
+            padding: 10px;
+            width: 220px;
+            font-size: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            z-index: 101;
+        }
+        .note-title { font-weight: bold; color: var(--annotation-color); margin-bottom: 5px; display: block; }
+        .note-content { color: #666; line-height: 1.4; }
+        .note-tech { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #eee; color: #888; font-family: monospace; font-size: 11px; }
+
+        /* --- Tech Specs --- */
+        .specs-section { margin-top: 40px; }
+        .specs-section h2 { border-left: 5px solid var(--primary-color); padding-left: 15px; }
+        .tech-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .tech-table th, .tech-table td { border: 1px solid #ebeef5; padding: 12px; text-align: left; }
+        .tech-table th { background-color: #fafafa; font-weight: bold; }
+        .code { font-family: monospace; background: #f4f4f5; padding: 2px 6px; border-radius: 3px; color: #c0392b; }
+
+    </style>
+</head>
+<body>
+
+<div class="doc-container">
+    <div class="doc-header">
+        <div class="doc-title">
+            <h1>订单管理 (Order Management) 原型设计与规格说明书</h1>
+            <p>项目名称: Pinda TMS 物流管理系统 | 模块: 运营管理后台</p>
+        </div>
+        <div class="doc-meta">
+            <p>版本: v1.0.0</p>
+            <p>最后更新: 2026-01-08</p>
+            <p>设计者: Trae AI Agent</p>
+        </div>
+    </div>
+
+    <!-- Prototype Stage -->
+    <div class="prototype-stage">
+        <svg class="svg-layer">
+            <!-- Filter Area Annotation -->
+            <line x1="200" y1="180" x2="330" y2="180" stroke="#ff4d4f" stroke-width="2" marker-end="url(#arrow)" />
+            <!-- Action Bar Annotation -->
+            <line x1="200" y1="280" x2="330" y2="280" stroke="#ff4d4f" stroke-width="2" marker-end="url(#arrow)" />
+            <!-- Table Data Annotation -->
+            <line x1="900" y1="350" x2="800" y2="350" stroke="#ff4d4f" stroke-width="2" marker-end="url(#arrow)" />
+            <!-- Operation Annotation -->
+            <line x1="900" y1="420" x2="1050" y2="380" stroke="#ff4d4f" stroke-width="2" marker-end="url(#arrow)" />
+
+            <defs>
+                <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+                    <path d="M0,0 L0,6 L9,3 z" fill="#ff4d4f" />
+                </marker>
+            </defs>
+        </svg>
+
+        <!-- Notes -->
+        <div class="note-box" style="top: 130px; left: 20px;">
+            <span class="note-title">1. 多维组合筛选</span>
+            <div class="note-content">支持按订单号（精确）、客户姓名/电话（模糊）、状态（下拉多选）、下单时间范围进行查询。</div>
+            <div class="note-tech">
+                API: POST /order/page<br>
+                Params: orderNo, senderName, statusList<br>
+                Perf: 响应 < 500ms
+            </div>
+        </div>
+
+        <div class="note-box" style="top: 250px; left: 20px;">
+            <span class="note-title">2. 快捷操作栏</span>
+            <div class="note-content">包含新建订单（跳转）、批量导出（Excel）、批量调度（仅限待调度状态）。</div>
+            <div class="note-tech">
+                Export: Async Task<br>
+                Permission: order:add, order:export
+            </div>
+        </div>
+
+        <div class="note-box" style="top: 300px; right: 20px;">
+            <span class="note-title">3. 订单列表展示</span>
+            <div class="note-content">展示核心信息：订单号、发/收货地、货物详情、总金额、当前状态。状态使用不同颜色Tag区分。</div>
+            <div class="note-tech">
+                Fields: id, senderCity, receiverCity, amount, status<br>
+                Enum: OrderStatusEnum
+            </div>
+        </div>
+
+        <div class="note-box" style="top: 430px; right: 20px;">
+            <span class="note-title">4. 业务操作</span>
+            <div class="note-content">查看：跳转详情页；<br>编辑：仅“新建/待调度”可编辑；<br>轨迹：查看实时运输地图。</div>
+            <div class="note-tech">
+                Logic: if status > 2000 disable edit<br>
+                Route: /order/detail/:id
+            </div>
+        </div>
+
+        <!-- UI -->
+        <div class="prototype-ui">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-logo">PINDA TMS</div>
+                <div class="sidebar-item"><i>□</i>首页</div>
+                <div class="sidebar-item active"><i>□</i>订单管理</div>
+                <div class="sidebar-item"><i>□</i>运单管理</div>
+                <div class="sidebar-item"><i>□</i>调度中心</div>
+                <div class="sidebar-item"><i>□</i>基础数据</div>
+            </div>
+
+            <div class="main-content">
+                <div class="navbar">
+                    <span>首页 / 订单管理</span>
+                    <div><span>Admin</span></div>
+                </div>
+
+                <div class="app-main">
+                    <!-- Search Filter -->
+                    <div class="filter-container">
+                        <div class="input-item">订单号：请输入订单号</div>
+                        <div class="input-item">客户：请输入姓名/手机</div>
+                        <div class="input-item">状态：全部 ▼</div>
+                        <div class="input-item" style="width: 300px;">时间：2023-10-01 - 2023-10-31 📅</div>
+                        <button class="btn btn-primary">🔍 查询</button>
+                        <button class="btn btn-warning">↺ 重置</button>
+                    </div>
+
+                    <!-- Table Area -->
+                    <div class="table-container">
+                        <div class="table-header-actions">
+                            <button class="btn btn-primary">+ 新建订单</button>
+                            <button class="btn btn-success">📤 导出Excel</button>
+                            <button class="btn btn-warning">⚡ 智能调度</button>
+                        </div>
+
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th width="50"><input type="checkbox"></th>
+                                    <th width="150">订单号</th>
+                                    <th>发货信息</th>
+                                    <th>收货信息</th>
+                                    <th>货物概况</th>
+                                    <th>总金额</th>
+                                    <th>订单状态</th>
+                                    <th>创建时间</th>
+                                    <th width="150">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><input type="checkbox"></td>
+                                    <td>ORD20231024001</td>
+                                    <td>
+                                        <div>张三 (138****0000)</div>
+                                        <div style="color:#999; font-size:12px;">北京市朝阳区...</div>
+                                    </td>
+                                    <td>
+                                        <div>李四 (139****1111)</div>
+                                        <div style="color:#999; font-size:12px;">上海市浦东新区...</div>
+                                    </td>
+                                    <td>电子产品 / 5kg</td>
+                                    <td>¥ 158.00</td>
+                                    <td><span class="status-tag status-new">待调度</span></td>
+                                    <td>2023-10-24 10:30</td>
+                                    <td>
+                                        <button class="btn btn-text">查看</button>
+                                        <button class="btn btn-text">编辑</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><input type="checkbox"></td>
+                                    <td>ORD20231024002</td>
+                                    <td>
+                                        <div>王五 (136****2222)</div>
+                                        <div style="color:#999; font-size:12px;">广州市天河区...</div>
+                                    </td>
+                                    <td>
+                                        <div>赵六 (137****3333)</div>
+                                        <div style="color:#999; font-size:12px;">深圳市南山区...</div>
+                                    </td>
+                                    <td>生鲜食品 / 20kg</td>
+                                    <td>¥ 320.00</td>
+                                    <td><span class="status-tag status-transit">运输中</span></td>
+                                    <td>2023-10-24 09:15</td>
+                                    <td>
+                                        <button class="btn btn-text">查看</button>
+                                        <button class="btn btn-text">轨迹</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><input type="checkbox"></td>
+                                    <td>ORD20231023099</td>
+                                    <td>
+                                        <div>陈七 (135****4444)</div>
+                                        <div style="color:#999; font-size:12px;">杭州市西湖区...</div>
+                                    </td>
+                                    <td>
+                                        <div>周八 (133****5555)</div>
+                                        <div style="color:#999; font-size:12px;">南京市鼓楼区...</div>
+                                    </td>
+                                    <td>文件资料 / 0.5kg</td>
+                                    <td>¥ 22.00</td>
+                                    <td><span class="status-tag status-pending">网点入库</span></td>
+                                    <td>2023-10-23 18:45</td>
+                                    <td>
+                                        <button class="btn btn-text">查看</button>
+                                        <button class="btn btn-text">轨迹</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="pagination">
+                            <div class="page-item"> &lt; </div>
+                            <div class="page-item active">1</div>
+                            <div class="page-item">2</div>
+                            <div class="page-item">3</div>
+                            <div class="page-item">...</div>
+                            <div class="page-item"> &gt; </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tech Specs -->
+    <div class="specs-section">
+        <h2>3. 技术规格说明 (Technical Specifications)</h2>
+        
+        <h3>3.1 核心数据结构 (Entity: Order)</h3>
+        <table class="tech-table">
+            <thead>
+                <tr>
+                    <th>字段名</th>
+                    <th>类型</th>
+                    <th>描述</th>
+                    <th>备注</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>id</td>
+                    <td>Long</td>
+                    <td>订单ID</td>
+                    <td>雪花算法生成，主键</td>
+                </tr>
+                <tr>
+                    <td>senderName / senderPhone</td>
+                    <td>String</td>
+                    <td>发件人信息</td>
+                    <td>模糊搜索字段</td>
+                </tr>
+                <tr>
+                    <td>receiverName / receiverPhone</td>
+                    <td>String</td>
+                    <td>收件人信息</td>
+                    <td>模糊搜索字段</td>
+                </tr>
+                <tr>
+                    <td>status</td>
+                    <td>Integer</td>
+                    <td>订单状态</td>
+                    <td>枚举: 1-待调度, 2-已调度, 3-已取件, 4-运输中...</td>
+                </tr>
+                <tr>
+                    <td>amount</td>
+                    <td>BigDecimal</td>
+                    <td>订单总金额</td>
+                    <td>单位：元，保留2位小数</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>3.2 后端接口定义 (API: OrderController)</h3>
+        <table class="tech-table">
+            <thead>
+                <tr>
+                    <th>功能</th>
+                    <th>Method</th>
+                    <th>API Path</th>
+                    <th>Request Body</th>
+                    <th>Response</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>分页查询</td>
+                    <td><span class="code">POST</span></td>
+                    <td><span class="code">/order/page</span></td>
+                    <td>
+<pre style="margin:0; font-size:11px;">
+{
+  "current": 1,
+  "size": 10,
+  "model": {
+    "orderNo": "ORD...",
+    "status": 1
+  }
+}
+</pre>
+                    </td>
+                    <td>Page&lt;Order&gt;</td>
+                </tr>
+                <tr>
+                    <td>新建订单</td>
+                    <td><span class="code">POST</span></td>
+                    <td><span class="code">/order</span></td>
+                    <td>OrderDTO (完整表单数据)</td>
+                    <td>Order (包含生成的ID)</td>
+                </tr>
+                <tr>
+                    <td>修改订单</td>
+                    <td><span class="code">PUT</span></td>
+                    <td><span class="code">/order/{id}</span></td>
+                    <td>OrderDTO (变更字段)</td>
+                    <td>Boolean</td>
+                </tr>
+                <tr>
+                    <td>获取详情</td>
+                    <td><span class="code">GET</span></td>
+                    <td><span class="code">/order/{id}</span></td>
+                    <td>N/A</td>
+                    <td>OrderDTO (包含关联运单信息)</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>3.3 特殊逻辑说明</h3>
+        <ul>
+            <li><strong>状态校验</strong>: 只有处于 <code>CREATED (1)</code> 状态的订单才允许被物理删除或彻底修改关键信息。进入调度流程后，仅允许修改备注或非关键字段。</li>
+            <li><strong>权限控制</strong>: 只有归属于当前登录用户所属网点（Agency）或其下级网点的订单才可见。后端需通过 MyBatis-Plus 数据权限插件拦截 SQL 自动追加 <code>agency_id</code> 过滤。</li>
+            <li><strong>并发处理</strong>: 订单状态流转需使用乐观锁（Optimistic Locking）或状态机机制，防止并发操作导致状态错乱。</li>
+        </ul>
+    </div>
+</div>
+
+</body>
+</html>

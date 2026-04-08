@@ -1,0 +1,366 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itheima.pinda.mapper.UserMapper">
+
+    <!-- 基础结果映射 -->
+    <resultMap id="BaseResultMap" type="com.itheima.pinda.entity.User">
+        <id column="id" property="id"/>
+        <result column="username" property="username"/>
+        <result column="password" property="password"/>
+        <result column="email" property="email"/>
+        <result column="phone" property="phone"/>
+        <result column="real_name" property="realName"/>
+        <result column="avatar" property="avatar"/>
+        <result column="gender" property="gender"/>
+        <result column="birthday" property="birthday"/>
+        <result column="status" property="status"/>
+        <result column="last_login_time" property="lastLoginTime"/>
+        <result column="login_count" property="loginCount"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="creator_id" property="creatorId"/>
+        <result column="creator_name" property="creatorName"/>
+        <result column="updater_id" property="updaterId"/>
+        <result column="updater_name" property="updaterName"/>
+        <result column="deleted" property="deleted"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="org_id" property="orgId"/>
+        <result column="department_id" property="departmentId"/>
+        <result column="position" property="position"/>
+        <result column="remark" property="remark"/>
+    </resultMap>
+
+    <!-- 用户角色结果映射 -->
+    <resultMap id="UserWithRolesMap" type="com.itheima.pinda.entity.User" extends="BaseResultMap">
+        <collection property="roles" javaType="java.util.List" ofType="com.itheima.pinda.entity.Role">
+            <id column="role_id" property="id"/>
+            <result column="role_name" property="name"/>
+            <result column="role_code" property="code"/>
+            <result column="role_description" property="description"/>
+            <result column="role_status" property="status"/>
+        </collection>
+    </resultMap>
+
+    <!-- 基础字段 -->
+    <sql id="Base_Column_List">
+        id, username, password, email, phone, real_name, avatar, gender, birthday,
+        status, last_login_time, login_count, create_time, update_time,
+        creator_id, creator_name, updater_id, updater_name, deleted, tenant_id,
+        org_id, department_id, position, remark
+    </sql>
+
+    <!-- 根据用户名查询用户 -->
+    <select id="selectByUsername" parameterType="string" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_user
+        WHERE username = #{username} AND deleted = 0
+    </select>
+
+    <!-- 根据邮箱查询用户 -->
+    <select id="selectByEmail" parameterType="string" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_user
+        WHERE email = #{email} AND deleted = 0
+    </select>
+
+    <!-- 根据手机号查询用户 -->
+    <select id="selectByPhone" parameterType="string" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_user
+        WHERE phone = #{phone} AND deleted = 0
+    </select>
+
+    <!-- 根据状态查询用户 -->
+    <select id="selectByStatus" parameterType="string" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_user
+        WHERE status = #{status} AND deleted = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据组织ID查询用户 -->
+    <select id="selectByOrgId" parameterType="string" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_user
+        WHERE org_id = #{orgId} AND deleted = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据部门ID查询用户 -->
+    <select id="selectByDepartmentId" parameterType="string" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_user
+        WHERE department_id = #{departmentId} AND deleted = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据角色ID查询用户 -->
+    <select id="selectByRoleId" parameterType="string" resultMap="BaseResultMap">
+        SELECT u.<include refid="Base_Column_List"/>
+        FROM pd_user u
+        INNER JOIN pd_user_role ur ON u.id = ur.user_id
+        WHERE ur.role_id = #{roleId} AND u.deleted = 0
+        ORDER BY u.create_time DESC
+    </select>
+
+    <!-- 分页查询用户 -->
+    <select id="selectUserPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_user
+        <where>
+            deleted = 0
+            <if test="username != null and username != ''">
+                AND username LIKE CONCAT('%', #{username}, '%')
+            </if>
+            <if test="realName != null and realName != ''">
+                AND real_name LIKE CONCAT('%', #{realName}, '%')
+            </if>
+            <if test="email != null and email != ''">
+                AND email LIKE CONCAT('%', #{email}, '%')
+            </if>
+            <if test="phone != null and phone != ''">
+                AND phone LIKE CONCAT('%', #{phone}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="orgId != null and orgId != ''">
+                AND org_id = #{orgId}
+            </if>
+            <if test="departmentId != null and departmentId != ''">
+                AND department_id = #{departmentId}
+            </if>
+            <if test="gender != null and gender != ''">
+                AND gender = #{gender}
+            </if>
+            <if test="position != null and position != ''">
+                AND position LIKE CONCAT('%', #{position}, '%')
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 查询用户及其角色信息 -->
+    <select id="selectUserWithRoles" parameterType="string" resultMap="UserWithRolesMap">
+        SELECT
+            u.id, u.username, u.email, u.phone, u.real_name, u.avatar, u.gender,
+            u.birthday, u.status, u.last_login_time, u.login_count, u.create_time,
+            u.update_time, u.org_id, u.department_id, u.position, u.remark,
+            r.id as role_id, r.name as role_name, r.code as role_code,
+            r.description as role_description, r.status as role_status
+        FROM pd_user u
+        LEFT JOIN pd_user_role ur ON u.id = ur.user_id
+        LEFT JOIN pd_role r ON ur.role_id = r.id AND r.deleted = 0
+        WHERE u.id = #{userId} AND u.deleted = 0
+    </select>
+
+    <!-- 更新用户状态 -->
+    <update id="updateUserStatus">
+        UPDATE pd_user
+        SET status = #{status},
+            update_time = #{updateTime},
+            updater_id = #{updaterId},
+            updater_name = #{updaterName}
+        WHERE id = #{userId} AND deleted = 0
+    </update>
+
+    <!-- 更新用户登录信息 -->
+    <update id="updateLoginInfo">
+        UPDATE pd_user
+        SET last_login_time = #{loginTime},
+            login_count = login_count + 1,
+            update_time = #{updateTime}
+        WHERE id = #{userId} AND deleted = 0
+    </update>
+
+    <!-- 更新用户密码 -->
+    <update id="updatePassword">
+        UPDATE pd_user
+        SET password = #{newPassword},
+            update_time = #{updateTime},
+            updater_id = #{updaterId},
+            updater_name = #{updaterName}
+        WHERE id = #{userId} AND deleted = 0
+    </update>
+
+    <!-- 批量更新用户状态 -->
+    <update id="batchUpdateUserStatus">
+        UPDATE pd_user
+        SET status = #{status},
+            update_time = #{updateTime},
+            updater_id = #{updaterId},
+            updater_name = #{updaterName}
+        WHERE id IN
+        <foreach collection="userIds" item="userId" open="(" separator="," close=")">
+            #{userId}
+        </foreach>
+        AND deleted = 0
+    </update>
+
+    <!-- 统计用户数量 -->
+    <select id="countUsersByStatus" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM pd_user
+        WHERE status = #{status} AND deleted = 0
+        <if test="orgId != null and orgId != ''">
+            AND org_id = #{orgId}
+        </if>
+    </select>
+
+    <!-- 统计用户状态分布 -->
+    <select id="selectUserStatusStatistics" resultType="java.util.Map">
+        SELECT
+            status,
+            COUNT(*) as count
+        FROM pd_user
+        WHERE deleted = 0
+        <if test="orgId != null and orgId != ''">
+            AND org_id = #{orgId}
+        </if>
+        GROUP BY status
+    </select>
+
+    <!-- 统计用户性别分布 -->
+    <select id="selectUserGenderStatistics" resultType="java.util.Map">
+        SELECT
+            gender,
+            COUNT(*) as count
+        FROM pd_user
+        WHERE deleted = 0
+        <if test="orgId != null and orgId != ''">
+            AND org_id = #{orgId}
+        </if>
+        GROUP BY gender
+    </select>
+
+    <!-- 统计用户组织分布 -->
+    <select id="selectUserOrgStatistics" resultType="java.util.Map">
+        SELECT
+            org_id,
+            COUNT(*) as count
+        FROM pd_user
+        WHERE deleted = 0 AND org_id IS NOT NULL
+        GROUP BY org_id
+        ORDER BY count DESC
+    </select>
+
+    <!-- 查询活跃用户 -->
+    <select id="selectActiveUsers" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_user
+        WHERE deleted = 0
+        AND status = 'ACTIVE'
+        AND last_login_time >= #{sinceTime}
+        ORDER BY last_login_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 查询长时间未登录的用户 -->
+    <select id="selectInactiveUsers" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_user
+        WHERE deleted = 0
+        AND status = 'ACTIVE'
+        AND (last_login_time IS NULL OR last_login_time &lt; #{beforeTime})
+        ORDER BY COALESCE(last_login_time, create_time) ASC
+    </select>
+
+    <!-- 查询用户登录统计 -->
+    <select id="selectUserLoginStatistics" resultType="java.util.Map">
+        SELECT
+            DATE(last_login_time) as login_date,
+            COUNT(DISTINCT id) as user_count
+        FROM pd_user
+        WHERE deleted = 0
+        AND last_login_time >= #{startTime}
+        AND last_login_time &lt;= #{endTime}
+        GROUP BY DATE(last_login_time)
+        ORDER BY login_date
+    </select>
+
+    <!-- 验证用户名唯一性 -->
+    <select id="checkUsernameUniqueness" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM pd_user
+        WHERE username = #{username} AND deleted = 0
+        <if test="excludeId != null">
+            AND id != #{excludeId}
+        </if>
+    </select>
+
+    <!-- 验证邮箱唯一性 -->
+    <select id="checkEmailUniqueness" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM pd_user
+        WHERE email = #{email} AND deleted = 0
+        <if test="excludeId != null">
+            AND id != #{excludeId}
+        </if>
+    </select>
+
+    <!-- 验证手机号唯一性 -->
+    <select id="checkPhoneUniqueness" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM pd_user
+        WHERE phone = #{phone} AND deleted = 0
+        <if test="excludeId != null">
+            AND id != #{excludeId}
+        </if>
+    </select>
+
+    <!-- 软删除用户 -->
+    <update id="softDeleteUser">
+        UPDATE pd_user
+        SET deleted = 1,
+            status = 'DELETED',
+            update_time = #{updateTime},
+            updater_id = #{updaterId},
+            updater_name = #{updaterName}
+        WHERE id = #{userId} AND deleted = 0
+    </update>
+
+    <!-- 恢复已删除的用户 -->
+    <update id="restoreUser">
+        UPDATE pd_user
+        SET deleted = 0,
+            status = 'ACTIVE',
+            update_time = #{updateTime},
+            updater_id = #{updaterId},
+            updater_name = #{updaterName}
+        WHERE id = #{userId} AND deleted = 1
+    </update>
+
+    <!-- 物理删除用户 -->
+    <delete id="physicalDeleteUser">
+        DELETE FROM pd_user WHERE id = #{userId}
+    </delete>
+
+    <!-- 查询用户详细信息报告 -->
+    <select id="selectUserDetailReport" resultType="java.util.Map">
+        SELECT
+            u.id,
+            u.username,
+            u.real_name,
+            u.email,
+            u.phone,
+            u.status,
+            u.last_login_time,
+            u.login_count,
+            u.create_time,
+            GROUP_CONCAT(DISTINCT r.name) as roles,
+            COUNT(DISTINCT ur.role_id) as role_count
+        FROM pd_user u
+        LEFT JOIN pd_user_role ur ON u.id = ur.user_id
+        LEFT JOIN pd_role r ON ur.role_id = r.id AND r.deleted = 0
+        WHERE u.deleted = 0
+        <if test="orgId != null and orgId != ''">
+            AND u.org_id = #{orgId}
+        </if>
+        <if test="status != null and status != ''">
+            AND u.status = #{status}
+        </if>
+        GROUP BY u.id
+        ORDER BY u.create_time DESC
+    </select>
+
+</mapper>

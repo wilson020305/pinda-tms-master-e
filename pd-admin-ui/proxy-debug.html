@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vue代理配置调试工具</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .debug-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+        }
+        .debug-button {
+            background: #409EFF;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 10px 5px;
+            font-size: 14px;
+        }
+        .debug-button:hover {
+            background: #337ECC;
+        }
+        .debug-button.success {
+            background: #67C23A;
+        }
+        .debug-button.error {
+            background: #F56C6C;
+        }
+        .debug-button.warning {
+            background: #E6A23C;
+        }
+        .result {
+            margin: 15px 0;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .success {
+            background: #f0f9ff;
+            border: 1px solid #91d5ff;
+            color: #1890ff;
+        }
+        .error {
+            background: #fff2f0;
+            border: 1px solid #ffccc7;
+            color: #ff4d4f;
+        }
+        .info {
+            background: #f6ffed;
+            border: 1px solid #b7eb8f;
+            color: #52c41a;
+        }
+        .warning {
+            background: #fffbe6;
+            border: 1px solid #ffe58f;
+            color: #fa8c16;
+        }
+        .log {
+            background: #000;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 4px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .config-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            border-left: 4px solid #007bff;
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .status-success { background-color: #67C23A; }
+        .status-error { background-color: #F56C6C; }
+        .status-warning { background-color: #E6A23C; }
+        .status-info { background-color: #409EFF; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Vue代理配置调试工具</h1>
+        
+        <div class="config-info">
+            <h3>📋 当前环境信息</h3>
+            <div id="configInfo"></div>
+        </div>
+
+        <div class="debug-section">
+            <h3>🧪 代理配置测试</h3>
+            <button class="debug-button" onclick="testProxyConfiguration()">测试代理配置</button>
+            <button class="debug-button" onclick="testCORSHeaders()">测试CORS头</button>
+            <button class="debug-button" onclick="testProxyRewrite()">测试路径重写</button>
+            <div id="proxyResults"></div>
+        </div>
+
+        <div class="debug-section">
+            <h3>🌐 网络连接诊断</h3>
+            <button class="debug-button" onclick="testNetworkConnectivity()">测试网络连接</button>
+            <button class="debug-button" onclick="testBackendEndpoints()">测试后端端点</button>
+            <button class="debug-button" onclick="testFrontendEndpoints()">测试前端端点</button>
+            <div id="networkResults"></div>
+        </div>
+
+        <div class="debug-section">
+            <h3>🔍 详细调试信息</h3>
+            <button class="debug-button" onclick="showDetailedDebugInfo()">显示详细调试信息</button>
+            <button class="debug-button" onclick="testAllScenarios()">运行完整测试</button>
+            <button class="debug-button" onclick="clearAllResults()">清空所有结果</button>
+            <div id="debugResults"></div>
+        </div>
+        
+        <div style="margin: 20px 0;">
+            <h3>📝 调试日志</h3>
+            <div id="log" class="log"></div>
+        </div>
+    </div>
+
+    <script>
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = `[${timestamp}] ${message}\n`;
+            logDiv.textContent += logEntry;
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(message);
+        }
+
+        function showResult(containerId, message, type = 'info') {
+            const container = document.getElementById(containerId);
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `result ${type}`;
+            resultDiv.textContent = message;
+            container.appendChild(resultDiv);
+        }
+
+        function clearResults(containerId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+        }
+
+        function clearAllResults() {
+            clearResults('proxyResults');
+            clearResults('networkResults');
+            clearResults('debugResults');
+            document.getElementById('log').textContent = '';
+            log('所有结果已清空');
+        }
+
+        // 显示配置信息
+        function displayConfigInfo() {
+            const configInfo = document.getElementById('configInfo');
+            const currentLocation = window.location;
+            
+            const config = {
+                '当前页面地址': currentLocation.href,
+                '协议': currentLocation.protocol,
+                '主机': currentLocation.host,
+                '端口': currentLocation.port,
+                '路径': currentLocation.pathname,
+                '用户代理': navigator.userAgent,
+                '时间': new Date().toLocaleString(),
+                'Node环境': typeof process !== 'undefined' ? process.env.NODE_ENV : '浏览器环境'
+            };
+            
+            let configText = '';
+            for (const [key, value] of Object.entries(config)) {
+                configText += `${key}: ${value}\n`;
+            }
+            
+            configInfo.textContent = configText;
+        }
+
+        // 测试代理配置
+        async function testProxyConfiguration() {
+            log('开始测试代理配置...');
+            clearResults('proxyResults');
+            
+            const testCases = [
+                {
+                    name: 'GET请求测试',
+                    method: 'GET',
+                    url: '/api/authority/menu/router',
+                    expectedStatus: [200, 401, 403, 404]
+                },
+                {
+                    name: 'POST请求测试',
+                    method: 'POST',
+                    url: '/api/authority/anno/login',
+                    body: JSON.stringify({ username: 'admin', password: '123456' }),
+                    expectedStatus: [200, 400, 401, 404]
+                },
+                {
+                    name: 'OPTIONS预检请求测试',
+                    method: 'OPTIONS',
+                    url: '/api/authority/anno/login',
+                    expectedStatus: [200, 204]
+                }
+            ];
+            
+            for (const testCase of testCases) {
+                try {
+                    log(`测试: ${testCase.name} - ${testCase.method} ${testCase.url}`);
+                    
+                    const options = {
+                        method: testCase.method,
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    };
+                    
+                    if (testCase.body) {
+                        options.body = testCase.body;
+                    }
+                    
+                    const response = await fetch(testCase.url, options);
+                    const status = response.status;
+                    const isExpected = testCase.expectedStatus.includes(status);
+                    
+                    let resultMessage = `${testCase.name}:\n`;
+                    resultMessage += `  方法: ${testCase.method}\n`;
+                    resultMessage += `  URL: ${testCase.url}\n`;
+                    resultMessage += `  状态: ${status}\n`;
+                    resultMessage += `  预期状态: ${testCase.expectedStatus.join(', ')}\n`;
+                    resultMessage += `  结果: ${isExpected ? '✅ 通过' : '❌ 失败'}\n`;
+                    
+                    if (response.headers) {
+                        resultMessage += `  响应头:\n`;
+                        for (const [key, value] of response.headers.entries()) {
+                            resultMessage += `    ${key}: ${value}\n`;
+                        }
+                    }
+                    
+                    showResult('proxyResults', resultMessage, isExpected ? 'success' : 'warning');
+                    log(`${testCase.name}: ${isExpected ? '通过' : '失败'} (${status})`);
+                    
+                } catch (error) {
+                    const resultMessage = `${testCase.name}:\n  方法: ${testCase.method}\n  URL: ${testCase.url}\n  错误: ${error.message}\n  结果: ❌ 异常`;
+                    showResult('proxyResults', resultMessage, 'error');
+                    log(`${testCase.name}: 异常 - ${error.message}`);
+                }
+            }
+        }
+
+        // 测试CORS头
+        async function testCORSHeaders() {
+            log('开始测试CORS头...');
+            clearResults('proxyResults');
+            
+            try {
+                log('测试OPTIONS预检请求...');
+                const response = await fetch('/api/authority/anno/login', {
+                    method: 'OPTIONS',
+                    headers: {
+                        'Origin': 'http://localhost:8081',
+                        'Access-Control-Request-Method': 'POST',
+                        'Access-Control-Request-Headers': 'content-type'
+                    }
+                });
+                
+                let resultMessage = 'CORS预检请求测试:\n';
+                resultMessage += `  状态: ${response.status}\n`;
+                resultMessage += `  响应头:\n`;
+                
+                for (const [key, value] of response.headers.entries()) {
+                    resultMessage += `    ${key}: ${value}\n`;
+                }
+                
+                const hasCORSHeaders = response.headers.has('Access-Control-Allow-Origin') ||
+                                     response.headers.has('access-control-allow-origin');
+                
+                resultMessage += `  CORS头支持: ${hasCORSHeaders ? '✅ 是' : '❌ 否'}`;
+                
+                showResult('proxyResults', resultMessage, hasCORSHeaders ? 'success' : 'warning');
+                log(`CORS测试: ${hasCORSHeaders ? '通过' : '失败'}`);
+                
+            } catch (error) {
+                const resultMessage = `CORS测试异常: ${error.message}`;
+                showResult('proxyResults', resultMessage, 'error');
+                log(`CORS测试异常: ${error.message}`);
+            }
+        }
+
+        // 测试路径重写
+        async function testProxyRewrite() {
+            log('开始测试路径重写...');
+            clearResults('proxyResults');
+            
+            const testPaths = [
+                '/api/authority/anno/login',
+                '/api/authority/menu/router',
+                '/api/gate/dictionary/enums',
+                '/api/test/nonexistent'
+            ];
+            
+            for (const path of testPaths) {
+                try {
+                    log(`测试路径重写: ${path}`);
+                    const response = await fetch(path, {
+                        method: 'GET',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    });
+                    
+                    let resultMessage = `路径重写测试: ${path}\n`;
+                    resultMessage += `  状态: ${response.status}\n`;
+                    resultMessage += `  状态文本: ${response.statusText}\n`;
+                    
+                    if (response.status === 200) {
+                        try {
+                            const data = await response.json();
+                            resultMessage += `  响应数据: ${JSON.stringify(data, null, 2)}\n`;
+                        } catch (e) {
+                            resultMessage += `  响应数据: 非JSON格式\n`;
+                        }
+                    }
+                    
+                    const isSuccess = response.status === 200;
+                    showResult('proxyResults', resultMessage, isSuccess ? 'success' : 'warning');
+                    log(`路径重写测试 ${path}: ${isSuccess ? '成功' : '失败'} (${response.status})`);
+                    
+                } catch (error) {
+                    const resultMessage = `路径重写测试 ${path}: 异常 - ${error.message}`;
+                    showResult('proxyResults', resultMessage, 'error');
+                    log(`路径重写测试 ${path}: 异常 - ${error.message}`);
+                }
+            }
+        }
+
+        // 测试网络连接
+        async function testNetworkConnectivity() {
+            log('开始测试网络连接...');
+            clearResults('networkResults');
+            
+            const endpoints = [
+                { name: '前端服务', url: 'http://localhost:8081', expected: 200 },
+                { name: '后端服务', url: 'http://localhost:8191', expected: [200, 404, 500] },
+                { name: '后端API根路径', url: 'http://localhost:8191/tms-api', expected: [200, 404, 500] }
+            ];
+            
+            for (const endpoint of endpoints) {
+                try {
+                    log(`测试 ${endpoint.name}: ${endpoint.url}`);
+                    const response = await fetch(endpoint.url, {
+                        method: 'GET',
+                        mode: 'cors'
+                    });
+                    
+                    const status = response.status;
+                    const isExpected = Array.isArray(endpoint.expected) ? 
+                        endpoint.expected.includes(status) : 
+                        status === endpoint.expected;
+                    
+                    const resultMessage = `${endpoint.name}:\n  URL: ${endpoint.url}\n  状态: ${status}\n  预期: ${Array.isArray(endpoint.expected) ? endpoint.expected.join(', ') : endpoint.expected}\n  结果: ${isExpected ? '✅ 通过' : '❌ 失败'}`;
+                    
+                    showResult('networkResults', resultMessage, isExpected ? 'success' : 'warning');
+                    log(`${endpoint.name}: ${isExpected ? '通过' : '失败'} (${status})`);
+                    
+                } catch (error) {
+                    const resultMessage = `${endpoint.name}:\n  URL: ${endpoint.url}\n  错误: ${error.message}\n  结果: ❌ 异常`;
+                    showResult('networkResults', resultMessage, 'error');
+                    log(`${endpoint.name}: 异常 - ${error.message}`);
+                }
+            }
+        }
+
+        // 测试后端端点
+        async function testBackendEndpoints() {
+            log('开始测试后端端点...');
+            clearResults('networkResults');
+            
+            const endpoints = [
+                'http://localhost:8191/tms-api/authority/anno/login',
+                'http://localhost:8191/tms-api/authority/menu/router',
+                'http://localhost:8191/tms-api/gate/dictionary/enums'
+            ];
+            
+            for (const url of endpoints) {
+                try {
+                    log(`测试后端端点: ${url}`);
+                    const response = await fetch(url, {
+                        method: 'GET',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Origin': 'http://localhost:8081'
+                        }
+                    });
+                    
+                    const resultMessage = `后端端点测试:\n  URL: ${url}\n  状态: ${response.status}\n  状态文本: ${response.statusText}\n  结果: ${response.ok ? '✅ 成功' : '❌ 失败'}`;
+                    
+                    showResult('networkResults', resultMessage, response.ok ? 'success' : 'warning');
+                    log(`后端端点测试 ${url}: ${response.ok ? '成功' : '失败'} (${response.status})`);
+                    
+                } catch (error) {
+                    const resultMessage = `后端端点测试:\n  URL: ${url}\n  错误: ${error.message}\n  结果: ❌ 异常`;
+                    showResult('networkResults', resultMessage, 'error');
+                    log(`后端端点测试 ${url}: 异常 - ${error.message}`);
+                }
+            }
+        }
+
+        // 测试前端端点
+        async function testFrontendEndpoints() {
+            log('开始测试前端端点...');
+            clearResults('networkResults');
+            
+            const endpoints = [
+                '/api/authority/anno/login',
+                '/api/authority/menu/router',
+                '/api/gate/dictionary/enums'
+            ];
+            
+            for (const path of endpoints) {
+                try {
+                    log(`测试前端端点: ${path}`);
+                    const response = await fetch(path, {
+                        method: 'GET',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    });
+                    
+                    const resultMessage = `前端端点测试:\n  路径: ${path}\n  状态: ${response.status}\n  状态文本: ${response.statusText}\n  结果: ${response.ok ? '✅ 成功' : '❌ 失败'}`;
+                    
+                    showResult('networkResults', resultMessage, response.ok ? 'success' : 'warning');
+                    log(`前端端点测试 ${path}: ${response.ok ? '成功' : '失败'} (${response.status})`);
+                    
+                } catch (error) {
+                    const resultMessage = `前端端点测试:\n  路径: ${path}\n  错误: ${error.message}\n  结果: ❌ 异常`;
+                    showResult('networkResults', resultMessage, 'error');
+                    log(`前端端点测试 ${path}: 异常 - ${error.message}`);
+                }
+            }
+        }
+
+        // 显示详细调试信息
+        function showDetailedDebugInfo() {
+            log('显示详细调试信息...');
+            clearResults('debugResults');
+            
+            const debugInfo = {
+                '浏览器信息': {
+                    'User Agent': navigator.userAgent,
+                    '语言': navigator.language,
+                    '平台': navigator.platform,
+                    'Cookie启用': navigator.cookieEnabled,
+                    '在线状态': navigator.onLine
+                },
+                '页面信息': {
+                    'URL': window.location.href,
+                    '协议': window.location.protocol,
+                    '主机': window.location.host,
+                    '端口': window.location.port,
+                    '路径': window.location.pathname,
+                    '查询参数': window.location.search,
+                    '哈希': window.location.hash
+                },
+                '网络能力': {
+                    'Fetch API': typeof fetch !== 'undefined',
+                    'XMLHttpRequest': typeof XMLHttpRequest !== 'undefined',
+                    'CORS支持': 'cors' in new Request(''),
+                    'WebSocket': typeof WebSocket !== 'undefined'
+                },
+                '存储能力': {
+                    'localStorage': typeof localStorage !== 'undefined',
+                    'sessionStorage': typeof sessionStorage !== 'undefined',
+                    'IndexedDB': typeof indexedDB !== 'undefined'
+                }
+            };
+            
+            for (const [category, items] of Object.entries(debugInfo)) {
+                let categoryText = `${category}:\n`;
+                for (const [key, value] of Object.entries(items)) {
+                    categoryText += `  ${key}: ${value}\n`;
+                }
+                showResult('debugResults', categoryText, 'info');
+            }
+        }
+
+        // 运行完整测试
+        async function testAllScenarios() {
+            log('开始运行完整测试...');
+            clearAllResults();
+            
+            log('=== 第1阶段: 环境检查 ===');
+            displayConfigInfo();
+            
+            log('=== 第2阶段: 网络连接测试 ===');
+            await testNetworkConnectivity();
+            
+            log('=== 第3阶段: 代理配置测试 ===');
+            await testProxyConfiguration();
+            
+            log('=== 第4阶段: CORS测试 ===');
+            await testCORSHeaders();
+            
+            log('=== 第5阶段: 路径重写测试 ===');
+            await testProxyRewrite();
+            
+            log('=== 第6阶段: 详细调试信息 ===');
+            showDetailedDebugInfo();
+            
+            log('=== 完整测试完成 ===');
+            showResult('debugResults', '🎉 完整测试已完成！请查看各阶段的结果。', 'success');
+        }
+
+        // 页面加载完成
+        window.addEventListener('load', () => {
+            log('Vue代理配置调试工具加载完成');
+            displayConfigInfo();
+            log('点击测试按钮开始调试');
+        });
+    </script>
+</body>
+</html>

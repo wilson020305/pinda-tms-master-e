@@ -1,0 +1,6 @@
+#NOTE: This is a Maven Resolver internal implementation file, its format can be changed without prior notice.
+#Mon Mar 23 02:47:17 CST 2026
+http\://maven.aliyun.com/nexus/content/groups/public/.error=
+https\://repo.rdc.aliyun.com/repository/130518-release-5pCGIf/.error=Could not transfer artifact com.itheima\:pd-tools-swagger2\:pom\:1.0.0 from/to itcast-pinda (https\://repo.rdc.aliyun.com/repository/130518-release-5pCGIf/)\: repo.rdc.aliyun.com
+@default-itcast-pinda-https\://repo.rdc.aliyun.com/repository/130518-release-5pCGIf/.lastUpdated=1774205237407
+http\://maven.aliyun.com/nexus/content/groups/public/.lastUpdated=1774205178890

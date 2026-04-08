@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.itheima</groupId>
+        <artifactId>pd-service-api</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+        <relativePath>../pd-service-api/pom.xml</relativePath>
+    </parent>
+    
+    <artifactId>pd-service-pickup-api</artifactId>
+    <packaging>jar</packaging>
+    <description>提货管理API接口</description>
+    
+    <dependencies>
+        <!-- 提货管理领域模型 -->
+        <dependency>
+            <groupId>com.itheima</groupId>
+            <artifactId>pd-service-pickup-domain</artifactId>
+            <version>1.0.0-SNAPSHOT</version>
+        </dependency>
+        
+        <!-- 基础工具 -->
+        <dependency>
+            <groupId>com.itheima</groupId>
+            <artifactId>pd-tools-common</artifactId>
+        </dependency>
+        
+        <!-- Spring Cloud OpenFeign -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-openfeign</artifactId>
+        </dependency>
+        
+        <!-- Lombok -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+        </dependency>
+    </dependencies>
+</project>

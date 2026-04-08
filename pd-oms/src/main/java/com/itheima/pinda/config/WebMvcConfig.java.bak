@@ -1,0 +1,31 @@
+package com.itheima.pinda.config;
+
+import com.itheima.pinda.interceptor.MiniProgramAuthInterceptor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+/**
+ * Web MVC配置类
+ * 用于配置拦截器、跨域等Web相关配置
+ */
+@Configuration
+public class WebMvcConfig implements WebMvcConfigurer {
+    
+    @Autowired
+    private MiniProgramAuthInterceptor miniProgramAuthInterceptor;
+    
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        // 注册小程序权限验证拦截器
+        registry.addInterceptor(miniProgramAuthInterceptor)
+                .addPathPatterns("/api/miniprogram/**")  // 拦截小程序相关接口
+                .addPathPatterns("/api/order/**")        // 拦截订单相关接口
+                .addPathPatterns("/api/address/**")      // 拦截地址相关接口
+                .addPathPatterns("/api/cargo/**")        // 拦截货物相关接口
+                .excludePathPatterns("/api/miniprogram/login")  // 排除登录接口
+                .excludePathPatterns("/api/miniprogram/refresh-token")  // 排除刷新Token接口
+                .excludePathPatterns("/api/miniprogram/validate-token"); // 排除验证Token接口
+    }
+}

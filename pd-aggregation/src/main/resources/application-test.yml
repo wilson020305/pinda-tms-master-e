@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: pd-aggregation
+  profiles:
+    active: test
+  # 禁用所有自动配置
+  autoconfigure:
+    exclude:
+      - com.alibaba.druid.spring.boot.autoconfigure.DruidDataSourceAutoConfigure
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+      - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
+      - com.baomidou.mybatisplus.autoconfigure.MybatisPlusAutoConfiguration
+      - org.springframework.boot.autoconfigure.web.servlet.MultipartAutoConfiguration
+      - com.alibaba.cloud.nacos.client.NacosConfigAutoConfiguration
+      - com.alibaba.cloud.nacos.discovery.NacosDiscoveryAutoConfiguration
+
+# 服务器配置
+server:
+  port: 8191
+
+# 日志配置
+logging:
+  level:
+    root: warn
+    com.itheima.pinda: debug

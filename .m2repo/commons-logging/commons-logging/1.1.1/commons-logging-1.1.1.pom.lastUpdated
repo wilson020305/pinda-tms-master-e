@@ -1,0 +1,5 @@
+#NOTE: This is a Maven Resolver internal implementation file, its format can be changed without prior notice.
+#Mon Mar 23 02:46:23 CST 2026
+https\://repo.rdc.aliyun.com/repository/130518-release-5pCGIf/.error=Could not transfer artifact commons-logging\:commons-logging\:pom\:1.1.1 from/to itcast-pinda (https\://repo.rdc.aliyun.com/repository/130518-release-5pCGIf/)\: repo.rdc.aliyun.com
+@default-itcast-pinda-https\://repo.rdc.aliyun.com/repository/130518-release-5pCGIf/.lastUpdated=1774205183257
+http\://maven.aliyun.com/nexus/content/groups/public/.lastUpdated=1774205183342

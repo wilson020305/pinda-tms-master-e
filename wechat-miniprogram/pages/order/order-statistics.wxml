@@ -1,0 +1,184 @@
+<!--pages/order/order-statistics.wxml-->
+<view class="container">
+  <!-- 页面头部 -->
+  <view class="page-header">
+    <view class="header-title">
+      <text class="title-text">订单统计</text>
+    </view>
+    <view class="header-actions">
+      <button class="action-btn refresh-btn" bindtap="refreshStatistics">
+        <text class="btn-icon">🔄</text>
+      </button>
+      <button class="action-btn export-btn" bindtap="exportStatistics">
+        <text class="btn-icon">📊</text>
+      </button>
+    </view>
+  </view>
+
+  <!-- 时间范围选择器 -->
+  <view class="time-range-section">
+    <picker
+      class="time-range-picker"
+      range="{{timeRangeOptions}}"
+      range-key="text"
+      value="{{timeRangeOptions.findIndex(item => item.value === timeRange)}}"
+      bindchange="onTimeRangeChange"
+    >
+      <view class="picker-display">
+        <text class="picker-text">{{timeRangeOptions.find(item => item.value === timeRange).text}}</text>
+        <text class="picker-arrow">▼</text>
+      </view>
+    </picker>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-overlay" wx:if="{{isLoading}}">
+    <view class="loading-content">
+      <view class="loading-spinner"></view>
+      <text class="loading-text">正在加载统计数据...</text>
+    </view>
+  </view>
+
+  <!-- 统计内容 -->
+  <view class="statistics-content" wx:if="{{!isLoading}}">
+    <!-- 核心指标卡片 -->
+    <view class="metrics-section">
+      <view class="metric-card primary">
+        <view class="metric-icon">📦</view>
+        <view class="metric-content">
+          <text class="metric-value">{{statistics.totalOrders}}</text>
+          <text class="metric-label">总订单数</text>
+          <view class="metric-growth" style="color: {{getGrowthRateColor(statistics.orderGrowthRate)}}">
+            <text class="growth-text">{{formatGrowthRate(statistics.orderGrowthRate)}}</text>
+          </view>
+        </view>
+      </view>
+      
+      <view class="metric-card success">
+        <view class="metric-icon">💰</view>
+        <view class="metric-content">
+          <text class="metric-value">¥{{formatAmount(statistics.totalAmount)}}</text>
+          <text class="metric-label">总金额</text>
+          <view class="metric-growth" style="color: {{getGrowthRateColor(statistics.amountGrowthRate)}}">
+            <text class="growth-text">{{formatGrowthRate(statistics.amountGrowthRate)}}</text>
+          </view>
+        </view>
+      </view>
+      
+      <view class="metric-card info">
+        <view class="metric-icon">✅</view>
+        <view class="metric-content">
+          <text class="metric-value">{{statistics.completedOrders}}</text>
+          <text class="metric-label">已完成</text>
+        </view>
+      </view>
+      
+      <view class="metric-card warning">
+        <view class="metric-icon">⏳</view>
+        <view class="metric-content">
+          <text class="metric-value">{{statistics.pendingOrders}}</text>
+          <text class="metric-label">待处理</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 订单状态分布 -->
+    <view class="chart-section">
+      <view class="section-header">
+        <text class="section-title">订单状态分布</text>
+        <button class="view-detail-btn" bindtap="viewDetail" data-type="status">查看详情</button>
+      </view>
+      <view class="chart-container">
+        <view class="status-chart">
+          <view 
+            class="status-item" 
+            wx:for="{{statusDistribution}}" 
+            wx:key="status"
+            style="width: {{item.percentage}}%"
+          >
+            <view class="status-bar" style="background-color: {{item.color}}"></view>
+            <view class="status-info">
+              <text class="status-name">{{item.statusName}}</text>
+              <text class="status-count">{{item.count}}单</text>
+              <text class="status-percentage">{{item.percentage}}%</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 订单类型分布 -->
+    <view class="chart-section">
+      <view class="section-header">
+        <text class="section-title">订单类型分布</text>
+        <button class="view-detail-btn" bindtap="viewDetail" data-type="type">查看详情</button>
+      </view>
+      <view class="chart-container">
+        <view class="type-chart">
+          <view 
+            class="type-item" 
+            wx:for="{{typeDistribution}}" 
+            wx:key="type"
+          >
+            <view class="type-color" style="background-color: {{item.color}}"></view>
+            <view class="type-info">
+              <text class="type-name">{{item.typeName}}</text>
+              <text class="type-count">{{item.count}}单</text>
+            </view>
+            <text class="type-percentage">{{item.percentage}}%</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 时间趋势 -->
+    <view class="chart-section">
+      <view class="section-header">
+        <text class="section-title">时间趋势</text>
+      </view>
+      <view class="chart-container">
+        <view class="trend-chart">
+          <view class="trend-labels">
+            <text class="trend-label" wx:for="{{timeTrend}}" wx:key="date">{{item.date}}</text>
+          </view>
+          <view class="trend-bars">
+            <view 
+              class="trend-bar" 
+              wx:for="{{timeTrend}}" 
+              wx:key="date"
+              style="height: {{item.orders > 0 ? (item.orders / Math.max(...timeTrend.map(t => t.orders)) * 100) : 0}}%"
+            ></view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 其他统计信息 -->
+    <view class="info-section">
+      <view class="info-card">
+        <view class="info-header">
+          <text class="info-title">平均订单金额</text>
+        </view>
+        <view class="info-content">
+          <text class="info-value">¥{{formatAmount(statistics.averageOrderAmount)}}</text>
+        </view>
+      </view>
+      
+      <view class="info-card">
+        <view class="info-header">
+          <text class="info-title">取消订单数</text>
+        </view>
+        <view class="info-content">
+          <text class="info-value">{{statistics.cancelledOrders}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{!isLoading && statistics.totalOrders === 0}}">
+    <view class="empty-icon">📊</view>
+    <text class="empty-text">暂无统计数据</text>
+    <text class="empty-subtitle">选择时间范围查看统计数据</text>
+  </view>
+</view>

@@ -1,0 +1,11 @@
+server:
+  port: 8213
+  servlet:
+    context-path: /payable-api
+spring:
+  cloud:
+    nacos:
+      config:
+        enabled: false
+      discovery:
+        enabled: false

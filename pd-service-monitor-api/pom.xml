@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    
+    <parent>
+        <groupId>com.itheima</groupId>
+        <artifactId>pd-service-api</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+        <relativePath>../pd-service-api/pom.xml</relativePath>
+    </parent>
+    
+    <artifactId>pd-service-monitor-api</artifactId>
+    <packaging>jar</packaging>
+    
+    <name>pd-service-monitor-api</name>
+    <description>系统监控模块API层</description>
+    
+    <dependencies>
+        <!-- 系统监控领域层 -->
+        <dependency>
+            <groupId>com.itheima</groupId>
+            <artifactId>pd-service-monitor-domain</artifactId>
+            <version>1.0.0-SNAPSHOT</version>
+        </dependency>
+        
+        <!-- Spring Cloud OpenFeign -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-openfeign</artifactId>
+        </dependency>
+        
+        <!-- Swagger注解 -->
+        <dependency>
+            <groupId>io.swagger</groupId>
+            <artifactId>swagger-annotations</artifactId>
+        </dependency>
+    </dependencies>
+</project>

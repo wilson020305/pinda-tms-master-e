@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: pd-billing
+  profiles:
+    active: local
+  cloud:
+    nacos:
+      config:
+        enabled: false
+      discovery:
+        enabled: false

@@ -1,0 +1,12 @@
+server:
+  port: 8207
+  servlet:
+    context-path: /billing-api
+spring:
+  cloud:
+    nacos:
+      config:
+        enabled: false
+      discovery:
+        enabled: false
+

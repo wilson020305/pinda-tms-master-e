@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itheima.pinda.cargo.mapper.CargoMapper">
+    
+    <resultMap id="BaseResultMap" type="com.itheima.pinda.cargo.entity.Cargo">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="name" property="name" jdbcType="VARCHAR"/>
+        <result column="code" property="code" jdbcType="VARCHAR"/>
+        <result column="category" property="category" jdbcType="VARCHAR"/>
+        <result column="type" property="type" jdbcType="VARCHAR"/>
+        <result column="package_type" property="packageType" jdbcType="VARCHAR"/>
+        <result column="weight" property="weight" jdbcType="DECIMAL"/>
+        <result column="volume" property="volume" jdbcType="DECIMAL"/>
+        <result column="length" property="length" jdbcType="DECIMAL"/>
+        <result column="width" property="width" jdbcType="DECIMAL"/>
+        <result column="height" property="height" jdbcType="DECIMAL"/>
+        <result column="quantity" property="quantity" jdbcType="INTEGER"/>
+        <result column="unit" property="unit" jdbcType="VARCHAR"/>
+        <result column="value" property="value" jdbcType="DECIMAL"/>
+        <result column="insured_value" property="insuredValue" jdbcType="DECIMAL"/>
+        <result column="barcode" property="barcode" jdbcType="VARCHAR"/>
+        <result column="qr_code" property="qrCode" jdbcType="VARCHAR"/>
+        <result column="description" property="description" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="customer_id" property="customerId" jdbcType="BIGINT"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+        <result column="create_user" property="createUser" jdbcType="BIGINT"/>
+        <result column="update_user" property="updateUser" jdbcType="BIGINT"/>
+    </resultMap>
+    
+    <select id="selectCargoPage" resultMap="BaseResultMap">
+        SELECT id, name, code, category, type, package_type, weight, volume, length, width, height, quantity, unit, value, insured_value, barcode, qr_code, description, status, customer_id, create_time, update_time, create_user, update_user FROM cargo
+        <where>
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="code != null and code != ''">
+                AND code LIKE CONCAT('%', #{code}, '%')
+            </if>
+            <if test="category != null and category != ''">
+                AND category = #{category}
+            </if>
+            <if test="customerId != null">
+                AND customer_id = #{customerId}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+    
+    <select id="selectByCustomerId" resultMap="BaseResultMap">
+        SELECT id, name, code, category, type, package_type, weight, volume, length, width, height, quantity, unit, value, insured_value, barcode, qr_code, description, status, customer_id, create_time, update_time, create_user, update_user FROM cargo 
+        WHERE customer_id = #{customerId}
+        ORDER BY create_time DESC
+    </select>
+    
+    <select id="selectByCategory" resultMap="BaseResultMap">
+        SELECT id, name, code, category, type, package_type, weight, volume, length, width, height, quantity, unit, value, insured_value, barcode, qr_code, description, status, customer_id, create_time, update_time, create_user, update_user FROM cargo 
+        WHERE category = #{category}
+        ORDER BY create_time DESC
+    </select>
+    
+    <select id="selectByBarcode" resultMap="BaseResultMap">
+        SELECT id, name, code, category, type, package_type, weight, volume, length, width, height, quantity, unit, value, insured_value, barcode, qr_code, description, status, customer_id, create_time, update_time, create_user, update_user FROM cargo 
+        WHERE barcode = #{barcode}
+        LIMIT 1
+    </select>
+    
+    <select id="selectByQrCode" resultMap="BaseResultMap">
+        SELECT id, name, code, category, type, package_type, weight, volume, length, width, height, quantity, unit, value, insured_value, barcode, qr_code, description, status, customer_id, create_time, update_time, create_user, update_user FROM cargo 
+        WHERE qr_code = #{qrCode}
+        LIMIT 1
+    </select>
+    
+    <!-- <select id="selectByDangerLevel" resultMap="BaseResultMap">
+        SELECT * FROM cargo 
+        WHERE danger_level = #{dangerLevel}
+        ORDER BY create_time DESC
+    </select> -->
+    
+    <select id="selectByWeightRange" resultMap="BaseResultMap">
+        SELECT id, name, code, category, type, package_type, weight, volume, length, width, height, quantity, unit, value, insured_value, barcode, qr_code, description, status, customer_id, create_time, update_time, create_user, update_user FROM cargo 
+        WHERE weight BETWEEN #{minWeight} AND #{maxWeight}
+        ORDER BY weight ASC
+    </select>
+    
+    <select id="selectByVolumeRange" resultMap="BaseResultMap">
+        SELECT id, name, code, category, type, package_type, weight, volume, length, width, height, quantity, unit, value, insured_value, barcode, qr_code, description, status, customer_id, create_time, update_time, create_user, update_user FROM cargo 
+        WHERE volume BETWEEN #{minVolume} AND #{maxVolume}
+        ORDER BY volume ASC
+    </select>
+    
+</mapper>

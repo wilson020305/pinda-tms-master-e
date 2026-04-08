@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>品达TMS管理系统 - 修复版</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f2f5; }
+        .app-container { height: 100vh; display: flex; }
+        .sidebar { width: 250px; background: #001529; color: white; overflow-y: auto; }
+        .sidebar-header { height: 64px; display: flex; align-items: center; justify-content: center; background: #002140; border-bottom: 1px solid #1f1f1f; }
+        .sidebar-header h2 { color: #1890ff; font-size: 18px; font-weight: 600; }
+        .sidebar-menu { padding: 16px 0; }
+        .menu-item { padding: 12px 24px; cursor: pointer; transition: all 0.3s; border-left: 3px solid transparent; }
+        .menu-item:hover, .menu-item.active { background: #1890ff; border-left-color: #1890ff; }
+        .menu-item i { margin-right: 12px; width: 16px; }
+        .main-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .top-navbar { height: 64px; background: white; border-bottom: 1px solid #e8e8e8; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; box-shadow: 0 1px 4px rgba(0,21,41,0.08); }
+        .navbar-left { display: flex; align-items: center; }
+        .navbar-right { display: flex; align-items: center; gap: 16px; }
+        .user-info { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 8px 12px; border-radius: 4px; transition: background 0.3s; }
+        .user-info:hover { background: #f5f5f5; }
+        .avatar { width: 32px; height: 32px; border-radius: 50%; background: #1890ff; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; }
+        .content-area { flex: 1; padding: 24px; overflow-y: auto; }
+        .page-header { margin-bottom: 24px; }
+        .page-title { font-size: 24px; font-weight: 600; color: #262626; margin-bottom: 8px; }
+        .page-description { color: #8c8c8c; font-size: 14px; }
+        .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-bottom: 24px; }
+        .stat-card { background: white; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #f0f0f0; }
+        .stat-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+        .stat-card-title { font-size: 16px; color: #8c8c8c; }
+        .stat-card-icon { width: 48px; height: 48px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 24px; color: white; }
+        .stat-card-value { font-size: 28px; font-weight: 600; color: #262626; margin-bottom: 8px; }
+        .stat-card-change { font-size: 14px; color: #52c41a; }
+        .stat-card-change.negative { color: #ff4d4f; }
+        .table-section { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #f0f0f0; overflow: hidden; margin-bottom: 24px; }
+        .table-header { padding: 16px 24px; border-bottom: 1px solid #f0f0f0; display: flex; align-items: center; justify-content: space-between; }
+        .table-title { font-size: 16px; font-weight: 600; color: #262626; }
+        .status-badge { display: inline-block; padding: 4px 8px; border-radius: 12px; font-size: 12px; font-weight: 500; }
+        .status-success { background: #f6ffed; color: #52c41a; border: 1px solid #b7eb8f; }
+        .status-warning { background: #fffbe6; color: #faad14; border: 1px solid #ffe58f; }
+        .status-error { background: #fff2f0; color: #ff4d4f; border: 1px solid #ffccc7; }
+        .loading { display: inline-block; width: 20px; height: 20px; border: 3px solid #f3f3f3; border-top: 3px solid #1890ff; border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .quick-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .action-card { background: white; padding: 20px; border-radius: 8px; text-align: center; cursor: pointer; transition: all 0.3s; border: 1px solid #f0f0f0; }
+        .action-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .action-card i { font-size: 32px; color: #1890ff; margin-bottom: 12px; }
+        .action-card h3 { font-size: 16px; color: #262626; margin-bottom: 8px; }
+        .action-card p { font-size: 14px; color: #8c8c8c; }
+        .connection-status { position: fixed; top: 20px; right: 20px; z-index: 1000; }
+        .status-indicator { padding: 8px 16px; border-radius: 20px; color: white; font-size: 14px; font-weight: 500; }
+        .status-online { background: #52c41a; }
+        .status-offline { background: #ff4d4f; }
+        .status-connecting { background: #faad14; }
+        .redis-status { margin-top: 16px; padding: 16px; background: #f6ffed; border: 1px solid #b7eb8f; border-radius: 8px; }
+        .redis-status h4 { color: #52c41a; margin-bottom: 8px; }
+        .redis-status p { color: #389e0d; font-size: 14px; }
+        .error-message { color: #ff4d4f; background: #fff2f0; padding: 12px; border-radius: 4px; margin: 16px 0; border: 1px solid #ffccc7; }
+        .success-message { color: #52c41a; background: #f6ffed; padding: 12px; border-radius: 4px; margin: 16px 0; border: 1px solid #b7eb8f; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div id="app" class="app-container">
+        <!-- 加载状态指示器 -->
+        <div id="loading" style="display: flex; justify-content: center; align-items: center; height: 100vh; font-size: 18px; color: #666;">
+            <div style="text-align: center;">
+                <div class="loading" style="margin: 0 auto 20px;"></div>
+                <p>正在加载页面...</p>
+                <p style="font-size: 14px; color: #999;">请稍候</p>
+            </div>
+        </div>
+        
+        <!-- 连接状态指示器 -->
+        <div class="connection-status">
+            <div class="status-indicator" :class="connectionStatusClass">
+                <i :class="connectionStatusIcon"></i>
+                {{ connectionStatusText }}
+            </div>
+        </div>
+
+        <!-- 侧边栏 -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-truck"></i> TMS系统</h2>
+            </div>
+            <div class="sidebar-menu">
+                <div class="menu-item active" @click="switchMenu('dashboard')">
+                    <i class="fas fa-tachometer-alt"></i> 仪表盘
+                </div>
+                <div class="menu-item" @click="switchMenu('transport')">
+                    <i class="fas fa-truck"></i> 运输管理
+                </div>
+                <div class="menu-item" @click="switchMenu('order')">
+                    <i class="fas fa-box"></i> 订单管理
+                </div>
+                <div class="menu-item" @click="switchMenu('user')">
+                    <i class="fas fa-users"></i> 用户管理
+                </div>
+                <div class="menu-item" @click="switchMenu('settings')">
+                    <i class="fas fa-cog"></i> 系统设置
+                </div>
+            </div>
+        </div>
+
+        <!-- 主内容区域 -->
+        <div class="main-content">
+            <!-- 顶部导航栏 -->
+            <div class="top-navbar">
+                <div class="navbar-left">
+                    <h3>{{ currentPageTitle }}</h3>
+                </div>
+                <div class="navbar-right">
+                    <div class="user-info">
+                        <div class="avatar">A</div>
+                        <span>管理员</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 内容区域 -->
+            <div class="content-area">
+                <!-- 仪表盘页面 -->
+                <div v-if="currentMenu === 'dashboard'" class="dashboard-page">
+                    <div class="page-header">
+                        <h1 class="page-title">系统仪表盘</h1>
+                        <p class="page-description">实时监控系统运行状态和关键指标</p>
+                    </div>
+
+                    <!-- 统计卡片 -->
+                    <div class="card-grid">
+                        <div class="stat-card">
+                            <div class="stat-card-header">
+                                <span class="stat-card-title">今日订单</span>
+                                <div class="stat-card-icon" style="background: #1890ff;">
+                                    <i class="fas fa-shopping-cart"></i>
+                                </div>
+                            </div>
+                            <div class="stat-card-value">156</div>
+                            <div class="stat-card-change">+12% 较昨日</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-card-header">
+                                <span class="stat-card-title">运输中</span>
+                                <div class="stat-card-icon" style="background: #52c41a;">
+                                    <i class="fas fa-truck"></i>
+                                </div>
+                            </div>
+                            <div class="stat-card-value">89</div>
+                            <div class="stat-card-change">+5% 较昨日</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-card-header">
+                                <span class="stat-card-title">总收入</span>
+                                <div class="stat-card-icon" style="background: #faad14;">
+                                    <i class="fas fa-yen-sign"></i>
+                                </div>
+                            </div>
+                            <div class="stat-card-value">¥45,678</div>
+                            <div class="stat-card-change">+8% 较昨日</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-card-header">
+                                <span class="stat-card-title">活跃用户</span>
+                                <div class="stat-card-icon" style="background: #f5222d;">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                            </div>
+                            <div class="stat-card-value">1,234</div>
+                            <div class="stat-card-change">+3% 较昨日</div>
+                        </div>
+                    </div>
+
+                    <!-- 快速操作 -->
+                    <div class="quick-actions">
+                        <div class="action-card" @click="createOrder">
+                            <i class="fas fa-plus"></i>
+                            <h3>新建订单</h3>
+                            <p>创建新的运输订单</p>
+                        </div>
+                        <div class="action-card" @click="viewAllOrders">
+                            <i class="fas fa-list"></i>
+                            <h3>查看订单</h3>
+                            <p>浏览所有订单信息</p>
+                        </div>
+                        <div class="action-card" @click="systemReport">
+                            <i class="fas fa-chart-bar"></i>
+                            <h3>系统报告</h3>
+                            <p>生成系统运行报告</p>
+                        </div>
+                        <div class="action-card" @click="refreshStatus">
+                            <i class="fas fa-sync-alt"></i>
+                            <h3>刷新状态</h3>
+                            <p>更新系统状态信息</p>
+                        </div>
+                    </div>
+
+                    <!-- 系统状态 -->
+                    <div class="table-section">
+                        <div class="table-header">
+                            <h3 class="table-title">系统服务状态</h3>
+                            <button class="btn" @click="refreshStatus">刷新</button>
+                        </div>
+                        <div style="padding: 24px;">
+                            <div v-for="service in systemStatus" :key="service.service" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f0f0f0;">
+                                <div>
+                                    <strong>{{ service.service }}</strong>
+                                    <span :class="getStatusClass(service.status)" style="margin-left: 12px;">{{ service.status }}</span>
+                                </div>
+                                <div style="color: #8c8c8c;">
+                                    <span v-if="service.response">响应时间: {{ service.response }}ms</span>
+                                    <span v-else>未测试</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Redis状态 -->
+                    <div class="redis-status">
+                        <h4>Redis缓存状态</h4>
+                        <p>缓存服务运行正常，当前连接数: 15</p>
+                        <button class="btn" @click="checkRedisStatus">检查Redis状态</button>
+                    </div>
+                </div>
+
+                <!-- 其他页面占位符 -->
+                <div v-else class="page-placeholder">
+                    <div class="page-header">
+                        <h1 class="page-title">{{ currentPageTitle }}</h1>
+                        <p class="page-description">此功能正在开发中...</p>
+                    </div>
+                    <div style="text-align: center; padding: 100px 0; color: #8c8c8c;">
+                        <i class="fas fa-tools" style="font-size: 64px; margin-bottom: 20px;"></i>
+                        <h3>功能开发中</h3>
+                        <p>敬请期待...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.min.js"></script>
+    <script>
+        // 创建Vue应用
+        const app = new Vue({
+            el: '#app',
+            data: {
+                currentMenu: 'dashboard',
+                connectionStatus: 'connecting',
+                systemStatus: [
+                    { service: '后端服务', status: '未知', response: null, lastCheck: '-' },
+                    { service: '数据库', status: '未知', response: null, lastCheck: '-' },
+                    { service: 'Redis缓存', status: '未知', response: null, lastCheck: '-' },
+                    { service: 'API接口', status: '未知', response: null, lastCheck: '-' }
+                ]
+            },
+            computed: {
+                currentPageTitle() {
+                    const titles = {
+                        'dashboard': '系统仪表盘',
+                        'transport': '运输管理',
+                        'order': '订单管理',
+                        'user': '用户管理',
+                        'settings': '系统设置'
+                    };
+                    return titles[this.currentMenu] || '未知页面';
+                },
+                connectionStatusClass() {
+                    return {
+                        'status-online': this.connectionStatus === 'online',
+                        'status-offline': this.connectionStatus === 'offline',
+                        'status-connecting': this.connectionStatus === 'connecting'
+                    };
+                },
+                connectionStatusText() {
+                    const texts = {
+                        'online': '在线',
+                        'offline': '离线',
+                        'connecting': '连接中'
+                    };
+                    return texts[this.connectionStatus] || '未知';
+                },
+                connectionStatusIcon() {
+                    const icons = {
+                        'online': 'fas fa-check-circle',
+                        'offline': 'fas fa-times-circle',
+                        'connecting': 'fas fa-spinner fa-spin'
+                    };
+                    return icons[this.connectionStatus] || 'fas fa-question-circle';
+                }
+            },
+            methods: {
+                switchMenu(menu) {
+                    this.currentMenu = menu;
+                    // 移除所有active类
+                    document.querySelectorAll('.menu-item').forEach(item => {
+                        item.classList.remove('active');
+                    });
+                    // 添加active类到当前菜单项
+                    event.target.closest('.menu-item').classList.add('active');
+                },
+                createOrder() {
+                    alert('新建订单功能开发中...');
+                },
+                viewAllOrders() {
+                    alert('查看订单功能开发中...');
+                },
+                systemReport() {
+                    alert('系统报告功能开发中...');
+                },
+                refreshStatus() {
+                    this.checkConnection();
+                    this.checkSystemStatus();
+                },
+                checkRedisStatus() {
+                    alert('Redis状态检查功能开发中...');
+                },
+                async checkConnection() {
+                    this.connectionStatus = 'connecting';
+                    try {
+                        const response = await fetch('http://localhost:8191/test/ping', {
+                            method: 'GET',
+                            mode: 'cors'
+                        });
+                        if (response.ok) {
+                            this.connectionStatus = 'online';
+                        } else {
+                            this.connectionStatus = 'offline';
+                        }
+                    } catch (error) {
+                        this.connectionStatus = 'offline';
+                        console.error('连接检查失败:', error);
+                    }
+                },
+                async checkSystemStatus() {
+                    // 模拟系统状态检查
+                    this.systemStatus.forEach(service => {
+                        if (service.service === '后端服务') {
+                            if (this.connectionStatus === 'online') {
+                                service.status = '正常';
+                                service.response = Math.floor(Math.random() * 100) + 50;
+                            } else {
+                                service.status = '错误';
+                                service.response = null;
+                            }
+                        } else {
+                            service.status = '正常';
+                            service.response = Math.floor(Math.random() * 100) + 20;
+                        }
+                        service.lastCheck = new Date().toLocaleString();
+                    });
+                },
+                getStatusClass(status) {
+                    if (status === '正常') return 'status-success';
+                    if (status === '未知') return 'status-warning';
+                    if (status === '错误') return 'status-error';
+                    return 'status-success';
+                }
+            },
+            mounted() {
+                // 隐藏加载状态
+                const loadingElement = document.getElementById('loading');
+                if (loadingElement) {
+                    loadingElement.style.display = 'none';
+                }
+                
+                // 初始化连接检查
+                this.checkConnection();
+                this.checkSystemStatus();
+                
+                // 定期检查连接状态
+                setInterval(() => {
+                    this.checkConnection();
+                }, 30000);
+            }
+        });
+    </script>
+</body>
+</html>

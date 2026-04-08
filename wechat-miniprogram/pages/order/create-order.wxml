@@ -1,0 +1,284 @@
+<!--pages/order/create-order.wxml-->
+<view class="page">
+  <!-- 进度指示器 -->
+  <view class="progress-bar">
+    <view class="progress-step {{currentStep >= 1 ? 'active' : ''}}" data-step="1">
+      <view class="step-number">1</view>
+      <text class="step-text">发货人</text>
+    </view>
+    <view class="progress-line {{currentStep >= 2 ? 'active' : ''}}"></view>
+    <view class="progress-step {{currentStep >= 2 ? 'active' : ''}}" data-step="2">
+      <view class="step-number">2</view>
+      <text class="step-text">收货人</text>
+    </view>
+    <view class="progress-line {{currentStep >= 3 ? 'active' : ''}}"></view>
+    <view class="progress-step {{currentStep >= 3 ? 'active' : ''}}" data-step="3">
+      <view class="step-number">3</view>
+      <text class="step-text">货物信息</text>
+    </view>
+    <view class="progress-line {{currentStep >= 4 ? 'active' : ''}}"></view>
+    <view class="progress-step {{currentStep >= 4 ? 'active' : ''}}" data-step="4">
+      <view class="step-number">4</view>
+      <text class="step-text">确认下单</text>
+    </view>
+  </view>
+
+  <!-- 步骤1：发货人信息 -->
+  <view class="step-content" wx:if="{{currentStep === 1}}">
+    <view class="form-section">
+      <view class="section-title">发货人信息</view>
+      
+      <view class="form-item">
+        <text class="label">姓名 *</text>
+        <input class="input" placeholder="请输入发货人姓名" value="{{senderInfo.name}}" bindinput="onSenderNameChange" />
+      </view>
+      
+      <view class="form-item">
+        <text class="label">手机号 *</text>
+        <input class="input" type="number" placeholder="请输入手机号" value="{{senderInfo.phone}}" bindinput="onSenderPhoneChange" />
+      </view>
+      
+      <view class="form-item">
+        <text class="label">详细地址 *</text>
+        <view class="address-picker" bindtap="chooseSenderAddress">
+          <text class="address-text">{{senderInfo.address || '请选择发货地址'}}</text>
+          <text class="arrow">></text>
+        </view>
+      </view>
+      
+      <view class="form-item">
+        <text class="label">详细地址</text>
+        <textarea class="textarea" placeholder="请输入详细地址（如门牌号、楼层等）" value="{{senderInfo.detailAddress}}" bindinput="onSenderDetailAddressChange"></textarea>
+      </view>
+    </view>
+    
+    <view class="common-addresses" wx:if="{{commonSenderAddresses.length > 0}}">
+      <view class="section-title">常用发货地址</view>
+      <view class="address-list">
+        <view class="address-item" wx:for="{{commonSenderAddresses}}" wx:key="id" bindtap="selectSenderAddress" data-address="{{item}}">
+          <view class="address-info">
+            <text class="name">{{item.name}}</text>
+            <text class="phone">{{item.phone}}</text>
+            <text class="address">{{item.address}}</text>
+          </view>
+          <text class="select-btn">选择</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 步骤2：收货人信息 -->
+  <view class="step-content" wx:if="{{currentStep === 2}}">
+    <view class="form-section">
+      <view class="section-title">收货人信息</view>
+      
+      <view class="form-item">
+        <text class="label">姓名 *</text>
+        <input class="input" placeholder="请输入收货人姓名" value="{{receiverInfo.name}}" bindinput="onReceiverNameChange" />
+      </view>
+      
+      <view class="form-item">
+        <text class="label">手机号 *</text>
+        <input class="input" type="number" placeholder="请输入手机号" value="{{receiverInfo.phone}}" bindinput="onReceiverPhoneChange" />
+      </view>
+      
+      <view class="form-item">
+        <text class="label">收货地址 *</text>
+        <view class="address-picker" bindtap="chooseReceiverAddress">
+          <text class="address-text">{{receiverInfo.address || '请选择收货地址'}}</text>
+          <text class="arrow">></text>
+        </view>
+      </view>
+      
+      <view class="form-item">
+        <text class="label">详细地址</text>
+        <textarea class="textarea" placeholder="请输入详细地址（如门牌号、楼层等）" value="{{receiverInfo.detailAddress}}" bindinput="onReceiverDetailAddressChange"></textarea>
+      </view>
+    </view>
+    
+    <view class="common-addresses" wx:if="{{commonReceiverAddresses.length > 0}}">
+      <view class="section-title">常用收货地址</view>
+      <view class="address-list">
+        <view class="address-item" wx:for="{{commonReceiverAddresses}}" wx:key="id" bindtap="selectReceiverAddress" data-address="{{item}}">
+          <view class="address-info">
+            <text class="name">{{item.name}}</text>
+            <text class="phone">{{item.phone}}</text>
+            <text class="address">{{item.address}}</text>
+          </view>
+          <text class="select-btn">选择</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 步骤3：货物信息 -->
+  <view class="step-content" wx:if="{{currentStep === 3}}">
+    <view class="form-section">
+      <view class="section-title">
+        <text>货物信息</text>
+        <button class="add-cargo-btn" bindtap="addCargo">+ 添加货物</button>
+      </view>
+      
+      <view class="cargo-list">
+        <view class="cargo-item" wx:for="{{cargoList}}" wx:key="index" wx:for-index="cargoIndex">
+          <view class="cargo-header">
+            <text class="cargo-title">货物 {{cargoIndex + 1}}</text>
+            <button class="remove-cargo-btn new-delete-btn" wx:if="{{cargoList.length > 1}}" bindtap="removeCargo" data-index="{{cargoIndex}}" style="background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%) !important; color: #ffffff !important; border: none !important; border-radius: 16rpx !important; padding: 16rpx 24rpx !important; font-size: 28rpx !important; font-weight: 600 !important; min-width: 120rpx !important; height: 64rpx !important; box-shadow: 0 6rpx 16rpx rgba(76, 175, 80, 0.3) !important; z-index: 999 !important;">
+              删除
+            </button>
+          </view>
+          
+          <view class="cargo-form">
+            <view class="form-row">
+              <view class="form-item half">
+                <text class="label">货物名称 *</text>
+                <input class="input" placeholder="请输入货物名称" value="{{item.name}}" bindinput="onCargoNameChange" data-index="{{cargoIndex}}" />
+              </view>
+              <view class="form-item half">
+                <text class="label">货物类型</text>
+                <picker class="picker" mode="selector" range="{{cargoTypes}}" value="{{item.typeIndex}}" bindchange="onCargoTypeChange" data-index="{{cargoIndex}}">
+                  <view class="picker-text">{{cargoTypes[item.typeIndex] || '请选择'}}</view>
+                </picker>
+              </view>
+            </view>
+            
+            <view class="form-row">
+              <view class="form-item half">
+                <text class="label">重量(kg) *</text>
+                <input class="input" type="digit" placeholder="0.0" value="{{item.weight}}" bindinput="onCargoWeightChange" data-index="{{cargoIndex}}" />
+              </view>
+              <view class="form-item half">
+                <text class="label">体积(m³)</text>
+                <input class="input" type="digit" placeholder="0.0" value="{{item.volume}}" bindinput="onCargoVolumeChange" data-index="{{cargoIndex}}" />
+              </view>
+            </view>
+            
+            <view class="form-row">
+              <view class="form-item half">
+                <text class="label">件数</text>
+                <input class="input" type="number" placeholder="1" value="{{item.quantity}}" bindinput="onCargoQuantityChange" data-index="{{cargoIndex}}" />
+              </view>
+              <view class="form-item half">
+                <text class="label">货值(元)</text>
+                <input class="input" type="digit" placeholder="0.00" value="{{item.value}}" bindinput="onCargoValueChange" data-index="{{cargoIndex}}" />
+              </view>
+            </view>
+            
+            <view class="form-item">
+              <text class="label">货物描述</text>
+              <textarea class="textarea" placeholder="请输入货物描述" value="{{item.description}}" bindinput="onCargoDescriptionChange" data-index="{{cargoIndex}}"></textarea>
+            </view>
+          </view>
+        </view>
+      </view>
+      
+      <!-- 货物汇总 -->
+      <view class="cargo-summary">
+        <view class="summary-title">货物汇总</view>
+        <view class="summary-row">
+          <text class="summary-label">总件数：</text>
+          <text class="summary-value">{{totalQuantity}} 件</text>
+        </view>
+        <view class="summary-row">
+          <text class="summary-label">总重量：</text>
+          <text class="summary-value">{{totalWeight}} kg</text>
+        </view>
+        <view class="summary-row">
+          <text class="summary-label">总体积：</text>
+          <text class="summary-value">{{totalVolume}} m³</text>
+        </view>
+        <view class="summary-row">
+          <text class="summary-label">总货值：</text>
+          <text class="summary-value">¥{{totalValue}}</text>
+        </view>
+      </view>
+      
+      <!-- 增值服务 -->
+      <view class="value-added-services">
+        <view class="section-title">增值服务</view>
+        <view class="service-list">
+          <view class="service-item" wx:for="{{valueAddedServices}}" wx:key="id" bindtap="toggleService" data-service="{{item}}">
+            <view class="service-info">
+              <text class="service-name">{{item.name}}</text>
+              <text class="service-desc">{{item.description}}</text>
+              <text class="service-price">+¥{{item.price}}</text>
+            </view>
+            <view class="service-checkbox {{item.selected ? 'checked' : ''}}">
+              <text wx:if="{{item.selected}}">✓</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 步骤4：确认下单 -->
+  <view class="step-content" wx:if="{{currentStep === 4}}">
+    <view class="order-summary">
+      <view class="section-title">订单确认</view>
+      
+      <!-- 地址信息 -->
+      <view class="address-summary">
+        <view class="address-item">
+          <view class="address-label">发货人</view>
+          <view class="address-detail">
+            <text class="name">{{senderInfo.name}} {{senderInfo.phone}}</text>
+            <text class="address">{{senderInfo.address}} {{senderInfo.detailAddress}}</text>
+          </view>
+        </view>
+        <view class="address-arrow">↓</view>
+        <view class="address-item">
+          <view class="address-label">收货人</view>
+          <view class="address-detail">
+            <text class="name">{{receiverInfo.name}} {{receiverInfo.phone}}</text>
+            <text class="address">{{receiverInfo.address}} {{receiverInfo.detailAddress}}</text>
+          </view>
+        </view>
+      </view>
+      
+      <!-- 货物信息 -->
+      <view class="cargo-summary-detail">
+        <view class="summary-title">货物清单</view>
+        <view class="cargo-item-summary" wx:for="{{cargoList}}" wx:key="index">
+          <text class="cargo-name">{{item.name}}</text>
+          <text class="cargo-detail">{{item.weight}}kg / {{item.quantity}}件</text>
+        </view>
+        <view class="total-summary">
+          <text>共{{totalQuantity}}件，{{totalWeight}}kg</text>
+        </view>
+      </view>
+      
+      <!-- 费用明细 -->
+      <view class="price-detail">
+        <view class="section-title">费用明细</view>
+        <view class="price-row">
+          <text class="price-label">运费</text>
+          <text class="price-value">¥{{shippingFee}}</text>
+        </view>
+        <view class="price-row" wx:for="{{selectedServices}}" wx:key="id">
+          <text class="price-label">{{item.name}}</text>
+          <text class="price-value">¥{{item.price}}</text>
+        </view>
+        <view class="price-row total">
+          <text class="price-label">总计</text>
+          <text class="price-value">¥{{totalPrice}}</text>
+        </view>
+      </view>
+      
+      <!-- 备注 -->
+      <view class="form-item">
+        <text class="label">订单备注</text>
+        <textarea class="textarea" placeholder="请输入订单备注（选填）" value="{{orderRemark}}" bindinput="onOrderRemarkChange"></textarea>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部操作按钮 -->
+  <view class="bottom-actions">
+    <button class="btn secondary" wx:if="{{currentStep > 1}}" bindtap="prevStep">上一步</button>
+    <button class="btn primary" wx:if="{{currentStep < 4}}" bindtap="nextStep">下一步</button>
+    <button class="btn primary" wx:if="{{currentStep === 4}}" bindtap="submitOrder" loading="{{submitting}}">
+      {{submitting ? '提交中...' : '确认下单'}}
+    </button>
+  </view>
+</view>

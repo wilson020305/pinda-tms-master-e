@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TMS代理状态检查</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-button {
+            background: #409EFF;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 10px;
+            font-size: 16px;
+        }
+        .test-button:hover {
+            background: #337ECC;
+        }
+        .result {
+            margin: 15px 0;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+        .success {
+            background: #f0f9ff;
+            border: 1px solid #91d5ff;
+            color: #1890ff;
+        }
+        .error {
+            background: #fff2f0;
+            border: 1px solid #ffccc7;
+            color: #ff4d4f;
+        }
+        .warning {
+            background: #fffbe6;
+            border: 1px solid #ffe58f;
+            color: #fa8c16;
+        }
+        .info {
+            background: #f6ffed;
+            border: 1px solid #b7eb8f;
+            color: #52c41a;
+        }
+        .log {
+            background: #000;
+            color: #00ff00;
+            padding: 20px;
+            border-radius: 4px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 TMS代理状态检查</h1>
+        
+        <div style="margin: 20px 0;">
+            <button class="test-button" onclick="runBasicTests()">运行基础测试</button>
+            <button class="test-button" onclick="testProxyPaths()">测试代理路径</button>
+            <button class="test-button" onclick="testBackendPaths()">测试后端路径</button>
+            <button class="test-button" onclick="clearResults()">清空结果</button>
+        </div>
+
+        <div id="results"></div>
+        
+        <div style="margin: 20px 0;">
+            <h3>📝 测试日志</h3>
+            <div id="log" class="log"></div>
+        </div>
+    </div>
+
+    <script>
+        function log(message) {
+            const logDiv = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            logDiv.textContent += `[${timestamp}] ${message}\n`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(message);
+        }
+
+        function showResult(message, type = 'info') {
+            const container = document.getElementById('results');
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `result ${type}`;
+            resultDiv.textContent = message;
+            container.appendChild(resultDiv);
+        }
+
+        async function runBasicTests() {
+            log('开始运行基础测试...');
+            
+            // 测试前端服务
+            try {
+                const response = await fetch('http://localhost:8081');
+                showResult(`✅ 前端服务(8081): ${response.status}`, 'success');
+                log(`前端服务状态: ${response.status}`);
+            } catch (error) {
+                showResult(`❌ 前端服务(8081): ${error.message}`, 'error');
+                log(`前端服务错误: ${error.message}`);
+            }
+
+            // 测试后端服务
+            try {
+                const response = await fetch('http://localhost:8191');
+                showResult(`✅ 后端服务(8191): ${response.status}`, 'success');
+                log(`后端服务状态: ${response.status}`);
+            } catch (error) {
+                showResult(`❌ 后端服务(8191): ${error.message}`, 'error');
+                log(`后端服务错误: ${error.message}`);
+            }
+
+            // 测试代理路径
+            try {
+                const response = await fetch('/api/test');
+                showResult(`✅ 代理路径(/api/test): ${response.status}`, 'success');
+                log(`代理路径状态: ${response.status}`);
+            } catch (error) {
+                showResult(`❌ 代理路径(/api/test): ${error.message}`, 'error');
+                log(`代理路径错误: ${error.message}`);
+            }
+        }
+
+        async function testProxyPaths() {
+            log('开始测试代理路径...');
+            
+            const proxyPaths = [
+                '/api',
+                '/api/',
+                '/api/authority',
+                '/api/authority/anno/login',
+                '/api/gate/dictionary/enums'
+            ];
+            
+            for (const path of proxyPaths) {
+                try {
+                    const response = await fetch(path);
+                    showResult(`✅ ${path}: ${response.status}`, 'success');
+                    log(`${path}: ${response.status}`);
+                } catch (error) {
+                    showResult(`❌ ${path}: ${error.message}`, 'error');
+                    log(`${path}: ${error.message}`);
+                }
+            }
+        }
+
+        async function testBackendPaths() {
+            log('开始测试后端路径...');
+            
+            const backendPaths = [
+                'http://localhost:8191/tms-api',
+                'http://localhost:8191/tms-api/authority/anno/login',
+                'http://localhost:8191/tms-api/authority/menu/router',
+                'http://localhost:8191/tms-api/gate/dictionary/enums'
+            ];
+            
+            for (const path of backendPaths) {
+                try {
+                    const response = await fetch(path);
+                    showResult(`✅ ${path}: ${response.status}`, 'success');
+                    log(`${path}: ${response.status}`);
+                } catch (error) {
+                    showResult(`❌ ${path}: ${error.message}`, 'error');
+                    log(`${path}: ${error.message}`);
+                }
+            }
+        }
+
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+            document.getElementById('log').textContent = '';
+            log('结果已清空');
+        }
+
+        // 页面加载完成
+        window.addEventListener('load', () => {
+            log('代理状态检查工具加载完成');
+            log('点击"运行基础测试"开始检查');
+        });
+    </script>
+</body>
+</html>

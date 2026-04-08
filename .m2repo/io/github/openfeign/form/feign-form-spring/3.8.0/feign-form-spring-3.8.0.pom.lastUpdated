@@ -1,0 +1,5 @@
+#NOTE: This is a Maven Resolver internal implementation file, its format can be changed without prior notice.
+#Mon Mar 23 02:46:10 CST 2026
+https\://repo.rdc.aliyun.com/repository/130518-release-5pCGIf/.error=Could not transfer artifact io.github.openfeign.form\:feign-form-spring\:pom\:3.8.0 from/to itcast-pinda (https\://repo.rdc.aliyun.com/repository/130518-release-5pCGIf/)\: repo.rdc.aliyun.com
+@default-itcast-pinda-https\://repo.rdc.aliyun.com/repository/130518-release-5pCGIf/.lastUpdated=1774205170483
+http\://maven.aliyun.com/nexus/content/groups/public/.lastUpdated=1774205170757

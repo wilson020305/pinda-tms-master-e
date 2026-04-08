@@ -1,0 +1,34 @@
+<!--pages/test-compilation.wxml-->
+<view class="container">
+  <text class="title">编译测试页面</text>
+  <text class="subtitle">验证所有WXML语法修复</text>
+  
+  <!-- 测试地址选择器 -->
+  <view class="test-section">
+    <text class="section-title">地址选择器测试</text>
+    <picker 
+      range="{{testOptions}}" 
+      range-key="text"
+      value="{{selectedIndex}}"
+      bindchange="onTestChange"
+    >
+      <view class="picker-display">
+        <text class="picker-text">{{selectedText}}</text>
+        <text class="picker-arrow">▼</text>
+      </view>
+    </picker>
+  </view>
+  
+  <!-- 测试数据绑定 -->
+  <view class="test-section">
+    <text class="section-title">数据绑定测试</text>
+    <text class="test-result">选中项: {{selectedText}}</text>
+    <text class="test-result">索引: {{selectedIndex}}</text>
+  </view>
+  
+  <!-- 测试按钮 -->
+  <view class="test-section">
+    <button class="test-btn" bindtap="runTest">运行测试</button>
+    <text class="test-status">{{testStatus}}</text>
+  </view>
+</view>

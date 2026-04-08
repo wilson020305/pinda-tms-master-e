@@ -1,0 +1,138 @@
+-- 费率管理模块数据库脚本
+
+-- 费率规则表
+CREATE TABLE IF NOT EXISTS `pd_rate_rule` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `rule_code` varchar(50) NOT NULL COMMENT '费率规则编码',
+  `rule_name` varchar(100) NOT NULL COMMENT '费率规则名称',
+  `rule_type` varchar(20) NOT NULL COMMENT '费率规则类型',
+  `priority` int(11) NOT NULL COMMENT '规则优先级',
+  `start_location_code` varchar(50) DEFAULT NULL COMMENT '起始地点编码',
+  `start_location_name` varchar(100) DEFAULT NULL COMMENT '起始地点名称',
+  `end_location_code` varchar(50) DEFAULT NULL COMMENT '目的地点编码',
+  `end_location_name` varchar(100) DEFAULT NULL COMMENT '目的地点名称',
+  `vehicle_type_code` varchar(50) DEFAULT NULL COMMENT '车型编码',
+  `vehicle_type_name` varchar(100) DEFAULT NULL COMMENT '车型名称',
+  `cargo_type_code` varchar(50) DEFAULT NULL COMMENT '货物类型编码',
+  `cargo_type_name` varchar(100) DEFAULT NULL COMMENT '货物类型名称',
+  `base_rate` decimal(10,2) NOT NULL COMMENT '基础费率',
+  `rate_unit` varchar(20) NOT NULL COMMENT '费率单位',
+  `min_amount` decimal(10,2) DEFAULT NULL COMMENT '最小费用',
+  `max_amount` decimal(10,2) DEFAULT NULL COMMENT '最大费用',
+  `tier_rules` text DEFAULT NULL COMMENT '阶梯定价规则',
+  `special_time_start` varchar(10) DEFAULT NULL COMMENT '特殊时段开始时间',
+  `special_time_end` varchar(10) DEFAULT NULL COMMENT '特殊时段结束时间',
+  `special_time_rate` decimal(10,2) DEFAULT NULL COMMENT '特殊时段费率',
+  `holiday_rate` decimal(10,2) DEFAULT NULL COMMENT '节假日费率',
+  `effective_start_time` datetime DEFAULT NULL COMMENT '生效开始时间',
+  `effective_end_time` datetime DEFAULT NULL COMMENT '生效结束时间',
+  `rule_status` varchar(20) NOT NULL COMMENT '规则状态',
+  `remark` varchar(500) DEFAULT NULL COMMENT '备注',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `create_user` bigint(20) DEFAULT NULL COMMENT '创建人',
+  `update_user` bigint(20) DEFAULT NULL COMMENT '更新人',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_rule_code` (`rule_code`),
+  KEY `idx_rule_type` (`rule_type`),
+  KEY `idx_rule_status` (`rule_status`),
+  KEY `idx_start_location` (`start_location_code`),
+  KEY `idx_end_location` (`end_location_code`),
+  KEY `idx_vehicle_type` (`vehicle_type_code`),
+  KEY `idx_cargo_type` (`cargo_type_code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='费率规则表';
+
+-- 费率计算记录表
+CREATE TABLE IF NOT EXISTS `pd_rate_calculation` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `calculation_code` varchar(50) NOT NULL COMMENT '计算记录编码',
+  `order_code` varchar(50) DEFAULT NULL COMMENT '订单编码',
+  `task_code` varchar(50) DEFAULT NULL COMMENT '任务编码',
+  `start_location_code` varchar(50) NOT NULL COMMENT '起始地点编码',
+  `start_location_name` varchar(100) DEFAULT NULL COMMENT '起始地点名称',
+  `end_location_code` varchar(50) NOT NULL COMMENT '目的地点编码',
+  `end_location_name` varchar(100) DEFAULT NULL COMMENT '目的地点名称',
+  `distance` decimal(10,2) DEFAULT NULL COMMENT '距离(公里)',
+  `weight` decimal(10,2) DEFAULT NULL COMMENT '重量(吨)',
+  `volume` decimal(10,2) DEFAULT NULL COMMENT '体积(立方米)',
+  `vehicle_type_code` varchar(50) DEFAULT NULL COMMENT '车型编码',
+  `vehicle_type_name` varchar(100) DEFAULT NULL COMMENT '车型名称',
+  `cargo_type_code` varchar(50) DEFAULT NULL COMMENT '货物类型编码',
+  `cargo_type_name` varchar(100) DEFAULT NULL COMMENT '货物类型名称',
+  `base_freight` decimal(10,2) NOT NULL COMMENT '基础运费',
+  `additional_fee` decimal(10,2) DEFAULT NULL COMMENT '附加费用',
+  `special_time_fee` decimal(10,2) DEFAULT NULL COMMENT '特殊时段费用',
+  `holiday_fee` decimal(10,2) DEFAULT NULL COMMENT '节假日费用',
+  `total_amount` decimal(10,2) NOT NULL COMMENT '总费用',
+  `used_rule_code` varchar(50) DEFAULT NULL COMMENT '使用的费率规则编码',
+  `calculation_details` text DEFAULT NULL COMMENT '计算详情',
+  `calculation_time` datetime NOT NULL COMMENT '计算时间',
+  `calculation_status` varchar(20) NOT NULL COMMENT '计算状态',
+  `remark` varchar(500) DEFAULT NULL COMMENT '备注',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `create_user` bigint(20) DEFAULT NULL COMMENT '创建人',
+  `update_user` bigint(20) DEFAULT NULL COMMENT '更新人',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_calculation_code` (`calculation_code`),
+  KEY `idx_order_code` (`order_code`),
+  KEY `idx_task_code` (`task_code`),
+  KEY `idx_calculation_status` (`calculation_status`),
+  KEY `idx_calculation_time` (`calculation_time`),
+  KEY `idx_start_location` (`start_location_code`),
+  KEY `idx_end_location` (`end_location_code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='费率计算记录表';
+
+-- 特殊费率表
+CREATE TABLE IF NOT EXISTS `pd_special_rate` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `special_rate_code` varchar(50) NOT NULL COMMENT '特殊费率编码',
+  `special_rate_name` varchar(100) NOT NULL COMMENT '特殊费率名称',
+  `special_rate_type` varchar(20) NOT NULL COMMENT '特殊费率类型',
+  `applicable_date` date DEFAULT NULL COMMENT '适用日期',
+  `start_time` time DEFAULT NULL COMMENT '适用开始时间',
+  `end_time` time DEFAULT NULL COMMENT '适用结束时间',
+  `location_code` varchar(50) DEFAULT NULL COMMENT '适用地点编码',
+  `location_name` varchar(100) DEFAULT NULL COMMENT '适用地点名称',
+  `vehicle_type_code` varchar(50) DEFAULT NULL COMMENT '适用车型编码',
+  `vehicle_type_name` varchar(100) DEFAULT NULL COMMENT '适用车型名称',
+  `cargo_type_code` varchar(50) DEFAULT NULL COMMENT '适用货物类型编码',
+  `cargo_type_name` varchar(100) DEFAULT NULL COMMENT '适用货物类型名称',
+  `adjustment_type` varchar(20) NOT NULL COMMENT '费率调整类型',
+  `adjustment_value` decimal(10,2) NOT NULL COMMENT '费率调整值',
+  `adjustment_direction` varchar(20) NOT NULL COMMENT '调整方向',
+  `special_rate_status` varchar(20) NOT NULL COMMENT '特殊费率状态',
+  `effective_start_date` date DEFAULT NULL COMMENT '生效开始时间',
+  `effective_end_date` date DEFAULT NULL COMMENT '生效结束时间',
+  `remark` varchar(500) DEFAULT NULL COMMENT '备注',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `create_user` bigint(20) DEFAULT NULL COMMENT '创建人',
+  `update_user` bigint(20) DEFAULT NULL COMMENT '更新人',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_special_rate_code` (`special_rate_code`),
+  KEY `idx_special_rate_type` (`special_rate_type`),
+  KEY `idx_special_rate_status` (`special_rate_status`),
+  KEY `idx_applicable_date` (`applicable_date`),
+  KEY `idx_location_code` (`location_code`),
+  KEY `idx_vehicle_type` (`vehicle_type_code`),
+  KEY `idx_cargo_type` (`cargo_type_code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='特殊费率表';
+
+-- 插入示例数据
+
+-- 费率规则示例数据
+INSERT INTO `pd_rate_rule` (`rule_code`, `rule_name`, `rule_type`, `priority`, `start_location_code`, `start_location_name`, `end_location_code`, `end_location_name`, `vehicle_type_code`, `vehicle_type_name`, `cargo_type_code`, `cargo_type_name`, `base_rate`, `rate_unit`, `min_amount`, `max_amount`, `rule_status`, `remark`) VALUES
+('RATE_001', '北京到上海标准费率', 'ROUTE', 1, 'BJ001', '北京市', 'SH001', '上海市', NULL, NULL, NULL, NULL, 2.50, 'PER_KM', 100.00, 5000.00, 'ENABLED', '北京到上海标准运输费率'),
+('RATE_002', '重型货车费率', 'VEHICLE', 2, NULL, NULL, NULL, NULL, 'HEAVY_TRUCK', '重型货车', NULL, NULL, 3.00, 'PER_KM', 150.00, 8000.00, 'ENABLED', '重型货车运输费率'),
+('RATE_003', '危险品运输费率', 'CARGO', 3, NULL, NULL, NULL, NULL, NULL, NULL, 'DANGEROUS', '危险品', 4.00, 'PER_KM', 200.00, 10000.00, 'ENABLED', '危险品运输特殊费率'),
+('RATE_004', '夜间运输费率', 'TIME', 4, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 3.50, 'PER_KM', 120.00, 6000.00, 'ENABLED', '夜间运输费率'),
+('RATE_005', '节假日运输费率', 'SPECIAL', 5, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 4.50, 'PER_KM', 180.00, 9000.00, 'ENABLED', '节假日运输费率');
+
+-- 特殊费率示例数据
+INSERT INTO `pd_special_rate` (`special_rate_code`, `special_rate_name`, `special_rate_type`, `applicable_date`, `start_time`, `end_time`, `adjustment_type`, `adjustment_value`, `adjustment_direction`, `special_rate_status`, `remark`) VALUES
+('SPECIAL_001', '春节运输费率', 'HOLIDAY', '2024-02-10', NULL, NULL, 'PERCENTAGE', 20.00, 'INCREASE', 'ENABLED', '春节期间运输费率上浮20%'),
+('SPECIAL_002', '早高峰费率', 'PEAK_HOUR', NULL, '07:00:00', '09:00:00', 'PERCENTAGE', 15.00, 'INCREASE', 'ENABLED', '早高峰时段费率上浮15%'),
+('SPECIAL_003', '晚高峰费率', 'PEAK_HOUR', NULL, '17:00:00', '19:00:00', 'PERCENTAGE', 15.00, 'INCREASE', 'ENABLED', '晚高峰时段费率上浮15%'),
+('SPECIAL_004', '雨雪天气费率', 'WEATHER', NULL, NULL, NULL, 'PERCENTAGE', 25.00, 'INCREASE', 'ENABLED', '雨雪天气运输费率上浮25%'),
+('SPECIAL_005', '双11活动费率', 'EVENT', '2024-11-11', NULL, NULL, 'PERCENTAGE', 30.00, 'INCREASE', 'ENABLED', '双11活动期间费率上浮30%');

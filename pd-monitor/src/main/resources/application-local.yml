@@ -1,0 +1,129 @@
+server:
+  port: 8097
+
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/pinda_tms?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+    username: root
+    password: zxcvbnm2710
+    type: com.alibaba.druid.pool.DruidDataSource
+    druid:
+      initial-size: 5
+      min-idle: 5
+      max-active: 20
+      max-wait: 60000
+      time-between-eviction-runs-millis: 60000
+      min-evictable-idle-time-millis: 300000
+      validation-query: SELECT 1 FROM DUAL
+      test-while-idle: true
+      test-on-borrow: false
+      test-on-return: false
+      pool-prepared-statements: true
+      max-pool-prepared-statement-per-connection-size: 20
+      filters: stat,wall,slf4j
+      connection-properties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=5000
+
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*Mapper.xml
+  type-aliases-package: com.itheima.pinda.*.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    cache-enabled: false
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+logging:
+  level:
+    com.itheima.pinda: debug
+    org.springframework: warn
+
+# Swagger配置
+knife4j:
+  enable: true
+  setting:
+    language: zh-CN
+
+# 系统监控模块配置
+monitor:
+  # 告警配置
+  alert:
+    # 告警通知开关
+    notify-enabled: true
+    # 告警保留天数
+    retain-days: 30
+    # 告警级别配置
+    levels:
+      low: 1
+      medium: 2
+      high: 3
+      critical: 4
+  
+  # 日志配置
+  log:
+    # 日志保留天数
+    retain-days: 90
+    # 日志导出路径
+    export-path: /data/logs/export/
+    # 日志清理开关
+    clean-enabled: true
+  
+  # 指标配置
+  metrics:
+    # 指标采集间隔（秒）
+    collect-interval: 60
+    # 指标保留天数
+    retain-days: 7
+    # 指标阈值配置
+    thresholds:
+      cpu-usage: 80.0
+      memory-usage: 90.0
+      disk-usage: 85.0
+      response-time: 5000.0
+      qps: 500.0
+  
+  # 通知配置
+  notification:
+    # 邮件通知
+    email:
+      enabled: true
+      host: smtp.qq.com
+      port: 587
+      username: your-email@qq.com
+      password: your-password
+      from: your-email@qq.com
+      to: admin@company.com
+    
+    # 短信通知
+    sms:
+      enabled: false
+      access-key-id: your-access-key-id
+      access-key-secret: your-access-key-secret
+      sign-name: TMS系统
+      template-code: SMS_123456789
+    
+    # 钉钉通知
+    dingtalk:
+      enabled: false
+      webhook-url: https://oapi.dingtalk.com/robot/send?access_token=your-token
+      secret: your-secret
+    
+    # 微信通知
+    wechat:
+      enabled: false
+      app-id: your-app-id
+      app-secret: your-app-secret
+      template-id: your-template-id
+      touser: your-user-id

@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itheima.pinda.mapper.CustomerMapper">
+
+    <!-- 基础结果映射 -->
+    <resultMap id="BaseResultMap" type="com.itheima.pinda.entity.Customer">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="customer_code" property="customerCode" jdbcType="VARCHAR"/>
+        <result column="customer_name" property="customerName" jdbcType="VARCHAR"/>
+        <result column="customer_type" property="customerType" jdbcType="VARCHAR"/>
+        <result column="business_license" property="businessLicense" jdbcType="VARCHAR"/>
+        <result column="tax_number" property="taxNumber" jdbcType="VARCHAR"/>
+        <result column="legal_person" property="legalPerson" jdbcType="VARCHAR"/>
+        <result column="contact_person" property="contactPerson" jdbcType="VARCHAR"/>
+        <result column="contact_phone" property="contactPhone" jdbcType="VARCHAR"/>
+        <result column="contact_email" property="contactEmail" jdbcType="VARCHAR"/>
+        <result column="contact_address" property="contactAddress" jdbcType="VARCHAR"/>
+        <result column="credit_limit" property="creditLimit" jdbcType="DECIMAL"/>
+        <result column="payment_terms" property="paymentTerms" jdbcType="VARCHAR"/>
+        <result column="customer_level" property="customerLevel" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="source" property="source" jdbcType="VARCHAR"/>
+        <result column="industry" property="industry" jdbcType="VARCHAR"/>
+        <result column="annual_revenue" property="annualRevenue" jdbcType="DECIMAL"/>
+        <result column="employee_count" property="employeeCount" jdbcType="INTEGER"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="update_user" property="updateUser" jdbcType="VARCHAR"/>
+        <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+        <result column="is_deleted" property="isDeleted" jdbcType="INTEGER"/>
+    </resultMap>
+
+    <!-- 基础查询列 -->
+    <sql id="Base_Column_List">
+        id, customer_code, customer_name, customer_type, business_license, tax_number,
+        legal_person, contact_person, contact_phone, contact_email, contact_address,
+        credit_limit, payment_terms, customer_level, status, source, industry,
+        annual_revenue, employee_count, remark, create_user, create_time,
+        update_user, update_time, is_deleted
+    </sql>
+
+    <!-- 分页查询客户列表 -->
+    <select id="selectCustomerPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_customer
+        WHERE is_deleted = 0
+        <if test="customerName != null and customerName != ''">
+            AND customer_name LIKE CONCAT('%', #{customerName}, '%')
+        </if>
+        <if test="customerType != null and customerType != ''">
+            AND customer_type = #{customerType}
+        </if>
+        <if test="customerLevel != null and customerLevel != ''">
+            AND customer_level = #{customerLevel}
+        </if>
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+        <if test="industry != null and industry != ''">
+            AND industry = #{industry}
+        </if>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据客户编码查询客户信息 -->
+    <select id="selectByCustomerCode" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_customer
+        WHERE customer_code = #{customerCode} AND is_deleted = 0
+    </select>
+
+    <!-- 根据联系电话查询客户信息 -->
+    <select id="selectByContactPhone" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_customer
+        WHERE contact_phone = #{contactPhone} AND is_deleted = 0
+    </select>
+
+    <!-- 根据联系邮箱查询客户信息 -->
+    <select id="selectByContactEmail" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_customer
+        WHERE contact_email = #{contactEmail} AND is_deleted = 0
+    </select>
+
+    <!-- 检查客户编码是否存在 -->
+    <select id="checkCustomerCodeExists" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM pd_customer
+        WHERE customer_code = #{customerCode} AND is_deleted = 0
+    </select>
+
+    <!-- 检查联系电话是否存在 -->
+    <select id="checkContactPhoneExists" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM pd_customer
+        WHERE contact_phone = #{contactPhone} AND is_deleted = 0
+    </select>
+
+    <!-- 检查联系邮箱是否存在 -->
+    <select id="checkContactEmailExists" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM pd_customer
+        WHERE contact_email = #{contactEmail} AND is_deleted = 0
+    </select>
+
+    <!-- 统计各客户类型的数量 -->
+    <select id="countByCustomerType" resultType="java.util.Map">
+        SELECT customer_type as type, COUNT(*) as count
+        FROM pd_customer
+        WHERE is_deleted = 0
+        GROUP BY customer_type
+    </select>
+
+    <!-- 统计各客户等级的数量 -->
+    <select id="countByCustomerLevel" resultType="java.util.Map">
+        SELECT customer_level as level, COUNT(*) as count
+        FROM pd_customer
+        WHERE is_deleted = 0
+        GROUP BY customer_level
+    </select>
+
+    <!-- 统计各状态的数量 -->
+    <select id="countByStatus" resultType="java.util.Map">
+        SELECT status, COUNT(*) as count
+        FROM pd_customer
+        WHERE is_deleted = 0
+        GROUP BY status
+    </select>
+
+    <!-- 统计各行业的数量 -->
+    <select id="countByIndustry" resultType="java.util.Map">
+        SELECT industry, COUNT(*) as count
+        FROM pd_customer
+        WHERE is_deleted = 0
+        GROUP BY industry
+    </select>
+
+    <!-- 更新客户状态 -->
+    <update id="updateStatus">
+        UPDATE pd_customer
+        SET status = #{status}, update_time = NOW()
+        WHERE id = #{id} AND is_deleted = 0
+    </update>
+
+    <!-- 更新客户等级 -->
+    <update id="updateCustomerLevel">
+        UPDATE pd_customer
+        SET customer_level = #{customerLevel}, update_time = NOW()
+        WHERE id = #{id} AND is_deleted = 0
+    </update>
+
+</mapper>

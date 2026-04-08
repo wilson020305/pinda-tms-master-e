@@ -1,0 +1,236 @@
+{
+  "summary": {
+    "total": 11,
+    "passed": 7,
+    "failed": 4,
+    "startTime": "2025-08-20T01:26:58.388Z",
+    "endTime": "2025-08-20T01:26:58.389Z",
+    "duration": 2986
+  },
+  "categories": {
+    "基础服务": {
+      "total": 5,
+      "passed": 4,
+      "failed": 1
+    },
+    "用户管理": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0
+    },
+    "用户认证": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0
+    },
+    "订单管理": {
+      "total": 2,
+      "passed": 0,
+      "failed": 2
+    },
+    "工作流服务": {
+      "total": 1,
+      "passed": 0,
+      "failed": 1
+    },
+    "调度服务": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0
+    }
+  },
+  "details": [
+    {
+      "name": "基础服务健康检查",
+      "category": "基础服务",
+      "url": "http://localhost:8185/base-api/actuator/health",
+      "method": "GET",
+      "expectedStatus": [
+        200,
+        404,
+        503
+      ],
+      "actualStatus": 404,
+      "response": "<!doctype html><html lang=\"en\"><head><title>HTTP Status 404 – Not Found</title><style type=\"text/css\">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}</style></head><body><h1>HTTP Status 404 – Not Found</h1></body></html>",
+      "duration": 442,
+      "success": true,
+      "error": null
+    },
+    {
+      "name": "基础服务信息",
+      "category": "基础服务",
+      "url": "http://localhost:8185/base-api/info",
+      "method": "GET",
+      "expectedStatus": [
+        200,
+        404,
+        503
+      ],
+      "actualStatus": 404,
+      "response": "<!doctype html><html lang=\"en\"><head><title>HTTP Status 404 – Not Found</title><style type=\"text/css\">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}</style></head><body><h1>HTTP Status 404 – Not Found</h1></body></html>",
+      "duration": 9,
+      "success": true,
+      "error": null
+    },
+    {
+      "name": "用户服务健康检查",
+      "category": "用户管理",
+      "url": "http://localhost:8186/user-api/actuator/health",
+      "method": "GET",
+      "expectedStatus": [
+        200,
+        404,
+        503
+      ],
+      "actualStatus": 404,
+      "response": {
+        "timestamp": 1755653212378,
+        "status": 404,
+        "error": "Not Found",
+        "message": "No message available",
+        "path": "/user-api/actuator/health"
+      },
+      "duration": 1337,
+      "success": true,
+      "error": null
+    },
+    {
+      "name": "用户登录接口",
+      "category": "用户认证",
+      "url": "http://localhost:8186/user-api/authority/anno/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "123456"
+      },
+      "expectedStatus": [
+        200,
+        400,
+        401,
+        404,
+        503
+      ],
+      "actualStatus": 404,
+      "response": {
+        "timestamp": 1755653213116,
+        "status": 404,
+        "error": "Not Found",
+        "message": "No message available",
+        "path": "/user-api/authority/anno/login"
+      },
+      "duration": 9,
+      "success": true,
+      "error": null
+    },
+    {
+      "name": "OMS服务健康检查",
+      "category": "订单管理",
+      "url": "http://localhost:8187/oms-api/actuator/health",
+      "method": "GET",
+      "expectedStatus": [
+        200,
+        404,
+        503
+      ],
+      "actualStatus": null,
+      "response": null,
+      "duration": 6,
+      "success": false
+    },
+    {
+      "name": "订单查询接口",
+      "category": "订单管理",
+      "url": "http://localhost:8187/oms-api/order/page",
+      "method": "GET",
+      "expectedStatus": [
+        200,
+        400,
+        401,
+        404,
+        503
+      ],
+      "actualStatus": null,
+      "response": null,
+      "duration": 4,
+      "success": false
+    },
+    {
+      "name": "工作流服务健康检查",
+      "category": "工作流服务",
+      "url": "http://localhost:8189/work-api/actuator/health",
+      "method": "GET",
+      "expectedStatus": [
+        200,
+        404,
+        503
+      ],
+      "actualStatus": null,
+      "response": null,
+      "duration": 8,
+      "success": false
+    },
+    {
+      "name": "调度服务健康检查",
+      "category": "调度服务",
+      "url": "http://localhost:8190/dispatch-api/actuator/health",
+      "method": "GET",
+      "expectedStatus": [
+        200,
+        404,
+        503
+      ],
+      "actualStatus": 404,
+      "response": "<!doctype html><html lang=\"en\"><head><title>HTTP Status 404 – Not Found</title><style type=\"text/css\">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}</style></head><body><h1>HTTP Status 404 – Not Found</h1></body></html>",
+      "duration": 1149,
+      "success": true,
+      "error": null
+    },
+    {
+      "name": "聚合服务健康检查",
+      "category": "基础服务",
+      "url": "http://localhost:8191/tms-api/actuator/health",
+      "method": "GET",
+      "expectedStatus": [
+        200,
+        404,
+        503
+      ],
+      "actualStatus": null,
+      "response": null,
+      "duration": 6,
+      "success": false
+    },
+    {
+      "name": "系统配置查询",
+      "category": "基础服务",
+      "url": "http://localhost:8185/base-api/system/config",
+      "method": "GET",
+      "expectedStatus": [
+        200,
+        404,
+        503
+      ],
+      "actualStatus": 404,
+      "response": "<!doctype html><html lang=\"en\"><head><title>HTTP Status 404 – Not Found</title><style type=\"text/css\">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}</style></head><body><h1>HTTP Status 404 – Not Found</h1></body></html>",
+      "duration": 11,
+      "success": true,
+      "error": null
+    },
+    {
+      "name": "字典数据查询",
+      "category": "基础服务",
+      "url": "http://localhost:8185/base-api/gate/dictionary/enums",
+      "method": "GET",
+      "expectedStatus": [
+        200,
+        404,
+        503
+      ],
+      "actualStatus": 404,
+      "response": "<!doctype html><html lang=\"en\"><head><title>HTTP Status 404 – Not Found</title><style type=\"text/css\">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}</style></head><body><h1>HTTP Status 404 – Not Found</h1></body></html>",
+      "duration": 5,
+      "success": true,
+      "error": null
+    }
+  ]
+}

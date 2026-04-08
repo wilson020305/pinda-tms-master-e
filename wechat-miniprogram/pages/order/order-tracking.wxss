@@ -1,0 +1,395 @@
+/* pages/order/order-tracking.wxss */
+
+.page-container {
+  background: linear-gradient(180deg, #f8f9fa 0%, #e9ecef 100%);
+  min-height: 100vh;
+  padding-bottom: 120rpx;
+}
+
+/* 搜索区域 */
+.search-section {
+  padding: 20rpx;
+  background: #ffffff;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.08);
+}
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  background: #f8f9fa;
+  border-radius: 25rpx;
+  padding: 5rpx;
+  border: 2rpx solid #e8e8e8;
+}
+
+.search-input {
+  flex: 1;
+  padding: 15rpx 20rpx;
+  font-size: 26rpx;
+  background: transparent;
+  border: none;
+}
+
+.search-btn {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: 20rpx;
+  padding: 15rpx 20rpx;
+  margin-left: 10rpx;
+}
+
+.search-icon {
+  font-size: 24rpx;
+}
+
+/* 订单信息 */
+.order-info-section {
+  padding: 20rpx;
+}
+
+.order-card {
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 25rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.08);
+  margin-bottom: 20rpx;
+}
+
+.order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25rpx;
+  padding-bottom: 20rpx;
+  border-bottom: 1rpx solid #e8e8e8;
+}
+
+.order-number {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333333;
+}
+
+.order-status {
+  padding: 8rpx 15rpx;
+  border-radius: 15rpx;
+  font-size: 22rpx;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.status-pending { background: #faad14; }
+.status-processing { background: #1890ff; }
+.status-completed { background: #52c41a; }
+.status-cancelled { background: #f5222d; }
+
+/* 路线信息 */
+.route-info {
+  margin-bottom: 25rpx;
+}
+
+.route-point {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 15rpx;
+}
+
+.point-dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  margin-right: 20rpx;
+  margin-top: 8rpx;
+  flex-shrink: 0;
+}
+
+.route-point.start .point-dot {
+  background: #52c41a;
+}
+
+.route-point.end .point-dot {
+  background: #f5222d;
+}
+
+.route-line {
+  width: 2rpx;
+  height: 30rpx;
+  background: #e8e8e8;
+  margin-left: 8rpx;
+  margin-right: 20rpx;
+  margin-bottom: 10rpx;
+}
+
+.point-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.point-city {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #333333;
+  margin-bottom: 5rpx;
+}
+
+.point-address {
+  font-size: 24rpx;
+  color: #666666;
+  margin-bottom: 5rpx;
+}
+
+.point-contact {
+  font-size: 22rpx;
+  color: #999999;
+}
+
+/* 订单详情 */
+.order-details {
+  border-top: 1rpx solid #e8e8e8;
+  padding-top: 20rpx;
+}
+
+.detail-row {
+  display: flex;
+  margin-bottom: 10rpx;
+}
+
+.detail-label {
+  font-size: 24rpx;
+  color: #666666;
+  width: 120rpx;
+  flex-shrink: 0;
+}
+
+.detail-value {
+  font-size: 24rpx;
+  color: #333333;
+  flex: 1;
+}
+
+.detail-value.price {
+  color: #667eea;
+  font-weight: 600;
+}
+
+/* 物流轨迹 */
+.tracking-section {
+  padding: 0 20rpx;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #333333;
+}
+
+.refresh-btn {
+  background: #f8f9fa;
+  border: 2rpx solid #e8e8e8;
+  border-radius: 20rpx;
+  padding: 10rpx 15rpx;
+  display: flex;
+  align-items: center;
+  font-size: 22rpx;
+  color: #666666;
+}
+
+.refresh-icon {
+  margin-right: 5rpx;
+  font-size: 20rpx;
+}
+
+.tracking-list {
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 25rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.08);
+}
+
+.tracking-item {
+  display: flex;
+  margin-bottom: 30rpx;
+}
+
+.tracking-item:last-child {
+  margin-bottom: 0;
+}
+
+.tracking-time {
+  width: 120rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.time-date {
+  font-size: 20rpx;
+  color: #999999;
+  margin-bottom: 5rpx;
+}
+
+.time-hour {
+  font-size: 24rpx;
+  color: #333333;
+  font-weight: 500;
+}
+
+.tracking-line {
+  width: 40rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.line-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: #e8e8e8;
+  margin-bottom: 10rpx;
+}
+
+.line-dot.active {
+  background: #667eea;
+  width: 16rpx;
+  height: 16rpx;
+}
+
+.line-connector {
+  width: 2rpx;
+  flex: 1;
+  background: #e8e8e8;
+  min-height: 40rpx;
+}
+
+.tracking-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.tracking-status {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #333333;
+  margin-bottom: 5rpx;
+}
+
+.tracking-location {
+  font-size: 24rpx;
+  color: #667eea;
+  margin-bottom: 5rpx;
+}
+
+.tracking-description {
+  font-size: 22rpx;
+  color: #666666;
+  line-height: 1.4;
+  margin-bottom: 5rpx;
+}
+
+.tracking-operator {
+  font-size: 20rpx;
+  color: #999999;
+}
+
+/* 地图区域 */
+.map-section {
+  padding: 0 20rpx;
+  margin-top: 20rpx;
+}
+
+.map-toggle-btn {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: 15rpx;
+  padding: 8rpx 15rpx;
+  font-size: 20rpx;
+}
+
+.tracking-map {
+  width: 100%;
+  height: 400rpx;
+  border-radius: 16rpx;
+  overflow: hidden;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.08);
+}
+
+/* 快捷操作 */
+.action-section {
+  padding: 20rpx;
+  display: flex;
+  gap: 15rpx;
+}
+
+.action-btn {
+  flex: 1;
+  border: none;
+  border-radius: 25rpx;
+  padding: 20rpx;
+  font-size: 24rpx;
+  font-weight: 500;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.action-btn.primary {
+  background: linear-gradient(135deg, #52c41a 0%, #73d13d 100%);
+  color: #ffffff;
+}
+
+.action-btn.secondary {
+  background: linear-gradient(135deg, #1890ff 0%, #40a9ff 100%);
+  color: #ffffff;
+}
+
+.action-btn.info {
+  background: #f8f9fa;
+  color: #666666;
+  border: 2rpx solid #e8e8e8;
+}
+
+.btn-icon {
+  font-size: 28rpx;
+}
+
+.btn-text {
+  font-size: 22rpx;
+}
+
+/* 空状态和加载状态 */
+.empty-state, .loading-state {
+  text-align: center;
+  padding: 100rpx 30rpx;
+}
+
+.empty-icon, .loading-icon {
+  font-size: 80rpx;
+  margin-bottom: 20rpx;
+  opacity: 0.6;
+}
+
+.empty-text, .loading-text {
+  font-size: 28rpx;
+  color: #666666;
+  margin-bottom: 10rpx;
+}
+
+.empty-desc {
+  font-size: 24rpx;
+  color: #999999;
+}

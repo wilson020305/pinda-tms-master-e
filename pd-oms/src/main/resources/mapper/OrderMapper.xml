@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.itheima.pinda.mapper.OrderMapper" >
+
+    <!-- 基础结果映射 -->
+    <resultMap id="BaseResultMap" type="com.itheima.pinda.entity.Order">
+        <id column="id" property="id" jdbcType="VARCHAR"/>
+        <result column="order_no" property="orderNo" jdbcType="VARCHAR"/>
+        <result column="order_type" property="orderType" jdbcType="INTEGER"/>
+        <result column="pickup_type" property="pickupType" jdbcType="INTEGER"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+        <result column="ship_time" property="shipTime" jdbcType="TIMESTAMP"/>
+        <result column="member_id" property="memberId" jdbcType="VARCHAR"/>
+        <result column="current_agency_id" property="currentAgencyId" jdbcType="VARCHAR"/>
+        <result column="receiver_province_id" property="receiverProvinceId" jdbcType="VARCHAR"/>
+        <result column="receiver_city_id" property="receiverCityId" jdbcType="VARCHAR"/>
+        <result column="receiver_county_id" property="receiverCountyId" jdbcType="VARCHAR"/>
+        <result column="receiver_address" property="receiverAddress" jdbcType="VARCHAR"/>
+        <result column="receiver_address_id" property="receiverAddressId" jdbcType="VARCHAR"/>
+        <result column="receiver_name" property="receiverName" jdbcType="VARCHAR"/>
+        <result column="receiver_phone" property="receiverPhone" jdbcType="VARCHAR"/>
+        <result column="sender_province_id" property="senderProvinceId" jdbcType="VARCHAR"/>
+        <result column="sender_city_id" property="senderCityId" jdbcType="VARCHAR"/>
+        <result column="sender_county_id" property="senderCountyId" jdbcType="VARCHAR"/>
+        <result column="sender_address" property="senderAddress" jdbcType="VARCHAR"/>
+        <result column="sender_address_id" property="senderAddressId" jdbcType="VARCHAR"/>
+        <result column="sender_name" property="senderName" jdbcType="VARCHAR"/>
+        <result column="sender_phone" property="senderPhone" jdbcType="VARCHAR"/>
+        <result column="payment_method" property="paymentMethod" jdbcType="INTEGER"/>
+        <result column="payment_status" property="paymentStatus" jdbcType="INTEGER"/>
+        <result column="amount" property="amount" jdbcType="DECIMAL"/>
+        <!-- 将数据库列 estimated_arrival_time 映射到实体字段 expectedDeliveryTime -->
+        <result column="estimated_arrival_time" property="expectedDeliveryTime" jdbcType="TIMESTAMP"/>
+        <!-- 货物相关字段映射 - 使用实际数据库字段名称 -->
+        <result column="weight" property="weight" jdbcType="DECIMAL"/>
+        <result column="volume" property="volume" jdbcType="DECIMAL"/>
+        <result column="quantity" property="quantity" jdbcType="INTEGER"/>
+        <result column="cargo_type" property="cargoType" jdbcType="VARCHAR"/>
+        <result column="cargo_description" property="cargoDescription" jdbcType="VARCHAR"/>
+        <result column="special_requirements" property="specialRequirements" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="INTEGER"/>
+        <result column="express_no" property="expressNo" jdbcType="VARCHAR"/>
+        <result column="create_user" property="createUser" jdbcType="VARCHAR"/>
+        <result column="update_user" property="updateUser" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <!-- 基础字段列表 -->
+    <sql id="Base_Column_List">
+        id, order_no, order_type, pickup_type, create_time, update_time, ship_time,
+        member_id, current_agency_id, receiver_province_id, receiver_city_id, receiver_county_id, receiver_address,
+        receiver_address_id, receiver_name, receiver_phone, sender_province_id, sender_city_id,
+        sender_county_id, sender_address, sender_address_id, sender_name, sender_phone,
+        payment_method, payment_status, amount, estimated_arrival_time,
+        express_no, weight, volume, quantity, cargo_type, cargo_description, special_requirements,
+        status, create_user, update_user
+    </sql>
+
+    <!-- 分页查询订单列表 -->
+    <select id="selectPage" resultMap="BaseResultMap" parameterType="map">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM pd_order
+        <where>
+            <if test="query.orderNo != null and query.orderNo != ''">
+                AND id LIKE CONCAT('%', #{query.orderNo}, '%')
+            </if>
+            <if test="query.customerName != null and query.customerName != ''">
+                AND (receiver_name LIKE CONCAT('%', #{query.customerName}, '%')
+                     OR sender_name LIKE CONCAT('%', #{query.customerName}, '%'))
+            </if>
+            <if test="query.status != null">
+                AND status = #{query.status}
+            </if>
+            <if test="query.startTime != null">
+                AND create_time >= #{query.startTime}
+            </if>
+            <if test="query.endTime != null">
+                AND create_time &lt;= #{query.endTime}
+            </if>
+            <if test="query.memberId != null and query.memberId != ''">
+                AND member_id = #{query.memberId}
+            </if>
+            <if test="query.createUser != null and query.createUser != ''">
+                AND create_user = #{query.createUser}
+            </if>
+            <if test="query.currentAgencyId != null and query.currentAgencyId != ''">
+                AND current_agency_id = #{query.currentAgencyId}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 统计分页总数（与selectOrderPage使用相同的筛选条件） -->
+    <select id="countPage" resultType="long" parameterType="map">
+        SELECT COUNT(*)
+        FROM pd_order
+        <where>
+            <if test="query.orderNo != null and query.orderNo != ''">
+                AND id LIKE CONCAT('%', #{query.orderNo}, '%')
+            </if>
+            <if test="query.customerName != null and query.customerName != ''">
+                AND (receiver_name LIKE CONCAT('%', #{query.customerName}, '%')
+                     OR sender_name LIKE CONCAT('%', #{query.customerName}, '%'))
+            </if>
+            <if test="query.status != null">
+                AND status = #{query.status}
+            </if>
+            <if test="query.startTime != null">
+                AND create_time &gt;= #{query.startTime}
+            </if>
+            <if test="query.endTime != null">
+                AND create_time &lt;= #{query.endTime}
+            </if>
+            <if test="query.memberId != null and query.memberId != ''">
+                AND member_id = #{query.memberId}
+            </if>
+            <if test="query.createUser != null and query.createUser != ''">
+                AND create_user = #{query.createUser}
+            </if>
+            <if test="query.currentAgencyId != null and query.currentAgencyId != ''">
+                AND current_agency_id = #{query.currentAgencyId}
+            </if>
+        </where>
+    </select>
+
+    <!-- 兼容旧方法签名：提供 selectOrderPage / countOrderPage（使用 @Param("params")） -->
+    <select id="selectOrderPage" resultMap="BaseResultMap" parameterType="map">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM pd_order
+        <where>
+            <if test="params.orderNo != null and params.orderNo != ''">
+                AND id LIKE CONCAT('%', #{params.orderNo}, '%')
+            </if>
+            <if test="params.customerName != null and params.customerName != ''">
+                AND (receiver_name LIKE CONCAT('%', #{params.customerName}, '%')
+                     OR sender_name LIKE CONCAT('%', #{params.customerName}, '%'))
+            </if>
+            <if test="params.status != null">
+                AND status = #{params.status}
+            </if>
+            <if test="params.startTime != null">
+                AND create_time >= #{params.startTime}
+            </if>
+            <if test="params.endTime != null">
+                AND create_time &lt;= #{params.endTime}
+            </if>
+            <if test="params.memberId != null and params.memberId != ''">
+                AND member_id = #{params.memberId}
+            </if>
+            <if test="params.createUser != null and params.createUser != ''">
+                AND create_user = #{params.createUser}
+            </if>
+            <if test="params.currentAgencyId != null and params.currentAgencyId != ''">
+                AND current_agency_id = #{params.currentAgencyId}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="countOrderPage" resultType="long" parameterType="map">
+        SELECT COUNT(*)
+        FROM pd_order
+        <where>
+            <if test="params.orderNo != null and params.orderNo != ''">
+                AND id LIKE CONCAT('%', #{params.orderNo}, '%')
+            </if>
+            <if test="params.customerName != null and params.customerName != ''">
+                AND (receiver_name LIKE CONCAT('%', #{params.customerName}, '%')
+                     OR sender_name LIKE CONCAT('%', #{params.customerName}, '%'))
+            </if>
+            <if test="params.status != null">
+                AND status = #{params.status}
+            </if>
+            <if test="params.startTime != null">
+                AND create_time &gt;= #{params.startTime}
+            </if>
+            <if test="params.endTime != null">
+                AND create_time &lt;= #{params.endTime}
+            </if>
+            <if test="params.memberId != null and params.memberId != ''">
+                AND member_id = #{params.memberId}
+            </if>
+            <if test="params.createUser != null and params.createUser != ''">
+                AND create_user = #{params.createUser}
+            </if>
+            <if test="params.currentAgencyId != null and params.currentAgencyId != ''">
+                AND current_agency_id = #{params.currentAgencyId}
+            </if>
+        </where>
+    </select>
+
+
+    <!-- 根据ID查询订单详情 -->
+    <select id="selectOrderById" resultMap="BaseResultMap" parameterType="string">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM pd_order
+        WHERE id = #{id}
+    </select>
+
+    <!-- 根据用户角色查询订单 -->
+    <select id="selectOrdersByUserRole" resultMap="BaseResultMap" parameterType="map">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM pd_order
+        <where>
+            <if test="userRole != null and userRole == 'system_admin'">
+                <!-- 管理员可以查看所有订单 -->
+            </if>
+            <if test="userRole != null and userRole == 'business_admin'">
+                <if test="currentAgencyId != null and currentAgencyId != ''">
+                    AND current_agency_id = #{currentAgencyId}
+                </if>
+            </if>
+            <if test="userRole != null and userRole == 'business_user'">
+                AND create_user = #{userId}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 统计订单数量 -->
+    <select id="countOrders" resultType="long" parameterType="map">
+        SELECT COUNT(*)
+        FROM pd_order
+        <where>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+            <if test="startTime != null">
+                AND create_time >= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND create_time &lt;= #{endTime}
+            </if>
+        </where>
+    </select>
+
+    <!-- 更新订单状态 -->
+    <update id="updateOrderStatus" parameterType="map">
+        UPDATE pd_order
+        SET
+            status = #{newStatus},
+            update_time = NOW()
+        WHERE id = #{orderId}
+    </update>
+
+    <!-- 批量更新订单状态 -->
+    <update id="batchUpdateOrderStatus" parameterType="list">
+        <foreach collection="list" item="item" separator=";">
+            UPDATE pd_order
+            SET
+                status = #{item.status},
+                update_time = NOW()
+            WHERE id = #{item.id}
+        </foreach>
+    </update>
+
+    <!-- 插入订单（最小字段集，根据 pd_order 表结构调整） -->
+    <insert id="insert" parameterType="com.itheima.pinda.entity.Order">
+        INSERT INTO pd_order (
+            id, order_no, order_type, pickup_type, create_time, update_time,
+            member_id, receiver_province_id, receiver_city_id, receiver_county_id, receiver_address,
+            receiver_name, receiver_phone, sender_province_id, sender_city_id, sender_county_id, sender_address,
+            sender_name, sender_phone, payment_method, amount, status, weight, volume, quantity, cargo_type, cargo_description, remark, is_deleted
+        ) VALUES (
+            #{id}, #{orderNo}, #{orderType}, #{pickupType}, #{createTime}, #{updateTime},
+            #{memberId}, #{receiverProvinceId}, #{receiverCityId}, #{receiverCountyId}, #{receiverAddress},
+            #{receiverName}, #{receiverPhone}, #{senderProvinceId}, #{senderCityId}, #{senderCountyId}, #{senderAddress},
+            #{senderName}, #{senderPhone}, #{paymentMethod}, #{amount}, #{status}, #{weight}, #{volume}, #{quantity}, #{cargoType}, #{cargoDescription}, #{remark}, #{isDeleted}
+        )
+    </insert>
+
+    <!-- 删除订单 -->
+    <delete id="deleteOrderById" parameterType="string">
+        DELETE FROM pd_order WHERE id = #{id}
+    </delete>
+
+    <!-- 批量删除订单 -->
+    <delete id="batchDeleteOrders" parameterType="list">
+        DELETE FROM pd_order
+        WHERE id IN
+        <foreach collection="list" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>

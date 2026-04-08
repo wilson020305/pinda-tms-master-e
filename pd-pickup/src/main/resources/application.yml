@@ -1,0 +1,12 @@
+server:
+  port: 8203
+  servlet:
+    context-path: /pickup-api
+spring:
+  cloud:
+    nacos:
+      config:
+        enabled: false
+      discovery:
+        enabled: false
+

@@ -1,0 +1,42 @@
+server:
+  tomcat:
+    uri-encoding: UTF-8
+    max-threads: 1000
+    min-spare-threads: 30
+  port: 8191
+  connection-timeout: 50000ms
+#  servlet:
+#    context-path: /
+
+spring:
+  application:
+    name: pd-aggregation
+  # 环境 dev|test|prod|local
+  profiles:
+    active: local
+  main:
+    allow-bean-definition-overriding: true
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848
+        namespace: 1cb93ce4-dc0e-4730-b759-d35fd7ed93c3
+        group: pinda-tms
+      config:
+        server-addr: 127.0.0.1:8848
+        file-extension: yml
+        namespace: 1cb93ce4-dc0e-4730-b759-d35fd7ed93c3
+        group: pinda-tms
+  # 禁用Seata分布式事务
+  autoconfigure:
+    exclude:
+      - io.seata.spring.boot.autoconfigure.SeataAutoConfiguration
+
+# Redis配置
+redis:
+  host: localhost
+  port: 6379
+  # 不设置密码
+  # password: 
+  database: 0
+  timeout: 3000ms

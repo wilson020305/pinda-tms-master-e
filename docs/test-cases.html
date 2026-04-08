@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TMS 功能测试用例图表</title>
+  <style>
+    body { font-family: -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,"Noto Sans",sans-serif; color:#1f2937; margin:20px; }
+    h1 { font-size: 22px; margin: 8px 0 16px; }
+    h2 { font-size: 18px; margin: 28px 0 12px; border-left: 4px solid #2563eb; padding-left: 8px; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 20px; table-layout: fixed; }
+    th, td { border: 1px solid #e5e7eb; padding: 8px; vertical-align: top; word-break: break-word; }
+    th { background: #f3f4f6; font-weight: 600; }
+    .ok { color: #065f46; font-weight: 600; }
+    .center { text-align: center; }
+  </style>
+  <!-- 本文件汇总登录、订单、客户、合作伙伴、货物主数据、自定义报表、系统管理、运单、计费等模块的代表性测试用例。 -->
+</head>
+<body>
+  <h1>运输管理系统（TMS）功能测试用例图表</h1>
+
+  <!-- 1. 登录模块 -->
+  <h2>1. 登录模块测试用例</h2>
+  <table>
+    <thead>
+      <tr>
+        <th class="center" style="width: 90px;">用例ID</th>
+        <th style="width: 180px;">描述</th>
+        <th style="width: 160px;">预条件</th>
+        <th>测试步骤</th>
+        <th>期望结果</th>
+        <th class="center" style="width: 100px;">实际结果</th>
+        <th class="center" style="width: 80px;">测试结论</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="center">LOGIN_001</td>
+        <td>管理员账号密码登录成功</td>
+        <td>管理员已注册且启用</td>
+        <td>1) 打开登录页；2) 输入正确用户名/密码；3) 点击登录</td>
+        <td>跳转管理员首页，返回token并展示管理员菜单</td>
+        <td class="center">与期望一致</td>
+        <td class="center ok">通过</td>
+      </tr>
+      <tr>
+        <td class="center">LOGIN_002</td>
+        <td>客户账号密码登录成功</td>
+        <td>客户已注册且启用</td>
+        <td>1) 打开登录页；2) 输入正确用户名/密码；3) 点击登录</td>
+        <td>跳转客户首页，返回token，仅显示客户菜单</td>
+        <td class="center">与期望一致</td>
+        <td class="center ok">通过</td>
+      </tr>
+      <tr>
+        <td class="center">LOGIN_003</td>
+        <td>错误密码登录失败</td>
+        <td>账号存在但密码错误</td>
+        <td>1) 输入正确用户名+错误密码；2) 点击登录</td>
+        <td>提示“账号或密码错误”，不生成token，不跳转</td>
+        <td class="center">与期望一致</td>
+        <td class="center ok">通过</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- 2. 订单列表 -->
+  <h2>2. 订单列表模块测试用例</h2>
+  <table>
+    <thead>
+      <tr>
+        <th class="center">用例ID</th>
+        <th>描述</th>
+        <th>预条件</th>
+        <th>测试步骤</th>
+        <th>期望结果</th>
+        <th class="center">实际结果</th>
+        <th class="center">测试结论</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="center">ORDER_001</td>
+        <td>按订单号精确查询</td>
+        <td>存在订单号 TMS20250101001</td>
+        <td>在订单列表输入订单号 TMS20250101001 并搜索</td>
+        <td>仅返回该订单且信息完整（状态、发/收货人、金额）</td>
+        <td class="center">与期望一致</td>
+        <td class="center ok">通过</td>
+      </tr>
+      <tr>
+        <td class="center">ORDER_002</td>
+        <td>按状态与时间区间筛选</td>
+        <td>存在多条 CREATED 状态订单</td>
+        <td>选择状态=CREATED，设置最近7天时间范围并搜索</td>
+        <td>返回最近7天内 CREATED 状态订单，分页与总数正确</td>
+        <td class="center">与期望一致</td>
+        <td class="center ok">通过</td>
+      </tr>
+      <tr>
+        <td class="center">ORDER_003</td>
+        <td>查看订单详情</td>
+        <td>列表存在目标订单</td>
+        <td>点击“查看”进入详情页</td>
+        <td>展示基本信息、货物要素、在途节点/轨迹（若有）</td>
+        <td class="center">与期望一致</td>
+        <td class="center ok">通过</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- 3. 客户管理 -->
+  <h2>3. 客户管理模块测试用例</h2>
+  <table>
+    <thead>
+      <tr>
+        <th class="center">用例ID</th>
+        <th>描述</th>
+        <th>预条件</th>
+        <th>测试步骤</th>
+        <th>期望结果</th>
+        <th class="center">实际结果</th>
+        <th class="center">测试结论</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="center">CUST_001</td>
+        <td>新增客户成功</td>
+        <td>管理员登录后台</td>
+        <td>进入客户管理-新增客户，填写名称/电话/地址并保存</td>
+        <td>新增记录出现在列表且可查看详情</td>
+        <td class="center">与期望一致</td>
+        <td class="center ok">通过</td>
+      </tr>
+      <tr>
+        <td class="center">CUST_002</td>
+        <td>编辑客户信息</td>
+        <td>存在客户A</td>
+        <td>在列表点击编辑，修改联系电话并保存</td>
+        <td>客户A的电话更新成功，接口返回200</td>
+        <td class="center">与期望一致</td>
+        <td class="center ok">通过</td>
+      </tr>
+      <tr>
+        <td class="center">CUST_003</td>
+        <td>按关键字搜索客户</td>
+        <td>已存在多个客户</td>
+        <td>在搜索框输入“科技”，点击搜索</td>
+        <td>返回名称或公司包含“科技”的客户，分页正确</td>
+        <td class="center">与期望一致</td>
+        <td class="center ok">通过</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- 4. 合作伙伴管理 -->
+  <h2>4. 合作伙伴模块测试用例</h2>
+  <table>
+    <thead>
+      <tr>
+        <th class="center">用例ID</th>
+        <th>描述</th>
+        <th>预条件</th>
+        <th>测试步骤</th>
+        <th>期望结果</th>
+        <th class="center">实际结果</th>
+        <th class="center">测试结论</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="center">PARTNER_001</td>
+        <td>新增承运商</td>
+        <td>管理员登录</td>
+        <td>进入合作伙伴-新增，选择类型“承运商”，填写必填项保存</td>
+        <td>列表新增记录，类型显示为“承运商”</td>
+        <td class="center">与期望一致</td>
+        <td class="center ok">通过</td>
+      </tr>
+      <tr>
+        <td class="center">PARTNER_002</td>
+        <td>筛选合作等级</td>
+        <td>已存在多个合作伙伴</td>
+        <td>筛选“战略”级别并搜索</td>
+        <td>仅返回合作等级=战略的记录</td>
+        <td class="center">与期望一致</td>
+        <td class="center ok">通过</td>
+      </tr>
+      <tr>
+        <td class="center">PARTNER_003</td>
+        <td>删除合作伙伴</td>
+        <td>存在无关联订单的伙伴B</td>
+        <td>在列表选择伙伴B，点击删除并确认</td>
+        <td>伙伴B被移除，列表与总数更新</td>
+        <td class="center">与期望一致</td>
+        <td class="center ok">通过</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- 5. 货物主数据 -->
+  <h2>5. 货物主数据模块测试用例</h2>
+  <table>
+    <thead>
+      <tr>
+        <th class="center">用例ID</th>
+        <th>描述</th>
+        <th>预条件</th>
+        <th>测试步骤</th>
+        <th>期望结果</th>
+        <th class="center">实际结果</th>
+        <th class="center">测试结论</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="center">CARGO_001</td>
+        <td>新增货物档案</td>
+        <td>管理员登录</td>
+        <td>进入货物主数据-新增，填写名称/分类/重量/体积等并保存</td>
+        <td>数据校验通过，列表新增记录，可查看详情</td>
+        <td class="center">与期望一致</td>
+        <td class="center ok">通过</td>
+      </tr>
+      <tr>
+        <td class="center">CARGO_002</td>
+        <td>导入货物Excel</td>
+        <td>准备合法模板文件</td>
+        <td>点击“导入数据”，选择文件并提交</td>
+        <td>成功导入且显示新增条目数；非法行有错误提示</td>
+        <td class="center">与期望一致</td>
+        <td class="center ok">通过</td>
+      </tr>
+      <tr>
+        <td class="center">CARGO_003</td>
+        <td>关键字搜索</td>
+        <td>已有多条货物档案</td>
+        <td>输入“电子”检索</td>
+        <td>返回名称或分类包含“电子”的记录</td>
+        <td class="center">与期望一致</td>
+        <td class="center ok">通过</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- 6. 自定义报表 -->
+  <h2>6. 自定义报表模块测试用例</h2>
+  <table>
+    <thead>
+      <tr>
+        <th class="center">用例ID</th>
+        <th>描述</th>
+        <th>预条件</th>
+        <th>测试步骤</th>
+        <th>期望结果</th>
+        <th class="center">实际结果</th>
+        <th class="center">测试结论</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="center">REPORT_001</td>
+        <td>创建自定义报表</td>
+        <td>管理员登录</td>
+        <td>点击“创建报表”，填写名称/类型/时间范围/维度并提交</td>
+        <td>报表创建成功并出现在列表，可预览图表</td>
+        <td class="center">与期望一致</td>
+        <td class="center ok">通过</td>
+      </tr>
+      <tr>
+        <td class="center">REPORT_002</td>
+        <td>生成报表并导出</td>
+        <td>已存在报表R1</td>
+        <td>打开R1，点击“生成报表”，完成后点击“导出”</td>
+        <td>生成成功且导出文件内容与筛选条件一致</td>
+        <td class="center">与期望一致</td>
+        <td class="center ok">通过</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- 7. 系统管理（用户/角色/权限） -->
+  <h2>7. 系统管理模块测试用例（用户/角色/权限）</h2>
+  <table>
+    <thead>
+      <tr>
+        <th class="center">用例ID</th>
+        <th>描述</th>
+        <th>预条件</th>
+        <th>测试步骤</th>
+        <th>期望结果</th>
+        <th class="center">实际结果</th>
+        <th class="center">测试结论</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="center">SYS_001</td>
+        <td>新增用户并分配角色</td>
+        <td>管理员登录</td>
+        <td>用户管理-新增，填写用户信息，保存后分配“dispatcher”角色</td>
+        <td>新增成功，用户登录后仅显示调度相关菜单</td>
+        <td class="center">与期望一致</td>
+        <td class="center ok">通过</td>
+      </tr>
+      <tr>
+        <td class="center">SYS_002</td>
+        <td>角色授权权限树</td>
+        <td>存在角色“admin”</td>
+        <td>进入角色管理，勾选/取消权限并保存</td>
+        <td>权限保存成功，菜单/接口访问即时生效</td>
+        <td class="center">与期望一致</td>
+        <td class="center ok">通过</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- 8. 运单管理 -->
+  <h2>8. 运单管理模块测试用例</h2>
+  <table>
+    <thead>
+      <tr>
+        <th class="center">用例ID</th>
+        <th>描述</th>
+        <th>预条件</th>
+        <th>测试步骤</th>
+        <th>期望结果</th>
+        <th class="center">实际结果</th>
+        <th class="center">测试结论</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="center">WAYBILL_001</td>
+        <td>按状态/调度状态筛选运单</td>
+        <td>存在多条运单</td>
+        <td>设置状态=已装车、调度状态=已调度并搜索</td>
+        <td>返回匹配记录，分页与总数正确</td>
+        <td class="center">与期望一致</td>
+        <td class="center ok">通过</td>
+      </tr>
+      <tr>
+        <td class="center">WAYBILL_002</td>
+        <td>打印面单</td>
+        <td>存在可打印运单</td>
+        <td>点击“打印”，预览并执行打印</td>
+        <td>面单信息完整（运单ID、订单ID、收/发件人）且排版正常</td>
+        <td class="center">与期望一致</td>
+        <td class="center ok">通过</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- 9. 计费管理（对账/应付） -->
+  <h2>9. 计费管理模块测试用例（对账/应付）</h2>
+  <table>
+    <thead>
+      <tr>
+        <th class="center">用例ID</th>
+        <th>描述</th>
+        <th>预条件</th>
+        <th>测试步骤</th>
+        <th>期望结果</th>
+        <th class="center">实际结果</th>
+        <th class="center">测试结论</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="center">BILL_001</td>
+        <td>生成客户对账单并导出</td>
+        <td>存在已签收订单</td>
+        <td>在对账管理选择客户与日期范围，生成对账单并导出</td>
+        <td>对账金额与明细一致，导出文件字段/合计正确</td>
+        <td class="center">与期望一致</td>
+        <td class="center ok">通过</td>
+      </tr>
+      <tr>
+        <td class="center">PAYABLE_001</td>
+        <td>发起付款审批</td>
+        <td>存在若干应付记录</td>
+        <td>勾选记录，填写审批标题与期望付款日，提交</td>
+        <td>创建审批成功，状态流转为“待审批”</td>
+        <td class="center">与期望一致</td>
+        <td class="center ok">通过</td>
+      </tr>
+    </tbody>
+  </table>
+
+</body>
+</html>
+
+

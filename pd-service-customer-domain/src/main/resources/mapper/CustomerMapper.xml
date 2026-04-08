@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itheima.pinda.customer.mapper.CustomerMapper">
+
+    <!-- 客户信息结果映射 -->
+    <resultMap id="CustomerResultMap" type="com.itheima.pinda.customer.entity.Customer">
+        <id column="id" property="id" />
+        <result column="customer_code" property="customerCode" />
+        <result column="customer_name" property="customerName" />
+        <result column="customer_type" property="customerType" />
+        <result column="business_license" property="businessLicense" />
+        <result column="tax_number" property="taxNumber" />
+        <result column="legal_person" property="legalPerson" />
+        <result column="contact_person" property="contactPerson" />
+        <result column="contact_phone" property="contactPhone" />
+        <result column="contact_email" property="contactEmail" />
+        <result column="contact_address" property="contactAddress" />
+        <result column="credit_limit" property="creditLimit" />
+        <result column="payment_terms" property="paymentTerms" />
+        <result column="customer_level" property="customerLevel" />
+        <result column="status" property="status" />
+        <result column="source" property="source" />
+        <result column="industry" property="industry" />
+        <result column="annual_revenue" property="annualRevenue" />
+        <result column="employee_count" property="employeeCount" />
+        <result column="remark" property="remark" />
+        <result column="create_user" property="createUser" />
+        <result column="create_time" property="createTime" />
+        <result column="update_user" property="updateUser" />
+        <result column="update_time" property="updateTime" />
+        <result column="is_deleted" property="isDeleted" />
+    </resultMap>
+
+    <!-- 基础查询列 -->
+    <sql id="Base_Column_List">
+        id, customer_code, customer_name, customer_type, business_license, tax_number,
+        legal_person, contact_person, contact_phone, contact_email, contact_address,
+        credit_limit, payment_terms, customer_level, status, source, industry,
+        annual_revenue, employee_count, remark, create_user, create_time,
+        update_user, update_time, is_deleted
+    </sql>
+
+    <!-- 分页查询客户列表 -->
+    <select id="selectCustomerPage" resultMap="CustomerResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM pd_customer
+        WHERE is_deleted = 0
+        <if test="customerName != null and customerName != ''">
+            AND customer_name LIKE CONCAT('%', #{customerName}, '%')
+        </if>
+        <if test="customerType != null and customerType != ''">
+            AND customer_type = #{customerType}
+        </if>
+        <if test="customerLevel != null and customerLevel != ''">
+            AND customer_level = #{customerLevel}
+        </if>
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+        <if test="industry != null and industry != ''">
+            AND industry = #{industry}
+        </if>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据客户编码查询客户信息 -->
+    <select id="selectByCustomerCode" resultMap="CustomerResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM pd_customer
+        WHERE customer_code = #{customerCode}
+        AND is_deleted = 0
+        LIMIT 1
+    </select>
+
+    <!-- 根据客户名称模糊查询客户列表 -->
+    <select id="selectByCustomerName" resultMap="CustomerResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM pd_customer
+        WHERE customer_name LIKE CONCAT('%', #{customerName}, '%')
+        AND is_deleted = 0
+        ORDER BY customer_name ASC
+    </select>
+
+    <!-- 根据客户类型查询客户列表 -->
+    <select id="selectByCustomerType" resultMap="CustomerResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM pd_customer
+        WHERE customer_type = #{customerType}
+        AND is_deleted = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据客户等级查询客户列表 -->
+    <select id="selectByCustomerLevel" resultMap="CustomerResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM pd_customer
+        WHERE customer_level = #{customerLevel}
+        AND is_deleted = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据状态查询客户列表 -->
+    <select id="selectByStatus" resultMap="CustomerResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM pd_customer
+        WHERE status = #{status}
+        AND is_deleted = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据所属行业查询客户列表 -->
+    <select id="selectByIndustry" resultMap="CustomerResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM pd_customer
+        WHERE industry = #{industry}
+        AND is_deleted = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 统计各客户类型的数量 -->
+    <select id="countByCustomerType" resultType="map">
+        SELECT
+        customer_type as customerType,
+        COUNT(*) as count
+        FROM pd_customer
+        WHERE is_deleted = 0
+        GROUP BY customer_type
+        ORDER BY count DESC
+    </select>
+
+    <!-- 统计各客户等级的数量 -->
+    <select id="countByCustomerLevel" resultType="map">
+        SELECT
+        customer_level as customerLevel,
+        COUNT(*) as count
+        FROM pd_customer
+        WHERE is_deleted = 0
+        GROUP BY customer_level
+        ORDER BY count DESC
+    </select>
+
+    <!-- 统计各状态的数量 -->
+    <select id="countByStatus" resultType="map">
+        SELECT
+        status,
+        COUNT(*) as count
+        FROM pd_customer
+        WHERE is_deleted = 0
+        GROUP BY status
+        ORDER BY count DESC
+    </select>
+
+    <!-- 统计各行业的数量 -->
+    <select id="countByIndustry" resultType="map">
+        SELECT
+        industry,
+        COUNT(*) as count
+        FROM pd_customer
+        WHERE is_deleted = 0
+        AND industry IS NOT NULL
+        AND industry != ''
+        GROUP BY industry
+        ORDER BY count DESC
+        LIMIT 20
+    </select>
+
+    <!-- 更新客户状态 -->
+    <update id="updateStatus">
+        UPDATE pd_customer
+        SET status = #{status},
+            update_time = NOW()
+        WHERE id = #{id}
+        AND is_deleted = 0
+    </update>
+
+    <!-- 更新客户等级 -->
+    <update id="updateCustomerLevel">
+        UPDATE pd_customer
+        SET customer_level = #{customerLevel},
+            update_time = NOW()
+        WHERE id = #{id}
+        AND is_deleted = 0
+    </update>
+
+    <!-- 更新信用额度 -->
+    <update id="updateCreditLimit">
+        UPDATE pd_customer
+        SET credit_limit = #{creditLimit},
+            update_time = NOW()
+        WHERE id = #{id}
+        AND is_deleted = 0
+    </update>
+
+</mapper>

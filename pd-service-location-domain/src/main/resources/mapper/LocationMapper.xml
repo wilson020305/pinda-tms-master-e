@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itheima.pinda.location.mapper.LocationMapper">
+
+    <!-- 基础结果映射 -->
+    <resultMap id="BaseResultMap" type="com.itheima.pinda.location.entity.Location">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="type" property="type"/>
+        <result column="address" property="address"/>
+        <result column="province" property="province"/>
+        <result column="city" property="city"/>
+        <result column="district" property="district"/>
+        <result column="postal_code" property="postalCode"/>
+        <result column="longitude" property="longitude"/>
+        <result column="latitude" property="latitude"/>
+        <result column="contact_name" property="contactName"/>
+        <result column="contact_phone" property="contactPhone"/>
+        <result column="business_hours_start" property="businessHoursStart"/>
+        <result column="business_hours_end" property="businessHoursEnd"/>
+        <result column="loading_requirements" property="loadingRequirements"/>
+        <result column="special_requirements" property="specialRequirements"/>
+        <result column="status" property="status"/>
+        <result column="remark" property="remark"/>
+        <result column="customer_id" property="customerId"/>
+        <result column="warehouse_id" property="warehouseId"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 分页查询地点信息 -->
+    <select id="selectLocationPage" resultMap="BaseResultMap">
+        SELECT * FROM pd_location
+        <where>
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="type != null and type != ''">
+                AND type = #{type}
+            </if>
+            <if test="province != null and province != ''">
+                AND province = #{province}
+            </if>
+            <if test="city != null and city != ''">
+                AND city = #{city}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据客户ID查询客户地址列表 -->
+    <select id="selectByCustomerId" resultMap="BaseResultMap">
+        SELECT * FROM pd_location
+        WHERE customer_id = #{customerId}
+        AND type = 'CUSTOMER_ADDRESS'
+        AND status = 'ENABLED'
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据仓库ID查询配送点列表 -->
+    <select id="selectByWarehouseId" resultMap="BaseResultMap">
+        SELECT * FROM pd_location
+        WHERE warehouse_id = #{warehouseId}
+        AND type = 'DELIVERY_POINT'
+        AND status = 'ENABLED'
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据坐标范围查询地点 -->
+    <select id="selectByCoordinateRange" resultMap="BaseResultMap">
+        SELECT * FROM pd_location
+        WHERE longitude BETWEEN #{minLongitude} AND #{maxLongitude}
+        AND latitude BETWEEN #{minLatitude} AND #{maxLatitude}
+        AND status = 'ENABLED'
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据中心点和半径查询附近地点 -->
+    <select id="selectNearbyLocations" resultType="java.util.Map">
+        SELECT
+            id,
+            name,
+            type,
+            address,
+            province,
+            city,
+            district,
+            longitude,
+            latitude,
+            contact_name,
+            contact_phone,
+            status,
+            (6371 * ACOS(
+                COS(RADIANS(#{centerLatitude})) *
+                COS(RADIANS(latitude)) *
+                COS(RADIANS(longitude) - RADIANS(#{centerLongitude})) +
+                SIN(RADIANS(#{centerLatitude})) *
+                SIN(RADIANS(latitude))
+            )) AS distance
+        FROM pd_location
+        WHERE (6371 * ACOS(
+            COS(RADIANS(#{centerLatitude})) *
+            COS(RADIANS(latitude)) *
+            COS(RADIANS(longitude) - RADIANS(#{centerLongitude})) +
+            SIN(RADIANS(#{centerLatitude})) *
+            SIN(RADIANS(latitude))
+        )) &lt;= #{radius}
+        <if test="type != null and type != ''">
+            AND type = #{type}
+        </if>
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+        ORDER BY distance ASC
+        <if test="limit != null and limit > 0">
+            LIMIT #{limit}
+        </if>
+    </select>
+
+    <!-- 高级分页查询地点信息 -->
+    <select id="selectLocationPageAdvanced" resultMap="BaseResultMap">
+        SELECT
+            *
+            <if test="centerLongitude != null and centerLatitude != null">
+                ,(6371 * ACOS(
+                    COS(RADIANS(#{centerLatitude})) *
+                    COS(RADIANS(latitude)) *
+                    COS(RADIANS(longitude) - RADIANS(#{centerLongitude})) +
+                    SIN(RADIANS(#{centerLatitude})) *
+                    SIN(RADIANS(latitude))
+                )) AS distance
+            </if>
+        FROM pd_location
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (name LIKE CONCAT('%', #{keyword}, '%')
+                OR address LIKE CONCAT('%', #{keyword}, '%')
+                OR contact_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="type != null and type != ''">
+                AND type = #{type}
+            </if>
+            <if test="province != null and province != ''">
+                AND province = #{province}
+            </if>
+            <if test="city != null and city != ''">
+                AND city = #{city}
+            </if>
+            <if test="district != null and district != ''">
+                AND district = #{district}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="centerLongitude != null and centerLatitude != null and radius != null">
+                AND (6371 * ACOS(
+                    COS(RADIANS(#{centerLatitude})) *
+                    COS(RADIANS(latitude)) *
+                    COS(RADIANS(longitude) - RADIANS(#{centerLongitude})) +
+                    SIN(RADIANS(#{centerLatitude})) *
+                    SIN(RADIANS(latitude))
+                )) &lt;= #{radius}
+            </if>
+        </where>
+        <choose>
+            <when test="centerLongitude != null and centerLatitude != null">
+                ORDER BY distance ASC
+            </when>
+            <when test="orderBy != null and orderBy != ''">
+                ORDER BY ${orderBy} ${orderDirection}
+            </when>
+            <otherwise>
+                ORDER BY create_time DESC
+            </otherwise>
+        </choose>
+    </select>
+
+    <!-- 根据地点类型统计数量 -->
+    <select id="selectLocationStatsByType" resultType="java.util.Map">
+        SELECT
+            type,
+            COUNT(*) as count,
+            COUNT(CASE WHEN status = 'ENABLED' THEN 1 END) as active_count,
+            COUNT(CASE WHEN status = 'DISABLED' THEN 1 END) as inactive_count
+        FROM pd_location
+        GROUP BY type
+        ORDER BY count DESC
+    </select>
+
+    <!-- 根据省份统计地点数量 -->
+    <select id="selectLocationStatsByProvince" resultType="java.util.Map">
+        SELECT
+            province,
+            COUNT(*) as count,
+            COUNT(CASE WHEN status = 'ENABLED' THEN 1 END) as active_count
+        FROM pd_location
+        WHERE province IS NOT NULL AND province != ''
+        GROUP BY province
+        ORDER BY count DESC
+    </select>
+
+    <!-- 查询地点坐标信息 -->
+    <select id="selectLocationCoordinates" resultType="java.util.Map">
+        SELECT
+            id,
+            name,
+            type,
+            longitude,
+            latitude,
+            status
+        FROM pd_location
+        WHERE longitude IS NOT NULL
+        AND latitude IS NOT NULL
+        <if test="type != null and type != ''">
+            AND type = #{type}
+        </if>
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据关键词搜索地点 -->
+    <select id="selectLocationsByKeyword" resultMap="BaseResultMap">
+        SELECT * FROM pd_location
+        WHERE (name LIKE CONCAT('%', #{keyword}, '%')
+        OR address LIKE CONCAT('%', #{keyword}, '%')
+        OR contact_name LIKE CONCAT('%', #{keyword}, '%'))
+        AND status = 'ENABLED'
+        ORDER BY
+            CASE
+                WHEN name LIKE CONCAT(#{keyword}, '%') THEN 1
+                WHEN name LIKE CONCAT('%', #{keyword}, '%') THEN 2
+                WHEN address LIKE CONCAT(#{keyword}, '%') THEN 3
+                ELSE 4
+            END,
+            create_time DESC
+        <if test="limit != null and limit > 0">
+            LIMIT #{limit}
+        </if>
+    </select>
+
+    <!-- 检查地点名称是否存在 -->
+    <select id="checkLocationNameExists" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM pd_location
+        WHERE name = #{name}
+        <if test="id != null">
+            AND id != #{id}
+        </if>
+    </select>
+
+    <!-- 检查坐标是否已存在 -->
+    <select id="checkCoordinateExists" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM pd_location
+        WHERE ABS(longitude - #{longitude}) &lt; 0.0001
+        AND ABS(latitude - #{latitude}) &lt; 0.0001
+        <if test="id != null">
+            AND id != #{id}
+        </if>
+    </select>
+
+    <!-- 批量更新地点状态 -->
+    <update id="batchUpdateStatus">
+        UPDATE pd_location
+        SET status = #{status}, update_time = NOW()
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <!-- 获取地点使用统计信息 -->
+    <select id="selectLocationUsageStats" resultType="java.util.Map">
+        SELECT
+            l.id,
+            l.name,
+            l.type,
+            COALESCE(order_stats.order_count, 0) as order_count,
+            COALESCE(transport_stats.transport_count, 0) as transport_count,
+            COALESCE(order_stats.recent_order_count, 0) as recent_order_count
+        FROM pd_location l
+        LEFT JOIN (
+            SELECT
+                start_location_id as location_id,
+                COUNT(*) as order_count,
+                COUNT(CASE WHEN create_time >= DATE_SUB(NOW(), INTERVAL #{days} DAY) THEN 1 END) as recent_order_count
+            FROM pd_order
+            WHERE start_location_id = #{locationId}
+            UNION ALL
+            SELECT
+                end_location_id as location_id,
+                COUNT(*) as order_count,
+                COUNT(CASE WHEN create_time >= DATE_SUB(NOW(), INTERVAL #{days} DAY) THEN 1 END) as recent_order_count
+            FROM pd_order
+            WHERE end_location_id = #{locationId}
+        ) order_stats ON l.id = order_stats.location_id
+        LEFT JOIN (
+            SELECT
+                start_location_id as location_id,
+                COUNT(*) as transport_count
+            FROM pd_transport_order
+            WHERE start_location_id = #{locationId}
+            UNION ALL
+            SELECT
+                end_location_id as location_id,
+                COUNT(*) as transport_count
+            FROM pd_transport_order
+            WHERE end_location_id = #{locationId}
+        ) transport_stats ON l.id = transport_stats.location_id
+        WHERE l.id = #{locationId}
+    </select>
+
+</mapper>

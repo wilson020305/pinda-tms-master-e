@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TMS环境配置检查工具</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-button {
+            background: #409EFF;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 10px;
+            font-size: 16px;
+        }
+        .test-button:hover {
+            background: #337ECC;
+        }
+        .result {
+            margin: 15px 0;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+        .success {
+            background: #f0f9ff;
+            border: 1px solid #91d5ff;
+            color: #1890ff;
+        }
+        .error {
+            background: #fff2f0;
+            border: 1px solid #ffccc7;
+            color: #ff4d4f;
+        }
+        .info {
+            background: #f6ffed;
+            border: 1px solid #b7eb8f;
+            color: #52c41a;
+        }
+        .warning {
+            background: #fffbe6;
+            border: 1px solid #ffe58f;
+            color: #fa8c16;
+        }
+        .log {
+            background: #000;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 4px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 TMS环境配置检查工具</h1>
+        
+        <div style="margin: 20px 0;">
+            <button class="test-button" onclick="checkEnvironmentConfig()">检查环境配置</button>
+            <button class="test-button" onclick="testDirectAPI()">测试直接API调用</button>
+            <button class="test-button" onclick="testVueConfig()">测试Vue配置</button>
+            <button class="test-button" onclick="clearResults()">清空结果</button>
+        </div>
+
+        <div id="results"></div>
+        
+        <div style="margin: 20px 0;">
+            <h3>📝 检查日志</h3>
+            <div id="log" class="log"></div>
+        </div>
+    </div>
+
+    <script>
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = `[${timestamp}] ${message}\n`;
+            logDiv.textContent += logEntry;
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(message);
+        }
+
+        function showResult(message, type = 'info') {
+            const container = document.getElementById('results');
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `result ${type}`;
+            resultDiv.textContent = message;
+            container.appendChild(resultDiv);
+        }
+
+        function checkEnvironmentConfig() {
+            log('开始检查环境配置...');
+            
+            // 检查环境变量
+            const envVars = {
+                'NODE_ENV': process.env.NODE_ENV || 'undefined',
+                'VUE_APP_BASE_API': process.env.VUE_APP_BASE_API || 'undefined',
+                'Location': window.location.href,
+                'Protocol': window.location.protocol,
+                'Host': window.location.host,
+                'Port': window.location.port
+            };
+            
+            let envInfo = '📋 环境变量信息:\n';
+            for (const [key, value] of Object.entries(envVars)) {
+                envInfo += `${key}: ${value}\n`;
+            }
+            
+            showResult(envInfo, 'info');
+            log('环境变量检查完成');
+            
+            // 检查全局变量
+            if (typeof window !== 'undefined') {
+                const globalVars = {
+                    'window.VUE_APP_BASE_API': window.VUE_APP_BASE_API || 'undefined',
+                    'window.BACKEND_URL': window.BACKEND_URL || 'undefined',
+                    'window.FRONTEND_URL': window.FRONTEND_URL || 'undefined'
+                };
+                
+                let globalInfo = '🌐 全局变量信息:\n';
+                for (const [key, value] of Object.entries(globalVars)) {
+                    globalInfo += `${key}: ${value}\n`;
+                }
+                
+                showResult(globalInfo, 'info');
+                log('全局变量检查完成');
+            }
+        }
+
+        async function testDirectAPI() {
+            log('开始测试直接API调用...');
+            
+            const testUrls = [
+                'http://localhost:8191/tms-api/authority/anno/login',
+                'http://localhost:8191/tms-api/authority/menu/router',
+                'http://localhost:8191/tms-api/gate/dictionary/enums'
+            ];
+            
+            for (const url of testUrls) {
+                try {
+                    log(`测试URL: ${url}`);
+                    const response = await fetch(url, {
+                        method: 'GET',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Origin': 'http://localhost:8081'
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        const result = `✅ ${url} - 成功 (${response.status})`;
+                        showResult(result, 'success');
+                        log(result);
+                    } else {
+                        const result = `❌ ${url} - 失败 (${response.status})`;
+                        showResult(result, 'error');
+                        log(result);
+                    }
+                } catch (error) {
+                    const result = `❌ ${url} - 异常: ${error.message}`;
+                    showResult(result, 'error');
+                    log(result);
+                }
+            }
+        }
+
+        async function testVueConfig() {
+            log('开始测试Vue配置...');
+            
+            // 测试不同的API路径
+            const testPaths = [
+                '/api/authority/anno/login',
+                '/api/authority/menu/router',
+                '/api/gate/dictionary/enums',
+                'http://localhost:8191/tms-api/authority/anno/login',
+                'http://localhost:8191/tms-api/authority/menu/router'
+            ];
+            
+            for (const path of testPaths) {
+                try {
+                    log(`测试路径: ${path}`);
+                    const response = await fetch(path, {
+                        method: 'GET',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        const result = `✅ ${path} - 成功 (${response.status})`;
+                        showResult(result, 'success');
+                        log(result);
+                    } else {
+                        const result = `❌ ${path} - 失败 (${response.status})`;
+                        showResult(result, 'error');
+                        log(result);
+                    }
+                } catch (error) {
+                    const result = `❌ ${path} - 异常: ${error.message}`;
+                    showResult(result, 'error');
+                    log(result);
+                }
+            }
+        }
+
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+            document.getElementById('log').textContent = '';
+            log('结果已清空');
+        }
+
+        // 页面加载完成
+        window.addEventListener('load', () => {
+            log('环境配置检查工具加载完成');
+            log('点击"检查环境配置"开始检查');
+        });
+    </script>
+</body>
+</html>

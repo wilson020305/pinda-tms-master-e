@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itheima.pinda.resource.mapper.DriverMapper">
+
+    <!-- 基础结果映射 -->
+    <resultMap id="BaseResultMap" type="com.itheima.pinda.resource.entity.Driver">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="name" property="name" jdbcType="VARCHAR"/>
+        <result column="id_number" property="idNumber" jdbcType="VARCHAR"/>
+        <result column="driver_license_number" property="driverLicenseNumber" jdbcType="VARCHAR"/>
+        <result column="driver_license_type" property="driverLicenseType" jdbcType="VARCHAR"/>
+        <result column="driver_license_issue_date" property="driverLicenseIssueDate" jdbcType="DATE"/>
+        <result column="driver_license_expiry_date" property="driverLicenseExpiryDate" jdbcType="DATE"/>
+        <result column="qualification_number" property="qualificationNumber" jdbcType="VARCHAR"/>
+        <result column="qualification_expiry_date" property="qualificationExpiryDate" jdbcType="DATE"/>
+        <result column="phone" property="phone" jdbcType="VARCHAR"/>
+        <result column="email" property="email" jdbcType="VARCHAR"/>
+        <result column="gender" property="gender" jdbcType="VARCHAR"/>
+        <result column="birth_date" property="birthDate" jdbcType="DATE"/>
+        <result column="nationality" property="nationality" jdbcType="VARCHAR"/>
+        <result column="address" property="address" jdbcType="VARCHAR"/>
+        <result column="emergency_contact" property="emergencyContact" jdbcType="VARCHAR"/>
+        <result column="emergency_phone" property="emergencyPhone" jdbcType="VARCHAR"/>
+        <result column="emergency_relationship" property="emergencyRelationship" jdbcType="VARCHAR"/>
+        <result column="hire_date" property="hireDate" jdbcType="DATE"/>
+        <result column="contract_start_date" property="contractStartDate" jdbcType="DATE"/>
+        <result column="contract_end_date" property="contractEndDate" jdbcType="DATE"/>
+        <result column="salary" property="salary" jdbcType="DECIMAL"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="fleet_id" property="fleetId" jdbcType="BIGINT"/>
+        <result column="current_vehicle_id" property="currentVehicleId" jdbcType="BIGINT"/>
+        <result column="driving_experience" property="drivingExperience" jdbcType="INTEGER"/>
+        <result column="safety_score" property="safetyScore" jdbcType="DECIMAL"/>
+        <result column="service_score" property="serviceScore" jdbcType="DECIMAL"/>
+        <result column="total_mileage" property="totalMileage" jdbcType="INTEGER"/>
+        <result column="accident_count" property="accidentCount" jdbcType="INTEGER"/>
+        <result column="violation_count" property="violationCount" jdbcType="INTEGER"/>
+        <result column="last_medical_exam_date" property="lastMedicalExamDate" jdbcType="DATE"/>
+        <result column="next_medical_exam_date" property="nextMedicalExamDate" jdbcType="DATE"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+        <result column="create_user" property="createUser" jdbcType="BIGINT"/>
+        <result column="update_user" property="updateUser" jdbcType="BIGINT"/>
+    </resultMap>
+
+    <!-- 基础字段 -->
+    <sql id="Base_Column_List">
+        id, name, id_number, driver_license_number, driver_license_type, driver_license_issue_date, 
+        driver_license_expiry_date, qualification_number, qualification_expiry_date, phone, email, 
+        gender, birth_date, nationality, address, emergency_contact, emergency_phone, emergency_relationship, 
+        hire_date, contract_start_date, contract_end_date, salary, status, fleet_id, current_vehicle_id, 
+        driving_experience, safety_score, service_score, total_mileage, accident_count, violation_count, 
+        last_medical_exam_date, next_medical_exam_date, remark, create_time, update_time, create_user, 
+        update_user
+    </sql>
+
+    <!-- 查询在职司机 -->
+    <select id="selectActiveDrivers" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM pd_driver
+        WHERE status = 'ACTIVE' AND is_deleted = 0
+    </select>
+
+    <!-- 分页查询司机档案 -->
+    <select id="selectDriverPage" resultMap="BaseResultMap">
+        SELECT 
+        <include refid="Base_Column_List"/>
+        FROM pd_driver
+        <where>
+            is_deleted = 0
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="phone != null and phone != ''">
+                AND phone LIKE CONCAT('%', #{phone}, '%')
+            </if>
+            <if test="driverLicenseType != null and driverLicenseType != ''">
+                AND driver_license_type = #{driverLicenseType}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="fleetId != null">
+                AND fleet_id = #{fleetId}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByFleetId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM pd_driver WHERE fleet_id = #{fleetId} AND is_deleted = 0
+    </select>
+
+    <select id="selectByStatus" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM pd_driver WHERE status = #{status} AND is_deleted = 0
+    </select>
+
+    <select id="selectByPhone" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM pd_driver WHERE phone = #{phone} AND is_deleted = 0 LIMIT 1
+    </select>
+
+    <select id="selectByIdNumber" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM pd_driver WHERE id_number = #{idNumber} AND is_deleted = 0 LIMIT 1
+    </select>
+
+    <select id="selectLicenseExpiringDrivers" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM pd_driver 
+        WHERE is_deleted = 0 AND driver_license_expiry_date &lt;= DATE_ADD(CURDATE(), INTERVAL #{days} DAY)
+    </select>
+
+    <select id="selectQualificationExpiringDrivers" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM pd_driver 
+        WHERE is_deleted = 0 AND qualification_expiry_date &lt;= DATE_ADD(CURDATE(), INTERVAL #{days} DAY)
+    </select>
+
+    <select id="selectByDrivingExperience" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM pd_driver 
+        WHERE is_deleted = 0 AND driving_experience BETWEEN #{minExperience} AND #{maxExperience}
+    </select>
+
+    <select id="selectByDriverLicenseNumber" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM pd_driver WHERE driver_license_number = #{driverLicenseNumber} AND is_deleted = 0 LIMIT 1
+    </select>
+
+    <select id="selectAvailableDrivers" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM pd_driver WHERE status = 'ACTIVE' AND is_deleted = 0
+    </select>
+
+    <select id="selectByDriverLicenseType" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM pd_driver WHERE driver_license_type = #{driverLicenseType} AND is_deleted = 0
+    </select>
+
+    <select id="selectMedicalExamRequiredDrivers" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM pd_driver WHERE is_deleted = 0 AND next_medical_exam_date &lt;= CURDATE()
+    </select>
+
+    <select id="selectByCurrentVehicleId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM pd_driver WHERE current_vehicle_id = #{vehicleId} AND is_deleted = 0 LIMIT 1
+    </select>
+
+    <select id="selectBySafetyScoreRange" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM pd_driver WHERE is_deleted = 0 AND safety_score BETWEEN #{minScore} AND #{maxScore}
+    </select>
+
+    <update id="batchUpdateStatus">
+        UPDATE pd_driver SET status = #{status} WHERE id IN
+        <foreach collection="driverIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+
+    <update id="updateCurrentVehicle">
+        UPDATE pd_driver SET current_vehicle_id = #{vehicleId} WHERE id = #{driverId}
+    </update>
+
+    <update id="updateSafetyScore">
+        UPDATE pd_driver SET safety_score = #{safetyScore} WHERE id = #{driverId}
+    </update>
+
+    <update id="updateServiceScore">
+        UPDATE pd_driver SET service_score = #{serviceScore} WHERE id = #{driverId}
+    </update>
+
+    <update id="updateTotalMileage">
+        UPDATE pd_driver SET total_mileage = #{totalMileage} WHERE id = #{driverId}
+    </update>
+
+    <update id="incrementAccidentCount">
+        UPDATE pd_driver SET accident_count = accident_count + 1 WHERE id = #{driverId}
+    </update>
+
+    <update id="incrementViolationCount">
+        UPDATE pd_driver SET violation_count = violation_count + 1 WHERE id = #{driverId}
+    </update>
+
+    <update id="softDeleteById">
+        UPDATE pd_driver SET is_deleted = 1 WHERE id = #{driverId}
+    </update>
+
+    <update id="batchSoftDelete">
+        UPDATE pd_driver SET is_deleted = 1 WHERE id IN
+        <foreach collection="driverIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+
+    <select id="checkIdNumberExists" resultType="int">
+        SELECT COUNT(1) FROM pd_driver WHERE id_number = #{idNumber} AND is_deleted = 0
+        <if test="excludeId != null">AND id != #{excludeId}</if>
+    </select>
+
+    <select id="checkDriverLicenseNumberExists" resultType="int">
+        SELECT COUNT(1) FROM pd_driver WHERE driver_license_number = #{driverLicenseNumber} AND is_deleted = 0
+        <if test="excludeId != null">AND id != #{excludeId}</if>
+    </select>
+
+    <select id="checkPhoneExists" resultType="int">
+        SELECT COUNT(1) FROM pd_driver WHERE phone = #{phone} AND is_deleted = 0
+        <if test="excludeId != null">AND id != #{excludeId}</if>
+    </select>
+
+    <select id="selectDriverStatistics" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM pd_driver WHERE is_deleted = 0
+    </select>
+
+    <select id="selectByAgeRange" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM pd_driver WHERE is_deleted = 0 
+        AND TIMESTAMPDIFF(YEAR, birth_date, CURDATE()) BETWEEN #{minAge} AND #{maxAge}
+    </select>
+
+    <select id="selectByBirthDateRange" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM pd_driver WHERE is_deleted = 0 
+        AND DATE_FORMAT(birth_date, '%m-%d') BETWEEN DATE_FORMAT(#{startDate}, '%m-%d') AND DATE_FORMAT(#{endDate}, '%m-%d')
+    </select>
+</mapper>

@@ -1,0 +1,60 @@
+<!--pages/test/api-test.wxml-->
+<view class="container">
+  <view class="header">
+    <text class="title">🚛 TMS API测试</text>
+    <view class="api-info">
+      <text class="api-url">API地址: {{apiBaseUrl}}</text>
+      <text class="connection-status">状态: {{connectionStatus}}</text>
+    </view>
+  </view>
+
+  <view class="action-buttons">
+    <button class="retry-btn" bindtap="retryTests" disabled="{{loading}}">
+      {{loading ? '测试中...' : '重新测试'}}
+    </button>
+    <button class="clear-btn" bindtap="clearResults" disabled="{{loading}}">
+      清除结果
+    </button>
+    <button class="test-btn" bindtap="testLogin" disabled="{{loading}}">
+      测试登录
+    </button>
+    <button class="test-btn" bindtap="testCreateOrder" disabled="{{loading}}">
+      创建订单
+    </button>
+  </view>
+
+  <view class="test-results">
+    <view 
+      class="test-item {{item.status}}" 
+      wx:for="{{testResults}}" 
+      wx:key="name"
+      bindtap="viewDetails"
+      data-index="{{index}}"
+    >
+      <view class="test-header">
+        <text class="test-name">{{item.name}}</text>
+        <view class="test-status">
+          <text class="status-icon">{{item.status === 'success' ? '✓' : '✗'}}</text>
+          <text class="status-text">{{item.status === 'success' ? '成功' : '失败'}}</text>
+        </view>
+      </view>
+      
+      <view class="test-details">
+        <text class="test-message">{{item.message}}</text>
+        <text class="test-duration" wx:if="{{item.duration > 0}}">耗时: {{item.duration}}ms</text>
+      </view>
+      
+      <view class="test-data" wx:if="{{item.data}}">
+        <text class="data-preview">点击查看详细数据</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">
+    <text>正在运行API测试...</text>
+  </view>
+
+  <view class="empty" wx:if="{{!loading && testResults.length === 0}}">
+    <text>暂无测试结果</text>
+  </view>
+</view>

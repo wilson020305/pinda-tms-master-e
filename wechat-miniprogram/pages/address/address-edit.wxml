@@ -1,0 +1,157 @@
+<!--pages/address/address-edit.wxml-->
+<view class="container">
+  <!-- 加载状态 -->
+  <view class="loading-overlay" wx:if="{{isLoading}}">
+    <view class="loading-content">
+      <view class="loading-spinner"></view>
+      <text class="loading-text">正在加载地址信息...</text>
+    </view>
+  </view>
+
+  <!-- 地址编辑表单 -->
+  <view class="edit-form" wx:if="{{!isLoading}}">
+    <!-- 基本信息 -->
+    <view class="form-section">
+      <view class="section-title">基本信息</view>
+      
+      <!-- 联系人姓名 -->
+      <view class="form-item">
+        <text class="form-label">联系人姓名</text>
+        <input 
+          class="form-input {{!formValidation.contactName.valid ? 'error' : ''}}"
+          placeholder="请输入联系人姓名"
+          value="{{formData.contactName}}"
+          data-field="contactName"
+          bindinput="onInputChange"
+        />
+        <text class="error-text" wx:if="{{!formValidation.contactName.valid}}">
+          {{formValidation.contactName.error}}
+        </text>
+      </view>
+      
+      <!-- 联系电话 -->
+      <view class="form-item">
+        <text class="form-label">联系电话</text>
+        <input 
+          class="form-input {{!formValidation.contactPhone.valid ? 'error' : ''}}"
+          placeholder="请输入联系电话"
+          value="{{formData.contactPhone}}"
+          data-field="contactPhone"
+          bindinput="onInputChange"
+          type="number"
+          maxlength="11"
+        />
+        <text class="error-text" wx:if="{{!formValidation.contactPhone.valid}}">
+          {{formValidation.contactPhone.error}}
+        </text>
+      </view>
+      
+      <!-- 地址类型 -->
+      <view class="form-item">
+        <text class="form-label">地址类型</text>
+        <picker
+          class="form-picker"
+          range="{{typeOptions}}"
+          range-key="text"
+          value="{{selectedTypeIndex}}"
+          bindchange="onTypeChange"
+        >
+          <view class="picker-display">
+            <text class="picker-text">{{selectedTypeText}}</text>
+            <text class="picker-arrow">▼</text>
+          </view>
+        </picker>
+      </view>
+    </view>
+
+    <!-- 地址信息 -->
+    <view class="form-section">
+      <view class="section-title">地址信息</view>
+      
+      <!-- 省市区选择 -->
+      <view class="form-item">
+        <text class="form-label">所在地区</text>
+        <view class="address-selector" bindtap="selectAddress">
+          <text class="address-text" wx:if="{{formData.provinceName && formData.cityName && formData.countyName}}">
+            {{formData.provinceName}} {{formData.cityName}} {{formData.countyName}}
+          </text>
+          <text class="address-placeholder" wx:else>请选择省市区</text>
+          <text class="selector-arrow">></text>
+        </view>
+        <text class="error-text" wx:if="{{!formValidation.provinceId.valid}}">
+          {{formValidation.provinceId.error}}
+        </text>
+      </view>
+      
+      <!-- 详细地址 -->
+      <view class="form-item">
+        <text class="form-label">详细地址</text>
+        <textarea 
+          class="form-textarea {{!formValidation.detailAddress.valid ? 'error' : ''}}"
+          placeholder="请输入详细地址，如街道、门牌号等"
+          value="{{formData.detailAddress}}"
+          data-field="detailAddress"
+          bindinput="onInputChange"
+          maxlength="200"
+          auto-height
+        ></textarea>
+        <text class="error-text" wx:if="{{!formValidation.detailAddress.valid}}">
+          {{formValidation.detailAddress.error}}
+        </text>
+      </view>
+      
+      <!-- 完整地址预览 -->
+      <view class="form-item" wx:if="{{formData.fullAddress && formData.detailAddress}}">
+        <text class="form-label">完整地址</text>
+        <view class="address-preview">
+          <text class="preview-text">{{formData.fullAddress}} {{formData.detailAddress}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 其他设置 -->
+    <view class="form-section">
+      <view class="section-title">其他设置</view>
+      
+      <!-- 设为默认地址 -->
+      <view class="form-item">
+        <text class="form-label">设为默认地址</text>
+        <switch 
+          class="form-switch"
+          checked="{{formData.isDefault}}"
+          bindchange="onDefaultChange"
+        />
+        <text class="switch-desc">设为默认{{formData.type === 'sender' ? '发货' : '收货'}}地址</text>
+      </view>
+    </view>
+
+    <!-- 操作按钮 -->
+    <view class="action-section">
+      <button 
+        class="save-btn" 
+        bindtap="saveAddress"
+        loading="{{isSaving}}"
+        disabled="{{isSaving}}"
+      >
+        {{isEdit ? '更新地址' : '保存地址'}}
+      </button>
+      
+      <button 
+        class="delete-btn" 
+        wx:if="{{isEdit}}"
+        bindtap="deleteAddress"
+      >
+        删除地址
+      </button>
+    </view>
+  </view>
+
+  <!-- 地址选择器组件 -->
+  <address-picker
+    show="{{showAddressPicker}}"
+    selectedAddress="{{formData}}"
+    addressType="{{formData.type}}"
+    bind:confirm="onAddressConfirm"
+    bind:cancel="onAddressCancel"
+  />
+</view>

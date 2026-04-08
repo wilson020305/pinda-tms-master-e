@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: pd-druid
+  profiles:
+    active: local
+  cloud:
+    nacos:
+      discovery:
+        enabled: false
+      config:
+        enabled: false
+
+# 服务器配置
+server:
+  port: 8193
+  servlet:
+    context-path: /druid
+
+# 日志配置
+logging:
+  level:
+    com.itheima.pinda: DEBUG
+    org.springframework: INFO
+    root: INFO
+
+# 管理端点配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always

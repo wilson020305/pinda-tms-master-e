@@ -1,0 +1,12 @@
+server:
+  port: 8208
+  servlet:
+    context-path: /reconciliation-api
+spring:
+  cloud:
+    nacos:
+      config:
+        enabled: false
+      discovery:
+        enabled: false
+

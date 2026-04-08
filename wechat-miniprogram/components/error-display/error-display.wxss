@@ -1,0 +1,297 @@
+/* components/error-display/error-display.wxss */
+
+.error-display {
+  margin: 10rpx 20rpx;
+  border-radius: 8rpx;
+  border: 1rpx solid;
+  transition: all 0.3s ease;
+}
+
+/* Banner模式样式 */
+.error-banner {
+  padding: 20rpx;
+}
+
+.error-banner .error-content {
+  display: flex;
+  align-items: flex-start;
+  gap: 16rpx;
+}
+
+.error-banner .error-icon {
+  flex-shrink: 0;
+  margin-top: 4rpx;
+}
+
+.error-banner .error-message {
+  flex: 1;
+  min-width: 0;
+}
+
+.error-banner .message-text {
+  display: block;
+  font-size: 28rpx;
+  line-height: 1.4;
+  color: #333;
+  word-break: break-all;
+}
+
+.error-banner .suggestion-text {
+  display: block;
+  font-size: 24rpx;
+  line-height: 1.4;
+  color: #666;
+  margin-top: 8rpx;
+}
+
+.error-banner .error-actions {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  flex-shrink: 0;
+}
+
+.error-banner .retry-btn {
+  font-size: 24rpx;
+  padding: 8rpx 16rpx;
+}
+
+.error-banner .close-btn {
+  padding: 8rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Card模式样式 */
+.error-card {
+  margin: 20rpx;
+  border-radius: 12rpx;
+  overflow: hidden;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+}
+
+.error-card .card-header {
+  display: flex;
+  align-items: center;
+  padding: 24rpx;
+  gap: 16rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.error-card .error-icon {
+  flex-shrink: 0;
+}
+
+.error-card .error-title {
+  flex: 1;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.error-card .close-btn {
+  padding: 8rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.error-card .card-body {
+  padding: 24rpx;
+}
+
+.error-card .error-message {
+  margin-bottom: 16rpx;
+}
+
+.error-card .message-text {
+  font-size: 28rpx;
+  line-height: 1.5;
+  color: #333;
+  word-break: break-all;
+}
+
+.error-card .error-suggestion {
+  margin-bottom: 16rpx;
+  padding: 16rpx;
+  background-color: rgba(0, 0, 0, 0.02);
+  border-radius: 8rpx;
+}
+
+.error-card .suggestion-label {
+  font-size: 24rpx;
+  color: #666;
+  font-weight: 600;
+}
+
+.error-card .suggestion-text {
+  font-size: 24rpx;
+  line-height: 1.4;
+  color: #666;
+  margin-left: 8rpx;
+}
+
+.error-card .error-code {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.error-card .code-label {
+  font-weight: 600;
+}
+
+.error-card .code-text {
+  margin-left: 8rpx;
+  font-family: monospace;
+}
+
+.error-card .card-footer {
+  padding: 24rpx;
+  border-top: 1rpx solid #f0f0f0;
+  display: flex;
+  gap: 16rpx;
+}
+
+.error-card .retry-btn {
+  flex: 1;
+}
+
+.error-card .details-btn {
+  flex: 1;
+}
+
+/* Inline模式样式 */
+.error-inline {
+  padding: 16rpx 20rpx;
+  margin: 8rpx 0;
+}
+
+.error-inline .inline-content {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 12rpx;
+}
+
+.error-inline .error-icon {
+  flex-shrink: 0;
+}
+
+.error-inline .error-message {
+  flex: 1;
+  min-width: 0;
+}
+
+.error-inline .message-text {
+  font-size: 26rpx;
+  line-height: 1.4;
+  color: #333;
+  word-break: break-all;
+}
+
+.error-inline .close-btn {
+  padding: 6rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.error-inline .inline-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.error-inline .retry-btn {
+  font-size: 24rpx;
+  padding: 8rpx 16rpx;
+}
+
+/* 响应式设计 */
+@media (max-width: 480px) {
+  .error-banner .error-content {
+    flex-direction: column;
+    gap: 12rpx;
+  }
+  
+  .error-banner .error-actions {
+    align-self: flex-end;
+  }
+  
+  .error-card .card-footer {
+    flex-direction: column;
+  }
+}
+
+/* 动画效果 */
+.error-display {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 主题变体 */
+.error-display.error {
+  border-color: #FFE6E6;
+  background-color: #FFF2F2;
+}
+
+.error-display.warning {
+  border-color: #FFEDE6;
+  background-color: #FFF7F0;
+}
+
+.error-display.info {
+  border-color: #E6F4FF;
+  background-color: #F0F9FF;
+}
+
+.error-display.success {
+  border-color: #E6F7E6;
+  background-color: #F0FFF0;
+}
+
+/* 自定义样式钩子 */
+.error-display.compact {
+  margin: 8rpx 16rpx;
+  padding: 12rpx 16rpx;
+}
+
+.error-display.compact .message-text {
+  font-size: 26rpx;
+}
+
+.error-display.compact .suggestion-text {
+  font-size: 22rpx;
+}
+
+.error-display.rounded {
+  border-radius: 20rpx;
+}
+
+.error-display.shadow {
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+}
+
+.error-display.bordered {
+  border-width: 2rpx;
+}
+
+.error-display.no-margin {
+  margin: 0;
+}
+
+.error-display.full-width {
+  margin-left: 0;
+  margin-right: 0;
+  border-radius: 0;
+}

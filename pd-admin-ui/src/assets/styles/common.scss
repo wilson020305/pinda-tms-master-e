@@ -1,0 +1,124 @@
+// TMS系统通用样式规范
+
+// 颜色变量
+:root {
+  --primary-color: #409eff;
+  --success-color: #67c23a;
+  --warning-color: #e6a23c;
+  --danger-color: #f56c6c;
+  --info-color: #909399;
+  --text-primary: #303133;
+  --text-regular: #606266;
+  --text-secondary: #909399;
+  --border-color: #dcdfe6;
+  --background-color: #f5f7fa;
+  --background-white: #ffffff;
+}
+
+// 间距变量
+$spacing-xs: 4px;
+$spacing-sm: 8px;
+$spacing-md: 16px;
+$spacing-lg: 24px;
+$spacing-xl: 32px;
+
+// 字体变量
+$font-size-sm: 14px;
+$font-size-base: 16px;
+$font-size-lg: 18px;
+$font-size-xl: 20px;
+$font-size-title: 28px;
+
+// 页面容器通用样式
+.page-container {
+  padding: $spacing-lg;
+  background-color: var(--background-color);
+  min-height: calc(100vh - 84px);
+}
+
+// 页面标题通用样式
+.page-header {
+  margin-bottom: $spacing-xl;
+  text-align: center;
+  
+  h2 {
+    font-size: $font-size-title;
+    color: var(--text-primary);
+    margin: 0 0 $spacing-sm 0;
+    font-weight: 600;
+  }
+  
+  p {
+    font-size: $font-size-base;
+    color: var(--text-secondary);
+    margin: 0;
+  }
+}
+
+// 卡片通用样式
+.common-card {
+  margin-bottom: $spacing-lg;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+  transition: all 0.3s ease;
+  
+  &:hover {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
+  }
+}
+
+// 搜索区域通用样式
+.search-section {
+  margin-bottom: $spacing-lg;
+  
+  .search-actions {
+    margin-top: $spacing-lg;
+    text-align: center;
+    
+    .el-button {
+      margin: 0 $spacing-sm;
+    }
+  }
+}
+
+// 表格通用样式
+.table-section {
+  .table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    
+    span {
+      font-size: $font-size-lg;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    
+    .table-actions {
+      .el-button {
+        margin-left: $spacing-sm;
+      }
+    }
+  }
+  
+  .pagination-container {
+    margin-top: $spacing-lg;
+    text-align: right;
+  }
+}
+
+// 响应式设计
+@media (max-width: 768px) {
+  .page-container {
+    padding: $spacing-md;
+  }
+  
+  .table-header {
+    flex-direction: column;
+    align-items: flex-start;
+    
+    .table-actions {
+      margin-top: $spacing-sm;
+    }
+  }
+}

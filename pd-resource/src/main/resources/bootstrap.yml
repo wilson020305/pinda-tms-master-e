@@ -1,0 +1,12 @@
+server:
+  port: 8194
+
+spring:
+  application:
+    name: pd-resource
+  profiles:
+    active: local
+  cloud:
+    nacos:
+      config:
+        enabled: false

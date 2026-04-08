@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>删除图标可见性测试</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f7fa;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .title {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 40px;
+            font-size: 32px;
+            font-weight: bold;
+        }
+        
+        .comparison-section {
+            margin-bottom: 40px;
+            padding: 30px;
+            border: 2px solid #e9ecef;
+            border-radius: 16px;
+            background: #f8f9fa;
+        }
+        
+        .section-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 25px;
+            text-align: center;
+            color: #495057;
+        }
+        
+        .icon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            margin: 25px 0;
+        }
+        
+        .icon-card {
+            text-align: center;
+            padding: 20px;
+            border: 1px solid #dee2e6;
+            border-radius: 12px;
+            background: white;
+            transition: all 0.3s ease;
+        }
+        
+        .icon-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            border-color: #007bff;
+        }
+        
+        .icon-label {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #495057;
+        }
+        
+        /* 图标按钮样式 */
+        .test-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+        
+        /* 原始红色样式 */
+        .original-btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            color: white;
+            border-radius: 50%;
+        }
+        
+        /* 灰色低调样式 */
+        .minimal-btn {
+            background: #F8F9FA;
+            border: 1px solid #DEE2E6;
+        }
+        
+        /* 新的明显样式 */
+        .obvious-btn {
+            background: #FFF5F5;
+            border: 2px solid #E53E3E;
+            box-shadow: 0 2px 8px rgba(229, 62, 62, 0.15);
+        }
+        
+        .obvious-btn:hover {
+            border-color: #C53030;
+            background: #FED7D7;
+            box-shadow: 0 4px 12px rgba(229, 62, 62, 0.25);
+        }
+        
+        .icon-img {
+            width: 20px;
+            height: 20px;
+        }
+        
+        .visibility-rating {
+            margin-top: 15px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .high-visibility {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .medium-visibility {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .low-visibility {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .cargo-demo {
+            background: #f8f9fa;
+            border-radius: 16px;
+            padding: 25px;
+            margin: 30px 0;
+            border: 2px solid #e9ecef;
+        }
+        
+        .cargo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .cargo-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .recommendation {
+            background: linear-gradient(135deg, #e8f5e8 0%, #d4edda 100%);
+            border-left: 5px solid #28a745;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 40px;
+        }
+        
+        .recommendation h3 {
+            color: #28a745;
+            margin-top: 0;
+            font-size: 20px;
+        }
+        
+        .pros-cons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .pros, .cons {
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        .pros {
+            background: #e8f5e8;
+            border-left: 4px solid #28a745;
+        }
+        
+        .cons {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">🔍 删除图标可见性测试</h1>
+        
+        <!-- 图标对比 -->
+        <div class="comparison-section">
+            <h2 class="section-title">📊 三种设计方案对比</h2>
+            
+            <div class="icon-grid">
+                <!-- 原始设计 -->
+                <div class="icon-card">
+                    <div class="icon-label">原始设计</div>
+                    <button class="test-btn original-btn">✕</button>
+                    <div class="visibility-rating medium-visibility">
+                        可见性: 中等
+                    </div>
+                    <div class="pros-cons">
+                        <div class="pros">
+                            <strong>优点:</strong>
+                            <ul>
+                                <li>色彩鲜明</li>
+                                <li>容易注意到</li>
+                            </ul>
+                        </div>
+                        <div class="cons">
+                            <strong>缺点:</strong>
+                            <ul>
+                                <li>过于刺眼</li>
+                                <li>视觉冲击强</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 低调设计 -->
+                <div class="icon-card">
+                    <div class="icon-label">低调设计</div>
+                    <button class="test-btn minimal-btn">
+                        <img src="images/delete-minimal.svg" class="icon-img" alt="删除" />
+                    </button>
+                    <div class="visibility-rating low-visibility">
+                        可见性: 较低
+                    </div>
+                    <div class="pros-cons">
+                        <div class="pros">
+                            <strong>优点:</strong>
+                            <ul>
+                                <li>视觉和谐</li>
+                                <li>不突兀</li>
+                            </ul>
+                        </div>
+                        <div class="cons">
+                            <strong>缺点:</strong>
+                            <ul>
+                                <li>不够明显</li>
+                                <li>可能被忽略</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 明显设计 -->
+                <div class="icon-card">
+                    <div class="icon-label">🎯 明显设计 (推荐)</div>
+                    <button class="test-btn obvious-btn">
+                        <img src="images/delete-trash.svg" class="icon-img" alt="删除" />
+                    </button>
+                    <div class="visibility-rating high-visibility">
+                        可见性: 很高 ⭐
+                    </div>
+                    <div class="pros-cons">
+                        <div class="pros">
+                            <strong>优点:</strong>
+                            <ul>
+                                <li>一眼就能识别</li>
+                                <li>垃圾桶图标直观</li>
+                                <li>颜色适中</li>
+                                <li>现代化设计</li>
+                            </ul>
+                        </div>
+                        <div class="cons">
+                            <strong>注意:</strong>
+                            <ul>
+                                <li>需要平衡突出度</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 实际效果演示 -->
+        <div class="comparison-section">
+            <h2 class="section-title">📱 实际页面效果</h2>
+            
+            <div class="cargo-demo">
+                <div class="cargo-header">
+                    <span class="cargo-title">📦 货物 1</span>
+                    <button class="test-btn obvious-btn">
+                        <img src="images/delete-trash.svg" class="icon-img" alt="删除" />
+                    </button>
+                </div>
+                <div style="color: #666; font-size: 14px; margin-top: 10px;">
+                    货物名称: 电子产品<br>
+                    重量: 2.5kg | 体积: 0.1m³ | 数量: 1件
+                </div>
+            </div>
+            
+            <div class="cargo-demo">
+                <div class="cargo-header">
+                    <span class="cargo-title">📦 货物 2</span>
+                    <button class="test-btn obvious-btn">
+                        <img src="images/delete-trash.svg" class="icon-img" alt="删除" />
+                    </button>
+                </div>
+                <div style="color: #666; font-size: 14px; margin-top: 10px;">
+                    货物名称: 日用品<br>
+                    重量: 1.0kg | 体积: 0.05m³ | 数量: 3件
+                </div>
+            </div>
+        </div>
+        
+        <!-- 推荐方案 -->
+        <div class="recommendation">
+            <h3>✅ 最终推荐方案: 垃圾桶图标设计</h3>
+            <p><strong>为什么选择这个方案？</strong></p>
+            <ul>
+                <li>🗑️ <strong>直观识别：</strong>垃圾桶是国际通用的删除符号，用户一眼就能理解</li>
+                <li>🎨 <strong>视觉平衡：</strong>使用淡红色背景和红色边框，既明显又不过分刺眼</li>
+                <li>📏 <strong>尺寸适中：</strong>64rpx的尺寸确保在手机屏幕上清晰可见</li>
+                <li>✨ <strong>交互反馈：</strong>悬停时颜色加深，提供清晰的交互反馈</li>
+                <li>🎯 <strong>用户体验：</strong>完美平衡了可见性和美观性</li>
+            </ul>
+            
+            <p style="margin-top: 20px; padding: 15px; background: rgba(40, 167, 69, 0.1); border-radius: 8px; border-left: 4px solid #28a745;">
+                <strong>🎉 现在的删除按钮可以让用户立即识别出删除功能，同时保持了页面的整体美观！</strong>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

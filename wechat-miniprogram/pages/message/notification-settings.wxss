@@ -1,0 +1,273 @@
+/* pages/message/notification-settings.wxss */
+
+.container {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+  padding-bottom: 40rpx;
+}
+
+/* 页面头部 */
+.header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 30rpx 20rpx;
+  color: white;
+  text-align: center;
+}
+
+.page-title {
+  display: block;
+  font-size: 36rpx;
+  font-weight: 700;
+  margin-bottom: 8rpx;
+}
+
+.page-desc {
+  font-size: 26rpx;
+  opacity: 0.9;
+}
+
+/* 设置区域 */
+.section {
+  background: white;
+  margin: 20rpx 15rpx;
+  border-radius: 20rpx;
+  overflow: hidden;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.1);
+}
+
+.section-header {
+  padding: 25rpx;
+  background: #f8f9ff;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+/* 设置项 */
+.setting-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 25rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.setting-item:last-child {
+  border-bottom: none;
+}
+
+.setting-info {
+  flex: 1;
+  margin-right: 20rpx;
+}
+
+.setting-title {
+  display: block;
+  font-size: 30rpx;
+  color: #333;
+  font-weight: 500;
+  margin-bottom: 6rpx;
+}
+
+.setting-desc {
+  font-size: 24rpx;
+  color: #666;
+  line-height: 1.4;
+}
+
+.setting-switch {
+  transform: scale(0.9);
+}
+
+/* 时间设置 */
+.time-setting {
+  padding: 25rpx;
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.time-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.time-label {
+  font-size: 26rpx;
+  color: #666;
+  margin-bottom: 12rpx;
+}
+
+.time-picker {
+  background: #f8f9ff;
+  border-radius: 12rpx;
+  padding: 12rpx 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 120rpx;
+  border: 2rpx solid #e0e0e0;
+  transition: all 0.3s ease;
+}
+
+.time-picker:active {
+  background: #eeefff;
+  border-color: #667eea;
+}
+
+.time-value {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+.time-arrow {
+  font-size: 20rpx;
+  color: #999;
+  margin-left: 8rpx;
+}
+
+.time-divider {
+  font-size: 28rpx;
+  color: #999;
+  padding: 0 10rpx;
+}
+
+/* 操作按钮区域 */
+.actions-section {
+  margin: 20rpx 15rpx;
+}
+
+.action-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15rpx;
+  margin-bottom: 20rpx;
+}
+
+.action-btn {
+  background: white;
+  border-radius: 16rpx;
+  padding: 25rpx 20rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.1);
+  border: none;
+  transition: all 0.3s ease;
+}
+
+.action-btn:active {
+  transform: translateY(-2rpx);
+  box-shadow: 0 6rpx 20rpx rgba(0, 0, 0, 0.15);
+}
+
+.action-btn.primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.action-btn.secondary {
+  background: #f8f9ff;
+  color: #667eea;
+  border: 2rpx solid #e0e0ff;
+}
+
+.btn-icon {
+  font-size: 32rpx;
+}
+
+.btn-text {
+  font-size: 26rpx;
+  font-weight: 500;
+}
+
+/* 危险操作按钮 */
+.danger-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.danger-btn {
+  background: #fff;
+  border: 2rpx solid #ff4757;
+  border-radius: 16rpx;
+  padding: 20rpx;
+  color: #ff4757;
+  font-size: 28rpx;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.danger-btn:active {
+  background: #ff4757;
+  color: white;
+}
+
+.danger-btn.outline {
+  border-color: #ddd;
+  color: #999;
+}
+
+.danger-btn.outline:active {
+  background: #f0f0f0;
+  color: #666;
+}
+
+/* 说明信息 */
+.notice-section {
+  margin: 20rpx 15rpx;
+  padding: 20rpx;
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 16rpx;
+  backdrop-filter: blur(10rpx);
+}
+
+.notice-item {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 8rpx 0;
+}
+
+.notice-icon {
+  font-size: 24rpx;
+  opacity: 0.8;
+}
+
+.notice-text {
+  font-size: 24rpx;
+  color: #666;
+  line-height: 1.4;
+}
+
+/* 响应式设计 */
+@media (max-width: 750rpx) {
+  .time-setting {
+    flex-direction: column;
+    gap: 15rpx;
+  }
+  
+  .time-divider {
+    transform: rotate(90deg);
+  }
+  
+  .action-grid {
+    grid-template-columns: 1fr;
+    gap: 12rpx;
+  }
+  
+  .action-btn {
+    flex-direction: row;
+    justify-content: center;
+    gap: 12rpx;
+  }
+}

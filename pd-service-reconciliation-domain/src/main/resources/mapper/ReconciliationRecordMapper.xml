@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itheima.pinda.reconciliation.mapper.ReconciliationRecordMapper">
+
+    <!-- 基本字段映射（开启了map-underscore-to-camel-case也能正常工作） -->
+    <resultMap id="BaseResultMap" type="com.itheima.pinda.reconciliation.entity.ReconciliationRecord">
+        <id column="id" property="id" />
+        <result column="record_code" property="recordCode" />
+        <result column="customer_id" property="customerId" />
+        <result column="customer_name" property="customerName" />
+        <result column="status" property="status" />
+        <result column="create_time" property="createTime" />
+        <result column="execute_time" property="executeTime" />
+        <result column="confirm_time" property="confirmTime" />
+        <result column="remark" property="remark" />
+    </resultMap>
+
+</mapper>
+

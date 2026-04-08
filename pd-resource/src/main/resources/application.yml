@@ -1,0 +1,12 @@
+server:
+  port: 8202
+  servlet:
+    context-path: /resource-api
+spring:
+  cloud:
+    nacos:
+      config:
+        enabled: false
+      discovery:
+        enabled: false
+

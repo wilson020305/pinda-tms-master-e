@@ -1,0 +1,123 @@
+// 全局过渡动画样式
+
+// 淡入淡出
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.fade-enter,
+.fade-leave-to {
+  opacity: 0;
+}
+
+// 滑动
+.slide-fade-enter-active {
+  transition: all 0.3s ease;
+}
+
+.slide-fade-leave-active {
+  transition: all 0.3s cubic-bezier(1, 0.5, 0.8, 1);
+}
+
+.slide-fade-enter,
+.slide-fade-leave-to {
+  transform: translateX(10px);
+  opacity: 0;
+}
+
+// 缩放
+.scale-fade-enter-active,
+.scale-fade-leave-active {
+  transition: all 0.3s ease;
+}
+
+.scale-fade-enter,
+.scale-fade-leave-to {
+  transform: scale(0.9);
+  opacity: 0;
+}
+
+// 路由切换动画
+.router-fade-enter-active,
+.router-fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.router-fade-enter,
+.router-fade-leave-to {
+  opacity: 0;
+}
+
+// 列表项动画
+.list-enter-active,
+.list-leave-active {
+  transition: all 0.5s ease;
+}
+
+.list-enter,
+.list-leave-to {
+  opacity: 0;
+  transform: translateY(30px);
+}
+
+// 弹窗动画
+.dialog-fade-enter-active {
+  transition: all 0.3s ease;
+}
+
+.dialog-fade-leave-active {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.dialog-fade-enter,
+.dialog-fade-leave-to {
+  opacity: 0;
+  transform: scale(0.9);
+}
+
+// 侧边栏动画
+.sidebar-enter-active,
+.sidebar-leave-active {
+  transition: all 0.3s ease;
+}
+
+.sidebar-enter,
+.sidebar-leave-to {
+  transform: translateX(-100%);
+}
+
+// 加载动画
+.loading-enter-active,
+.loading-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.loading-enter,
+.loading-leave-to {
+  opacity: 0;
+}
+
+// 表格行动画
+.table-row-enter-active,
+.table-row-leave-active {
+  transition: all 0.3s ease;
+}
+
+.table-row-enter,
+.table-row-leave-to {
+  opacity: 0;
+  transform: translateX(-20px);
+}
+
+// 卡片动画
+.card-enter-active,
+.card-leave-active {
+  transition: all 0.3s ease;
+}
+
+.card-enter,
+.card-leave-to {
+  opacity: 0;
+  transform: translateY(20px);
+}

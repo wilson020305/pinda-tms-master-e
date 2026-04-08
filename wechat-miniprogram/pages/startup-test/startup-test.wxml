@@ -1,0 +1,47 @@
+<!--pages/startup-test/startup-test.wxml-->
+<view class="container">
+  <view class="header">
+    <text class="title">🔧 小程序启动测试</text>
+    <text class="subtitle">检查小程序核心功能是否正常</text>
+  </view>
+
+  <view class="test-section">
+    <view class="test-item">
+      <text class="test-label">App实例状态:</text>
+      <text class="test-result">{{appStatus}}</text>
+    </view>
+
+    <view class="test-item">
+      <text class="test-label">Auth模块状态:</text>
+      <text class="test-result">{{authStatus}}</text>
+    </view>
+
+    <view class="test-item">
+      <text class="test-label">页面注册状态:</text>
+      <text class="test-result">{{pageRegistrationStatus}}</text>
+    </view>
+
+    <view class="test-item">
+      <text class="test-label">API连接状态:</text>
+      <text class="test-result">{{apiStatus}}</text>
+    </view>
+  </view>
+
+  <view class="results-section" wx:if="{{testResults.length > 0}}">
+    <text class="section-title">详细结果:</text>
+    <view class="result-item" wx:for="{{testResults}}" wx:key="index">
+      <text class="result-text">{{item}}</text>
+    </view>
+  </view>
+
+  <view class="actions">
+    <button class="action-btn primary" bindtap="onRetestTap">重新测试</button>
+    <button class="action-btn secondary" bindtap="onGoLoginTap">前往登录</button>
+  </view>
+
+  <view class="tips">
+    <text class="tip-title">💡 提示:</text>
+    <text class="tip-text">如果所有测试都通过，说明小程序启动正常</text>
+    <text class="tip-text">如果有错误，请检查控制台日志获取详细信息</text>
+  </view>
+</view>

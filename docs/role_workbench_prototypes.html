@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>角色工作台原型</title>
+    <style>
+      body { font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; margin: 0; background: #f5f7fa; color: #303133; }
+      .wrap { max-width: 1200px; margin: 0 auto; padding: 24px; }
+      h1 { margin: 0 0 8px 0; font-size: 24px; }
+      p { margin: 0 0 16px 0; color: #909399; }
+      .section { background: #fff; border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+      .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+      .card { border: 1px dashed #dcdfe6; border-radius: 10px; padding: 14px; min-height: 120px; }
+      .card h3 { margin: 0 0 8px 0; font-size: 16px; }
+      .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: #ecf5ff; color: #409eff; margin-bottom: 8px; }
+      .list { margin: 8px 0 0 16px; color: #606266; }
+      .list li { margin-bottom: 6px; }
+      .split { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+      .panel { background: #f9fafc; border-radius: 8px; padding: 12px; border: 1px solid #ebeef5; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>角色工作台原型图</h1>
+      <p>用于对齐角色化工作台展示结构与重点入口</p>
+
+      <div class="section">
+        <div class="badge">普通业务用户</div>
+        <div class="grid">
+          <div class="card">
+            <h3>待办订单</h3>
+            <ul class="list">
+              <li>待确认</li>
+              <li>待分配</li>
+              <li>待回单</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>今日任务</h3>
+            <ul class="list">
+              <li>取件任务</li>
+              <li>派件任务</li>
+              <li>异常跟进</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>快速录入</h3>
+            <ul class="list">
+              <li>订单录入</li>
+              <li>费用登记</li>
+              <li>回单上传</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>我的绩效</h3>
+            <ul class="list">
+              <li>今日完成数</li>
+              <li>逾期提醒</li>
+              <li>异常处理率</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="badge">业务管理员</div>
+        <div class="split">
+          <div class="panel">
+            <h3>决策面板</h3>
+            <div class="grid">
+              <div class="card">
+                <h3>待审客户</h3>
+                <ul class="list">
+                  <li>新增客户终审</li>
+                  <li>资料变更复核</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>异常处理</h3>
+                <ul class="list">
+                  <li>运力不足</li>
+                  <li>时效延误</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>调度决策</h3>
+                <ul class="list">
+                  <li>复杂订单方案</li>
+                  <li>资源调配</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>报表中心</h3>
+                <ul class="list">
+                  <li>收入分析</li>
+                  <li>绩效评估</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>关键指标</h3>
+            <ul class="list">
+              <li>异常订单数</li>
+              <li>调度完成率</li>
+              <li>客户审核积压</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="badge">系统管理员</div>
+        <div class="grid">
+          <div class="card">
+            <h3>用户管理</h3>
+            <ul class="list">
+              <li>账号新增</li>
+              <li>角色分配</li>
+              <li>权限配置</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>日志审计</h3>
+            <ul class="list">
+              <li>操作日志</li>
+              <li>异常排查</li>
+              <li>安全告警</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>系统配置</h3>
+            <ul class="list">
+              <li>数据字典</li>
+              <li>系统参数</li>
+              <li>业务规则</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>数据维护</h3>
+            <ul class="list">
+              <li>历史纠错</li>
+              <li>数据修复</li>
+              <li>权限追溯</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+server:
+  port: 8210
+  servlet:
+    context-path: /monitor-api
+spring:
+  cloud:
+    nacos:
+      config:
+        enabled: false
+      discovery:
+        enabled: false
+

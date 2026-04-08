@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itheima.pinda.customer.mapper.PartnerMapper">
+
+    <!-- 合作伙伴信息结果映射 -->
+    <resultMap id="PartnerResultMap" type="com.itheima.pinda.customer.entity.Partner">
+        <id column="id" property="id" />
+        <result column="partner_code" property="partnerCode" />
+        <result column="partner_name" property="partnerName" />
+        <result column="partner_type" property="partnerType" />
+        <result column="business_license" property="businessLicense" />
+        <result column="tax_number" property="taxNumber" />
+        <result column="legal_person" property="legalPerson" />
+        <result column="contact_person" property="contactPerson" />
+        <result column="contact_phone" property="contactPhone" />
+        <result column="contact_email" property="contactEmail" />
+        <result column="contact_address" property="contactAddress" />
+        <result column="service_area" property="serviceArea" />
+        <result column="service_type" property="serviceType" />
+        <result column="cooperation_level" property="cooperationLevel" />
+        <result column="status" property="status" />
+        <result column="credit_rating" property="creditRating" />
+        <result column="contract_start_date" property="contractStartDate" />
+        <result column="contract_end_date" property="contractEndDate" />
+        <result column="remark" property="remark" />
+        <result column="create_user" property="createUser" />
+        <result column="create_time" property="createTime" />
+        <result column="update_user" property="updateUser" />
+        <result column="update_time" property="updateTime" />
+        <result column="is_deleted" property="isDeleted" />
+    </resultMap>
+
+    <!-- 基础查询列 -->
+    <sql id="Base_Column_List">
+        id, partner_code, partner_name, partner_type, business_license, tax_number,
+        legal_person, contact_person, contact_phone, contact_email, contact_address,
+        service_area, service_type, cooperation_level, status, credit_rating,
+        contract_start_date, contract_end_date, remark, create_user, create_time,
+        update_user, update_time, is_deleted
+    </sql>
+
+    <!-- 分页查询合作伙伴列表 -->
+    <select id="selectPartnerPage" resultMap="PartnerResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM pd_partner
+        WHERE is_deleted = 0
+        <if test="partnerName != null and partnerName != ''">
+            AND partner_name LIKE CONCAT('%', #{partnerName}, '%')
+        </if>
+        <if test="partnerType != null and partnerType != ''">
+            AND partner_type = #{partnerType}
+        </if>
+        <if test="cooperationLevel != null and cooperationLevel != ''">
+            AND cooperation_level = #{cooperationLevel}
+        </if>
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+        <if test="creditRating != null and creditRating != ''">
+            AND credit_rating = #{creditRating}
+        </if>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据合作伙伴编码查询合作伙伴信息 -->
+    <select id="selectByPartnerCode" resultMap="PartnerResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM pd_partner
+        WHERE partner_code = #{partnerCode}
+        AND is_deleted = 0
+        LIMIT 1
+    </select>
+
+    <!-- 根据合作伙伴名称模糊查询合作伙伴列表 -->
+    <select id="selectByPartnerName" resultMap="PartnerResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM pd_partner
+        WHERE partner_name LIKE CONCAT('%', #{partnerName}, '%')
+        AND is_deleted = 0
+        ORDER BY partner_name ASC
+    </select>
+
+    <!-- 根据合作伙伴类型查询合作伙伴列表 -->
+    <select id="selectByPartnerType" resultMap="PartnerResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM pd_partner
+        WHERE partner_type = #{partnerType}
+        AND is_deleted = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据合作等级查询合作伙伴列表 -->
+    <select id="selectByCooperationLevel" resultMap="PartnerResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM pd_partner
+        WHERE cooperation_level = #{cooperationLevel}
+        AND is_deleted = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据状态查询合作伙伴列表 -->
+    <select id="selectByStatus" resultMap="PartnerResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM pd_partner
+        WHERE status = #{status}
+        AND is_deleted = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据信用评级查询合作伙伴列表 -->
+    <select id="selectByCreditRating" resultMap="PartnerResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM pd_partner
+        WHERE credit_rating = #{creditRating}
+        AND is_deleted = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据服务区域查询合作伙伴列表 -->
+    <select id="selectByServiceArea" resultMap="PartnerResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM pd_partner
+        WHERE service_area LIKE CONCAT('%', #{serviceArea}, '%')
+        AND is_deleted = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 统计各合作伙伴类型的数量 -->
+    <select id="countByPartnerType" resultType="map">
+        SELECT
+        partner_type as partnerType,
+        COUNT(*) as count
+        FROM pd_partner
+        WHERE is_deleted = 0
+        GROUP BY partner_type
+        ORDER BY count DESC
+    </select>
+
+    <!-- 统计各合作等级的数量 -->
+    <select id="countByCooperationLevel" resultType="map">
+        SELECT
+        cooperation_level as cooperationLevel,
+        COUNT(*) as count
+        FROM pd_partner
+        WHERE is_deleted = 0
+        GROUP BY cooperation_level
+        ORDER BY count DESC
+    </select>
+
+    <!-- 统计各状态的数量 -->
+    <select id="countByStatus" resultType="map">
+        SELECT
+        status,
+        COUNT(*) as count
+        FROM pd_partner
+        WHERE is_deleted = 0
+        GROUP BY status
+        ORDER BY count DESC
+    </select>
+
+    <!-- 统计各信用评级的数量 -->
+    <select id="countByCreditRating" resultType="map">
+        SELECT
+        credit_rating as creditRating,
+        COUNT(*) as count
+        FROM pd_partner
+        WHERE is_deleted = 0
+        GROUP BY credit_rating
+        ORDER BY count DESC
+    </select>
+
+    <!-- 更新合作伙伴状态 -->
+    <update id="updateStatus">
+        UPDATE pd_partner
+        SET status = #{status},
+            update_time = NOW()
+        WHERE id = #{id}
+        AND is_deleted = 0
+    </update>
+
+    <!-- 更新合作等级 -->
+    <update id="updateCooperationLevel">
+        UPDATE pd_partner
+        SET cooperation_level = #{cooperationLevel},
+            update_time = NOW()
+        WHERE id = #{id}
+        AND is_deleted = 0
+    </update>
+
+    <!-- 更新信用评级 -->
+    <update id="updateCreditRating">
+        UPDATE pd_partner
+        SET credit_rating = #{creditRating},
+            update_time = NOW()
+        WHERE id = #{id}
+        AND is_deleted = 0
+    </update>
+
+</mapper>

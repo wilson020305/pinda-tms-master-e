@@ -1,0 +1,304 @@
+<!--pages/order/order-list.wxml-->
+<view class="page-container">
+  <!-- 顶部搜索和筛选 -->
+  <view class="header-section">
+    <view class="search-bar">
+      <input class="search-input"
+             placeholder="搜索订单号、收发货人"
+             value="{{searchKeyword}}"
+             bindinput="onSearchInput"
+             bindconfirm="searchOrders" />
+      <button class="search-btn" bindtap="searchOrders">
+        <text class="search-icon">🔍</text>
+      </button>
+    </view>
+
+    <view class="header-actions">
+      <button class="filter-btn" bindtap="showFilterModal">
+        <text class="btn-icon">🔽</text>
+        <text class="btn-text">筛选</text>
+      </button>
+      <button class="create-order-btn"
+              bindtap="navigateToCreateOrder"
+              wx:if="{{canCreateOrder}}">
+        <text class="btn-icon">+</text>
+        <text class="btn-text">下单</text>
+      </button>
+    </view>
+  </view>
+
+  <!-- 状态标签页 -->
+  <view class="status-tabs">
+    <scroll-view class="tabs-scroll" scroll-x="true">
+      <view class="tab-item {{currentStatus === 'all' ? 'active' : ''}}"
+            bindtap="switchStatus"
+            data-status="all">
+        <text class="tab-text">全部</text>
+        <text class="tab-count" wx:if="{{statusCounts.all > 0}}">({{statusCounts.all}})</text>
+      </view>
+      <view class="tab-item {{currentStatus === 'pending' ? 'active' : ''}}"
+            bindtap="switchStatus"
+            data-status="pending">
+        <text class="tab-text">待确认</text>
+        <text class="tab-count" wx:if="{{statusCounts.pending > 0}}">({{statusCounts.pending}})</text>
+      </view>
+      <view class="tab-item {{currentStatus === 'confirmed' ? 'active' : ''}}"
+            bindtap="switchStatus"
+            data-status="confirmed">
+        <text class="tab-text">已确认</text>
+        <text class="tab-count" wx:if="{{statusCounts.confirmed > 0}}">({{statusCounts.confirmed}})</text>
+      </view>
+      <view class="tab-item {{currentStatus === 'in_transit' ? 'active' : ''}}"
+            bindtap="switchStatus"
+            data-status="in_transit">
+        <text class="tab-text">运输中</text>
+        <text class="tab-count" wx:if="{{statusCounts.in_transit > 0}}">({{statusCounts.in_transit}})</text>
+      </view>
+      <view class="tab-item {{currentStatus === 'delivered' ? 'active' : ''}}"
+            bindtap="switchStatus"
+            data-status="delivered">
+        <text class="tab-text">已送达</text>
+        <text class="tab-count" wx:if="{{statusCounts.delivered > 0}}">({{statusCounts.delivered}})</text>
+      </view>
+      <view class="tab-item {{currentStatus === 'completed' ? 'active' : ''}}"
+            bindtap="switchStatus"
+            data-status="completed">
+        <text class="tab-text">已完成</text>
+        <text class="tab-count" wx:if="{{statusCounts.completed > 0}}">({{statusCounts.completed}})</text>
+      </view>
+    </scroll-view>
+  </view>
+  <!-- 订单列表 -->
+  <view class="orders-container">
+    <view class="order-list" wx:if="{{filteredOrders.length > 0}}">
+      <view class="order-card"
+            wx:for="{{filteredOrders}}"
+            wx:key="id"
+            bindtap="navigateToOrderDetail"
+            data-order-id="{{item.id}}">
+
+        <!-- 订单头部 -->
+        <view class="order-header">
+          <view class="order-info">
+            <text class="order-number">{{item.orderNumber}}</text>
+            <text class="order-time">{{item.createTime}}</text>
+          </view>
+          <view class="order-status status-{{item.statusClass}}">
+            {{item.statusText}}
+          </view>
+        </view>
+
+        <!-- 路线信息 -->
+        <view class="route-section">
+          <view class="route-point start">
+            <view class="point-dot"></view>
+            <view class="point-info">
+              <text class="point-city">{{item.senderCity}}</text>
+              <text class="point-address">{{item.senderAddress}}</text>
+              <text class="point-contact">{{item.senderName}} {{item.senderPhone}}</text>
+            </view>
+          </view>
+
+          <view class="route-line">
+            <view class="line-progress" style="width: {{item.progressPercent}}%"></view>
+          </view>
+
+          <view class="route-point end">
+            <view class="point-dot"></view>
+            <view class="point-info">
+              <text class="point-city">{{item.receiverCity}}</text>
+              <text class="point-address">{{item.receiverAddress}}</text>
+              <text class="point-contact">{{item.receiverName}} {{item.receiverPhone}}</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 货物信息 -->
+        <view class="cargo-section">
+          <view class="cargo-summary">
+            <text class="cargo-info">{{item.cargoSummary}}</text>
+            <text class="cargo-amount">¥{{item.amount}}</text>
+          </view>
+          <view class="cargo-details" wx:if="{{item.cargoList.length > 1}}">
+            <text class="cargo-count">共{{item.cargoList.length}}种货物</text>
+          </view>
+        </view>
+
+        <!-- 快捷操作 -->
+        <view class="quick-actions">
+          <button class="quick-btn tracking"
+                  bindtap="viewTracking"
+                  data-order-id="{{item.id}}"
+                  catchtap="true">
+            <text class="btn-icon">🗺️</text>
+            <text class="btn-text">跟踪</text>
+          </button>
+
+          <button class="quick-btn contact"
+                  bindtap="contactCustomer"
+                  data-phone="{{item.contactPhone}}"
+                  catchtap="true">
+            <text class="btn-icon">📞</text>
+            <text class="btn-text">联系</text>
+          </button>
+
+          <!-- 客户经理专用操作 -->
+          <button class="quick-btn update"
+                  wx:if="{{userRole === 'CUSTOMER_MANAGER' && item.canUpdateStatus}}"
+                  bindtap="showStatusUpdateModal"
+                  data-order="{{item}}"
+                  catchtap="true">
+            <text class="btn-icon">✏️</text>
+            <text class="btn-text">更新</text>
+          </button>
+
+          <button class="quick-btn more"
+                  bindtap="showOrderActions"
+                  data-order="{{item}}"
+                  catchtap="true">
+            <text class="btn-icon">⋯</text>
+            <text class="btn-text">更多</text>
+          </button>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{filteredOrders.length === 0 && !isLoading}}">
+      <view class="empty-icon">📦</view>
+      <text class="empty-text">{{searchKeyword ? '未找到相关订单' : '暂无订单'}}</text>
+      <button class="create-order-btn"
+              wx:if="{{canCreateOrder && !searchKeyword}}"
+              bindtap="navigateToCreateOrder">
+        立即下单
+      </button>
+    </view>
+
+    <!-- 加载更多 -->
+    <view class="load-more" wx:if="{{hasMore && !isLoading}}">
+      <button class="load-more-btn" bindtap="loadMoreOrders">
+        加载更多
+      </button>
+    </view>
+
+    <!-- 加载状态 -->
+    <view class="loading-state" wx:if="{{isLoading}}">
+      <view class="loading-icon">⏳</view>
+      <text class="loading-text">加载中...</text>
+    </view>
+  </view>
+
+  <!-- 筛选弹窗 -->
+  <view class="filter-modal" wx:if="{{showFilterModal}}" bindtap="hideFilterModal">
+    <view class="filter-content" catchtap="true">
+      <view class="filter-header">
+        <text class="filter-title">筛选条件</text>
+        <button class="close-btn" bindtap="hideFilterModal">×</button>
+      </view>
+
+      <view class="filter-section">
+        <text class="filter-label">时间范围</text>
+        <view class="date-range">
+          <picker mode="date"
+                  value="{{filterOptions.startDate}}"
+                  bindchange="onStartDateChange">
+            <view class="date-picker">
+              {{filterOptions.startDate || '开始日期'}}
+            </view>
+          </picker>
+          <text class="date-separator">至</text>
+          <picker mode="date"
+                  value="{{filterOptions.endDate}}"
+                  bindchange="onEndDateChange">
+            <view class="date-picker">
+              {{filterOptions.endDate || '结束日期'}}
+            </view>
+          </picker>
+        </view>
+      </view>
+
+      <view class="filter-section">
+        <text class="filter-label">金额范围</text>
+        <view class="amount-range">
+          <input class="amount-input"
+                 placeholder="最小金额"
+                 type="digit"
+                 value="{{filterOptions.minAmount}}"
+                 bindinput="onMinAmountChange" />
+          <text class="amount-separator">-</text>
+          <input class="amount-input"
+                 placeholder="最大金额"
+                 type="digit"
+                 value="{{filterOptions.maxAmount}}"
+                 bindinput="onMaxAmountChange" />
+        </view>
+      </view>
+
+      <view class="filter-actions">
+        <button class="filter-btn reset" bindtap="resetFilter">重置</button>
+        <button class="filter-btn apply" bindtap="applyFilter">应用</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 状态更新弹窗 -->
+  <view class="status-modal" wx:if="{{showStatusModal}}" bindtap="hideStatusModal">
+    <view class="status-content" catchtap="true">
+      <view class="status-header">
+        <text class="status-title">更新订单状态</text>
+        <button class="close-btn" bindtap="hideStatusModal">×</button>
+      </view>
+
+      <view class="status-form">
+        <view class="form-item">
+          <text class="form-label">当前状态</text>
+          <text class="current-status">{{selectedOrder.statusText}}</text>
+        </view>
+
+        <view class="form-item">
+          <text class="form-label">更新为</text>
+          <picker range="{{availableStatuses}}"
+                  range-key="label"
+                  value="{{newStatusIndex}}"
+                  bindchange="onStatusChange">
+            <view class="status-picker">
+              {{availableStatuses[newStatusIndex].label}}
+            </view>
+          </picker>
+        </view>
+
+        <view class="form-item" wx:if="{{needTrackingNumber}}">
+          <text class="form-label">快递单号</text>
+          <input class="form-input"
+                 placeholder="请输入快递单号"
+                 value="{{trackingNumber}}"
+                 bindinput="onTrackingNumberChange" />
+        </view>
+
+        <view class="form-item">
+          <text class="form-label">备注</text>
+          <textarea class="form-textarea"
+                    placeholder="请输入备注信息（可选）"
+                    value="{{statusRemark}}"
+                    bindinput="onStatusRemarkChange"></textarea>
+        </view>
+      </view>
+
+      <view class="status-actions">
+        <button class="status-btn cancel" bindtap="hideStatusModal">取消</button>
+        <button class="status-btn confirm" bindtap="confirmStatusUpdate">确认更新</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-state" wx:if="{{isLoading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- 下拉刷新提示 -->
+  <view class="refresh-tip" wx:if="{{showRefreshTip}}">
+    <text>下拉刷新订单列表</text>
+  </view>
+</view>

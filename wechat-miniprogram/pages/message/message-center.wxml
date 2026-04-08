@@ -1,0 +1,86 @@
+<!--pages/message/message-center.wxml-->
+<view class="container">
+  <!-- 页面头部 -->
+  <view class="header">
+    <view class="header-content">
+      <text class="page-title">消息中心</text>
+      <view class="header-actions">
+        <view class="action-btn" bindtap="markAllAsRead" wx:if="{{unreadCount > 0}}">
+          <text class="action-text">全部已读</text>
+        </view>
+        <view class="action-btn" bindtap="navigateToSettings">
+          <text class="action-icon">⚙️</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 未读消息提示 -->
+    <view class="unread-notice" wx:if="{{unreadCount > 0}}">
+      <text class="notice-text">您有 {{unreadCount}} 条未读消息</text>
+    </view>
+  </view>
+
+  <!-- 筛选标签 -->
+  <view class="filter-tabs">
+    <view 
+      class="filter-tab {{activeTab === item.key ? 'active' : ''}}"
+      wx:for="{{filterTabs}}"
+      wx:key="key"
+      bindtap="switchTab"
+      data-tab="{{item.key}}"
+    >
+      <text class="tab-name">{{item.name}}</text>
+      <text class="tab-count" wx:if="{{item.count > 0}}">({{item.count}})</text>
+    </view>
+  </view>
+
+  <!-- 消息列表 -->
+  <view class="message-list" wx:if="{{!isEmpty && !isLoading}}">
+    <view 
+      class="message-item {{!message.isRead ? 'unread' : ''}}"
+      wx:for="{{messages}}"
+      wx:for-item="message"
+      wx:key="id"
+      bindtap="onMessageTap"
+      data-message="{{message}}"
+      wx:if="{{activeTab === 'all' || message.type === activeTab}}"
+    >
+      <view class="message-avatar">
+        <text class="avatar-text">{{message.avatar}}</text>
+        <view class="unread-dot" wx:if="{{!message.isRead}}"></view>
+      </view>
+      
+      <view class="message-content">
+        <view class="message-header">
+          <text class="message-title">{{message.title}}</text>
+          <text class="message-time">{{message.time}}</text>
+        </view>
+        <text class="message-text">{{message.content}}</text>
+      </view>
+
+      <view class="message-actions">
+        <view 
+          class="delete-btn"
+          bindtap="deleteMessage"
+          data-message-id="{{message.id}}"
+          catchtap="true"
+        >
+          <text class="delete-icon">🗑️</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{isEmpty && !isLoading}}">
+    <view class="empty-icon">📭</view>
+    <text class="empty-text">暂无消息</text>
+    <text class="empty-desc">您的消息将显示在这里</text>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-state" wx:if="{{isLoading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载中...</text>
+  </view>
+</view>

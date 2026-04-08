@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>品达TMS管理系统 - 独立版</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f2f5; }
+        .app-container { height: 100vh; display: flex; }
+        .sidebar { width: 250px; background: #001529; color: white; overflow-y: auto; }
+        .sidebar-header { height: 64px; display: flex; align-items: center; justify-content: center; background: #002140; border-bottom: 1px solid #1f1f1f; }
+        .sidebar-header h2 { color: #1890ff; font-size: 18px; font-weight: 600; }
+        .sidebar-menu { padding: 16px 0; }
+        .menu-item { padding: 12px 24px; cursor: pointer; transition: all 0.3s; border-left: 3px solid transparent; }
+        .menu-item:hover, .menu-item.active { background: #1890ff; border-left-color: #1890ff; }
+        .menu-item i { margin-right: 12px; width: 16px; }
+        .main-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .top-navbar { height: 64px; background: white; border-bottom: 1px solid #e8e8e8; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; box-shadow: 0 1px 4px rgba(0,21,41,0.08); }
+        .navbar-left { display: flex; align-items: center; }
+        .navbar-right { display: flex; align-items: center; gap: 16px; }
+        .user-info { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 8px 12px; border-radius: 4px; transition: background 0.3s; }
+        .user-info:hover { background: #f5f5f5; }
+        .avatar { width: 32px; height: 32px; border-radius: 50%; background: #1890ff; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; }
+        .content-area { flex: 1; padding: 24px; overflow-y: auto; }
+        .page-header { margin-bottom: 24px; }
+        .page-title { font-size: 24px; font-weight: 600; color: #262626; margin-bottom: 8px; }
+        .page-description { color: #8c8c8c; font-size: 14px; }
+        .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-bottom: 24px; }
+        .stat-card { background: white; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #f0f0f0; }
+        .stat-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+        .stat-card-title { font-size: 16px; color: #8c8c8c; }
+        .stat-card-icon { width: 48px; height: 48px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 24px; color: white; }
+        .stat-card-value { font-size: 28px; font-weight: 600; color: #262626; margin-bottom: 8px; }
+        .stat-card-change { font-size: 14px; color: #52c41a; }
+        .stat-card-change.negative { color: #ff4d4f; }
+        .table-section { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #f0f0f0; overflow: hidden; margin-bottom: 24px; }
+        .table-header { padding: 16px 24px; border-bottom: 1px solid #f0f0f0; display: flex; align-items: center; justify-content: space-between; }
+        .table-title { font-size: 16px; font-weight: 600; color: #262626; }
+        .status-badge { display: inline-block; padding: 4px 8px; border-radius: 12px; font-size: 12px; font-weight: 500; }
+        .status-success { background: #f6ffed; color: #52c41a; border: 1px solid #b7eb8f; }
+        .status-warning { background: #fffbe6; color: #faad14; border: 1px solid #ffe58f; }
+        .status-error { background: #fff2f0; color: #ff4d4f; border: 1px solid #ffccc7; }
+        .quick-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .action-card { background: white; padding: 20px; border-radius: 8px; text-align: center; cursor: pointer; transition: all 0.3s; border: 1px solid #f0f0f0; }
+        .action-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .action-card i { font-size: 32px; color: #1890ff; margin-bottom: 12px; }
+        .action-card h3 { font-size: 16px; color: #262626; margin-bottom: 8px; }
+        .action-card p { font-size: 14px; color: #8c8c8c; }
+        .connection-status { position: fixed; top: 20px; right: 20px; z-index: 1000; }
+        .status-indicator { padding: 8px 16px; border-radius: 20px; color: white; font-size: 14px; font-weight: 500; }
+        .status-online { background: #52c41a; }
+        .status-offline { background: #ff4d4f; }
+        .status-connecting { background: #faad14; }
+        .redis-status { margin-top: 16px; padding: 16px; background: #f6ffed; border: 1px solid #b7eb8f; border-radius: 8px; }
+        .redis-status h4 { color: #52c41a; margin-bottom: 8px; }
+        .redis-status p { color: #389e0d; font-size: 14px; }
+        .btn { background: #1890ff; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 14px; }
+        .btn:hover { background: #40a9ff; }
+        .btn.secondary { background: #f5f5f5; color: #666; }
+        .btn.secondary:hover { background: #e6e6e6; }
+        .table { width: 100%; border-collapse: collapse; }
+        .table th, .table td { padding: 12px; text-align: left; border-bottom: 1px solid #f0f0f0; }
+        .table th { background: #fafafa; font-weight: 600; color: #262626; }
+        .table tr:hover { background: #fafafa; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; }
+        .modal-content { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 24px; border-radius: 8px; min-width: 400px; max-width: 600px; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .modal-title { font-size: 18px; font-weight: 600; }
+        .close { font-size: 24px; cursor: pointer; color: #999; }
+        .close:hover { color: #666; }
+        .form-group { margin-bottom: 16px; }
+        .form-label { display: block; margin-bottom: 8px; font-weight: 500; color: #262626; }
+        .form-input { width: 100%; padding: 8px 12px; border: 1px solid #d9d9d9; border-radius: 4px; font-size: 14px; }
+        .form-input:focus { outline: none; border-color: #1890ff; box-shadow: 0 0 0 2px rgba(24,144,255,0.2); }
+        .modal-footer { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
+        .hidden { display: none; }
+        .loading { display: inline-block; width: 16px; height: 16px; border: 2px solid #f3f3f3; border-top: 2px solid #1890ff; border-radius: 50%; animation: spin 1s linear infinite; margin-right: 8px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div id="app" class="app-container">
+        <!-- 连接状态指示器 -->
+        <div class="connection-status">
+            <div class="status-indicator status-online">
+                <i class="fas fa-check-circle"></i> 本地模式
+            </div>
+        </div>
+
+        <!-- 侧边栏 -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-truck"></i> TMS系统</h2>
+            </div>
+            <div class="sidebar-menu">
+                <div class="menu-item active" @click="switchMenu('dashboard')">
+                    <i class="fas fa-tachometer-alt"></i> 仪表盘
+                </div>
+                <div class="menu-item" @click="switchMenu('transport')">
+                    <i class="fas fa-truck"></i> 运输管理
+                </div>
+                <div class="menu-item" @click="switchMenu('order')">
+                    <i class="fas fa-box"></i> 订单管理
+                </div>
+                <div class="menu-item" @click="switchMenu('user')">
+                    <i class="fas fa-users"></i> 用户管理
+                </div>
+                <div class="menu-item" @click="switchMenu('settings')">
+                    <i class="fas fa-cog"></i> 系统设置
+                </div>
+            </div>
+        </div>
+
+        <!-- 主内容区域 -->
+        <div class="main-content">
+            <!-- 顶部导航栏 -->
+            <div class="top-navbar">
+                <div class="navbar-left">
+                    <h3>{{ currentPageTitle }}</h3>
+                </div>
+                <div class="navbar-right">
+                    <div class="user-info">
+                        <div class="avatar">A</div>
+                        <span>管理员</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 内容区域 -->
+            <div class="content-area">
+                <!-- 仪表盘页面 -->
+                <div v-if="currentMenu === 'dashboard'" class="dashboard-page">
+                    <div class="page-header">
+                        <h1 class="page-title">系统仪表盘</h1>
+                        <p class="page-description">实时监控系统运行状态和关键指标</p>
+                    </div>
+
+                    <!-- 统计卡片 -->
+                    <div class="card-grid">
+                        <div class="stat-card">
+                            <div class="stat-card-header">
+                                <span class="stat-card-title">今日订单</span>
+                                <div class="stat-card-icon" style="background: #1890ff;">
+                                    <i class="fas fa-shopping-cart"></i>
+                                </div>
+                            </div>
+                            <div class="stat-card-value">{{ dashboardData.todayOrders }}</div>
+                            <div class="stat-card-change">{{ dashboardData.orderChange }}</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-card-header">
+                                <span class="stat-card-title">运输中</span>
+                                <div class="stat-card-icon" style="background: #52c41a;">
+                                    <i class="fas fa-truck"></i>
+                                </div>
+                            </div>
+                            <div class="stat-card-value">{{ dashboardData.inTransit }}</div>
+                            <div class="stat-card-change">{{ dashboardData.transitChange }}</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-card-header">
+                                <span class="stat-card-title">总收入</span>
+                                <div class="stat-card-icon" style="background: #faad14;">
+                                    <i class="fas fa-yen-sign"></i>
+                                </div>
+                            </div>
+                            <div class="stat-card-value">¥{{ dashboardData.totalIncome }}</div>
+                            <div class="stat-card-change">{{ dashboardData.incomeChange }}</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-card-header">
+                                <span class="stat-card-title">活跃用户</span>
+                                <div class="stat-card-icon" style="background: #f5222d;">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                            </div>
+                            <div class="stat-card-value">{{ dashboardData.activeUsers }}</div>
+                            <div class="stat-card-change">{{ dashboardData.userChange }}</div>
+                        </div>
+                    </div>
+
+                    <!-- 快速操作 -->
+                    <div class="quick-actions">
+                        <div class="action-card" @click="showCreateOrderModal">
+                            <i class="fas fa-plus"></i>
+                            <h3>新建订单</h3>
+                            <p>创建新的运输订单</p>
+                        </div>
+                        <div class="action-card" @click="switchMenu('order')">
+                            <i class="fas fa-list"></i>
+                            <h3>查看订单</h3>
+                            <p>浏览所有订单信息</p>
+                        </div>
+                        <div class="action-card" @click="generateReport">
+                            <i class="fas fa-chart-bar"></i>
+                            <h3>系统报告</h3>
+                            <p>生成系统运行报告</p>
+                        </div>
+                        <div class="action-card" @click="refreshData">
+                            <i class="fas fa-sync-alt"></i>
+                            <h3>刷新数据</h3>
+                            <p>更新系统状态信息</p>
+                        </div>
+                    </div>
+
+                    <!-- 最近订单 -->
+                    <div class="table-section">
+                        <div class="table-header">
+                            <h3 class="table-title">最近订单</h3>
+                            <button class="btn" @click="switchMenu('order')">查看全部</button>
+                        </div>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>订单号</th>
+                                    <th>客户名称</th>
+                                    <th>目的地</th>
+                                    <th>状态</th>
+                                    <th>创建时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="order in recentOrders" :key="order.id">
+                                    <td>{{ order.orderNo }}</td>
+                                    <td>{{ order.customerName }}</td>
+                                    <td>{{ order.destination }}</td>
+                                    <td><span :class="getStatusClass(order.status)">{{ order.status }}</span></td>
+                                    <td>{{ order.createTime }}</td>
+                                    <td>
+                                        <button class="btn secondary" @click="viewOrder(order.id)">查看</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Redis状态 -->
+                    <div class="redis-status">
+                        <h4>Redis缓存状态</h4>
+                        <p>缓存服务运行正常，当前连接数: {{ redisStatus.connections }}</p>
+                        <button class="btn" @click="checkRedisStatus">检查Redis状态</button>
+                    </div>
+                </div>
+
+                <!-- 订单管理页面 -->
+                <div v-if="currentMenu === 'order'" class="order-page">
+                    <div class="page-header">
+                        <h1 class="page-title">订单管理</h1>
+                        <p class="page-description">管理所有运输订单</p>
+                    </div>
+
+                    <div class="table-section">
+                        <div class="table-header">
+                            <h3 class="table-title">订单列表</h3>
+                            <button class="btn" @click="showCreateOrderModal">新建订单</button>
+                        </div>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>订单号</th>
+                                    <th>客户名称</th>
+                                    <th>目的地</th>
+                                    <th>金额</th>
+                                    <th>状态</th>
+                                    <th>创建时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="order in allOrders" :key="order.id">
+                                    <td>{{ order.orderNo }}</td>
+                                    <td>{{ order.customerName }}</td>
+                                    <td>{{ order.destination }}</td>
+                                    <td>¥{{ order.amount }}</td>
+                                    <td><span :class="getStatusClass(order.status)">{{ order.status }}</span></td>
+                                    <td>{{ order.createTime }}</td>
+                                    <td>
+                                        <button class="btn secondary" @click="viewOrder(order.id)">查看</button>
+                                        <button class="btn secondary" @click="editOrder(order.id)">编辑</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 其他页面占位符 -->
+                <div v-else-if="currentMenu !== 'dashboard' && currentMenu !== 'order'" class="page-placeholder">
+                    <div class="page-header">
+                        <h1 class="page-title">{{ currentPageTitle }}</h1>
+                        <p class="page-description">此功能正在开发中...</p>
+                    </div>
+                    <div style="text-align: center; padding: 100px 0; color: #8c8c8c;">
+                        <i class="fas fa-tools" style="font-size: 64px; margin-bottom: 20px;"></i>
+                        <h3>功能开发中</h3>
+                        <p>敬请期待...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新建订单模态框 -->
+    <div id="createOrderModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">新建订单</h3>
+                <span class="close" @click="closeCreateOrderModal">&times;</span>
+            </div>
+            <div class="form-group">
+                <label class="form-label">客户名称</label>
+                <input type="text" class="form-input" v-model="newOrder.customerName" placeholder="请输入客户名称">
+            </div>
+            <div class="form-group">
+                <label class="form-label">目的地</label>
+                <input type="text" class="form-input" v-model="newOrder.destination" placeholder="请输入目的地">
+            </div>
+            <div class="form-group">
+                <label class="form-label">订单金额</label>
+                <input type="number" class="form-input" v-model="newOrder.amount" placeholder="请输入订单金额">
+            </div>
+            <div class="modal-footer">
+                <button class="btn secondary" @click="closeCreateOrderModal">取消</button>
+                <button class="btn" @click="createOrder">创建订单</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.min.js"></script>
+    <script>
+        // 模拟数据
+        const mockData = {
+            dashboard: {
+                todayOrders: 156,
+                inTransit: 89,
+                totalIncome: '45,678',
+                activeUsers: 1234,
+                orderChange: '+12% 较昨日',
+                transitChange: '+5% 较昨日',
+                incomeChange: '+8% 较昨日',
+                userChange: '+3% 较昨日'
+            },
+            orders: [
+                {
+                    id: 1,
+                    orderNo: 'TMS202501001',
+                    customerName: '张三物流',
+                    destination: '北京市朝阳区',
+                    amount: 1200,
+                    status: '已完成',
+                    createTime: '2025-01-14 10:30:00'
+                },
+                {
+                    id: 2,
+                    orderNo: 'TMS202501002',
+                    customerName: '李四运输',
+                    destination: '上海市浦东新区',
+                    amount: 1800,
+                    status: '运输中',
+                    createTime: '2025-01-14 11:15:00'
+                },
+                {
+                    id: 3,
+                    orderNo: 'TMS202501003',
+                    customerName: '王五快递',
+                    destination: '广州市天河区',
+                    amount: 950,
+                    status: '待分配',
+                    createTime: '2025-01-14 14:20:00'
+                }
+            ],
+            redis: {
+                connections: 15
+            }
+        };
+
+        // 创建Vue应用
+        const app = new Vue({
+            el: '#app',
+            data: {
+                currentMenu: 'dashboard',
+                dashboardData: mockData.dashboard,
+                recentOrders: mockData.orders.slice(0, 3),
+                allOrders: mockData.orders,
+                redisStatus: mockData.redis,
+                newOrder: {
+                    customerName: '',
+                    destination: '',
+                    amount: ''
+                }
+            },
+            computed: {
+                currentPageTitle() {
+                    const titles = {
+                        'dashboard': '系统仪表盘',
+                        'transport': '运输管理',
+                        'order': '订单管理',
+                        'user': '用户管理',
+                        'settings': '系统设置'
+                    };
+                    return titles[this.currentMenu] || '未知页面';
+                }
+            },
+            methods: {
+                switchMenu(menu) {
+                    this.currentMenu = menu;
+                    // 移除所有active类
+                    document.querySelectorAll('.menu-item').forEach(item => {
+                        item.classList.remove('active');
+                    });
+                    // 添加active类到当前菜单项
+                    event.target.closest('.menu-item').classList.add('active');
+                },
+                showCreateOrderModal() {
+                    document.getElementById('createOrderModal').style.display = 'block';
+                },
+                closeCreateOrderModal() {
+                    document.getElementById('createOrderModal').style.display = 'none';
+                    this.newOrder = { customerName: '', destination: '', amount: '' };
+                },
+                createOrder() {
+                    if (!this.newOrder.customerName || !this.newOrder.destination || !this.newOrder.amount) {
+                        alert('请填写完整信息');
+                        return;
+                    }
+
+                    const order = {
+                        id: this.allOrders.length + 1,
+                        orderNo: `TMS${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}${String(this.allOrders.length + 1).padStart(3, '0')}`,
+                        customerName: this.newOrder.customerName,
+                        destination: this.newOrder.destination,
+                        amount: parseFloat(this.newOrder.amount),
+                        status: '待分配',
+                        createTime: new Date().toLocaleString()
+                    };
+
+                    this.allOrders.unshift(order);
+                    this.recentOrders = this.allOrders.slice(0, 3);
+                    this.dashboardData.todayOrders++;
+                    
+                    this.closeCreateOrderModal();
+                    alert('订单创建成功！');
+                },
+                viewOrder(orderId) {
+                    const order = this.allOrders.find(o => o.id === orderId);
+                    if (order) {
+                        alert(`查看订单: ${order.orderNo}\n客户: ${order.customerName}\n目的地: ${order.destination}\n状态: ${order.status}`);
+                    }
+                },
+                editOrder(orderId) {
+                    const order = this.allOrders.find(o => o.id === orderId);
+                    if (order) {
+                        alert(`编辑订单: ${order.orderNo}`);
+                    }
+                },
+                generateReport() {
+                    alert('系统报告生成中...\n报告已保存到本地');
+                },
+                refreshData() {
+                    // 模拟数据刷新
+                    this.dashboardData.todayOrders = Math.floor(Math.random() * 200) + 100;
+                    this.dashboardData.inTransit = Math.floor(Math.random() * 100) + 50;
+                    alert('数据已刷新！');
+                },
+                checkRedisStatus() {
+                    this.redisStatus.connections = Math.floor(Math.random() * 20) + 10;
+                    alert(`Redis状态检查完成！\n当前连接数: ${this.redisStatus.connections}`);
+                },
+                getStatusClass(status) {
+                    if (status === '已完成') return 'status-success';
+                    if (status === '运输中') return 'status-warning';
+                    if (status === '待分配') return 'status-error';
+                    return 'status-warning';
+                }
+            },
+            mounted() {
+                console.log('TMS前端界面已启动 - 本地模式');
+                console.log('所有数据均为模拟数据，不依赖后端服务');
+            }
+        });
+
+        // 点击模态框外部关闭
+        window.onclick = function(event) {
+            const modal = document.getElementById('createOrderModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        };
+    </script>
+</body>
+</html>

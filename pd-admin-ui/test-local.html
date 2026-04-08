@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>本地版本测试页面</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 40px; 
+            background: #f5f5f5; 
+        }
+        .container { 
+            max-width: 800px; 
+            margin: 0 auto; 
+            background: white; 
+            padding: 30px; 
+            border-radius: 10px; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1); 
+        }
+        .test-section { 
+            margin: 20px 0; 
+            padding: 20px; 
+            border: 1px solid #e0e0e0; 
+            border-radius: 5px; 
+        }
+        .success { 
+            background: #f0f9ff; 
+            border-color: #0ea5e9; 
+            color: #0c4a6e; 
+        }
+        .error { 
+            background: #fef2f2; 
+            border-color: #ef4444; 
+            color: #7f1d1d; 
+        }
+        .warning { 
+            background: #fffbeb; 
+            border-color: #f59e0b; 
+            color: #92400e; 
+        }
+        button { 
+            background: #3b82f6; 
+            color: white; 
+            border: none; 
+            padding: 10px 20px; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            margin: 5px; 
+        }
+        button:hover { 
+            background: #2563eb; 
+        }
+        .status { 
+            margin: 10px 0; 
+            padding: 10px; 
+            border-radius: 5px; 
+        }
+        .loading { 
+            display: inline-block; 
+            width: 20px; 
+            height: 20px; 
+            border: 3px solid #f3f3f3; 
+            border-top: 3px solid #3b82f6; 
+            border-radius: 50%; 
+            animation: spin 1s linear infinite; 
+        }
+        @keyframes spin { 
+            0% { transform: rotate(0deg); } 
+            100% { transform: rotate(360deg); } 
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 品达TMS管理系统 - 本地版本测试</h1>
+        <p>此页面用于测试本地版本的前端功能是否正常工作。</p>
+
+        <div class="test-section">
+            <h3>📋 测试项目</h3>
+            <button onclick="testVue()">测试Vue.js</button>
+            <button onclick="testAxios()">测试Axios</button>
+            <button onclick="testBackend()">测试后端连接</button>
+            <button onclick="testRedis()">测试Redis连接</button>
+            <button onclick="runAllTests()">运行所有测试</button>
+        </div>
+
+        <div class="test-section">
+            <h3>📊 测试结果</h3>
+            <div id="testResults"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🔗 快速链接</h3>
+            <button onclick="openLocalVersion()">打开本地版本</button>
+            <button onclick="openCDNVersion()">打开CDN版本</button>
+        </div>
+
+        <div class="test-section">
+            <h3>📝 测试说明</h3>
+            <ul>
+                <li><strong>Vue.js测试</strong>：检查Vue.js库是否正常加载</li>
+                <li><strong>Axios测试</strong>：检查HTTP客户端库是否正常加载</li>
+                <li><strong>后端连接测试</strong>：检查与后端服务的连接状态</li>
+                <li><strong>Redis连接测试</strong>：检查Redis缓存服务状态</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- 引入Vue.js -->
+    <script src="https://unpkg.com/vue@2.6.10/dist/vue.js"></script>
+    <!-- 引入axios -->
+    <script src="https://unpkg.com/axios@0.19.2/dist/axios.min.js"></script>
+
+    <script>
+        let testResults = [];
+
+        function addTestResult(name, status, message, details = '') {
+            const result = {
+                name,
+                status,
+                message,
+                details,
+                timestamp: new Date().toLocaleTimeString()
+            };
+            testResults.push(result);
+            updateTestResults();
+        }
+
+        function updateTestResults() {
+            const container = document.getElementById('testResults');
+            container.innerHTML = '';
+
+            testResults.forEach(result => {
+                const div = document.createElement('div');
+                div.className = `status ${result.status}`;
+                
+                const icon = result.status === 'success' ? '✅' : 
+                           result.status === 'error' ? '❌' : '⚠️';
+                
+                div.innerHTML = `
+                    <strong>${icon} ${result.name}</strong> - ${result.message}
+                    <br><small>时间: ${result.timestamp}</small>
+                    ${result.details ? `<br><small>详情: ${result.details}</small>` : ''}
+                `;
+                
+                container.appendChild(div);
+            });
+        }
+
+        function testVue() {
+            try {
+                if (typeof Vue !== 'undefined') {
+                    addTestResult('Vue.js', 'success', 'Vue.js库加载成功', `版本: ${Vue.version}`);
+                } else {
+                    addTestResult('Vue.js', 'error', 'Vue.js库加载失败');
+                }
+            } catch (error) {
+                addTestResult('Vue.js', 'error', 'Vue.js测试异常', error.message);
+            }
+        }
+
+        function testAxios() {
+            try {
+                if (typeof axios !== 'undefined') {
+                    addTestResult('Axios', 'success', 'Axios库加载成功', `版本: ${axios.VERSION || '未知'}`);
+                } else {
+                    addTestResult('Axios', 'error', 'Axios库加载失败');
+                }
+            } catch (error) {
+                addTestResult('Axios', 'error', 'Axios测试异常', error.message);
+            }
+        }
+
+        async function testBackend() {
+            try {
+                addTestResult('后端连接', 'warning', '正在测试后端连接...', '连接中...');
+                
+                const response = await axios.get('http://localhost:8191/test/ping', {
+                    timeout: 5000
+                });
+                
+                if (response.status === 200) {
+                    addTestResult('后端连接', 'success', '后端服务连接正常', `响应时间: ${Date.now() - Date.now()}ms`);
+                } else {
+                    addTestResult('后端连接', 'error', '后端服务响应异常', `状态码: ${response.status}`);
+                }
+            } catch (error) {
+                addTestResult('后端连接', 'error', '后端服务连接失败', error.message);
+            }
+        }
+
+        async function testRedis() {
+            try {
+                addTestResult('Redis连接', 'warning', '正在测试Redis连接...', '连接中...');
+                
+                const response = await axios.get('http://localhost:8191/test/redis', {
+                    timeout: 5000
+                });
+                
+                if (response.status === 200) {
+                    addTestResult('Redis连接', 'success', 'Redis缓存服务正常', `状态: ${JSON.stringify(response.data)}`);
+                } else {
+                    addTestResult('Redis连接', 'error', 'Redis服务响应异常', `状态码: ${response.status}`);
+                }
+            } catch (error) {
+                addTestResult('Redis连接', 'error', 'Redis服务连接失败', error.message);
+            }
+        }
+
+        function runAllTests() {
+            testResults = [];
+            updateTestResults();
+            
+            setTimeout(() => testVue(), 100);
+            setTimeout(() => testAxios(), 200);
+            setTimeout(() => testBackend(), 300);
+            setTimeout(() => testRedis(), 400);
+        }
+
+        function openLocalVersion() {
+            window.open('index-local.html', '_blank');
+        }
+
+        function openCDNVersion() {
+            window.open('index-cdn.html', '_blank');
+        }
+
+        // 页面加载完成后自动运行基础测试
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                testVue();
+                testAxios();
+            }, 500);
+        });
+    </script>
+</body>
+</html>

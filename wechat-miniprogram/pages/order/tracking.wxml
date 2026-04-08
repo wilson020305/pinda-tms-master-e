@@ -1,0 +1,144 @@
+<!--pages/order/tracking.wxml-->
+<view class="container">
+  <!-- 页面头部 -->
+  <view class="page-header">
+    <text class="page-title">物流跟踪</text>
+    <text class="page-subtitle">Logistics Tracking</text>
+  </view>
+
+  <!-- 快递信息卡片 -->
+  <view class="tracking-card">
+    <view class="card-header">
+      <view class="tracking-info">
+        <text class="tracking-label">快递单号</text>
+        <view class="tracking-number">
+          <text class="number-icon">🚚</text>
+          <text class="tracking-no">{{trackingNo || '暂无快递单号'}}</text>
+        </view>
+      </view>
+      <view class="refresh-btn" bindtap="refreshTracking">
+        <text class="refresh-icon">🔄</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 地图轨迹 -->
+  <view class="map-section">
+    <view class="map-header">
+      <text class="map-title">运输路线</text>
+      <text class="map-subtitle">Transport Route</text>
+    </view>
+    <view class="map-container">
+      <map
+        id="trackingMap"
+        class="tracking-map"
+        latitude="{{mapData.latitude}}"
+        longitude="{{mapData.longitude}}"
+        markers="{{mapData.markers}}"
+        polyline="{{mapData.polyline}}"
+        show-location="false"
+        scale="6"
+      ></map>
+    </view>
+  </view>
+
+  <!-- 物流轨迹 -->
+  <view class="timeline-section">
+    <view class="section-header">
+      <text class="section-title">物流轨迹</text>
+      <text class="section-subtitle">Tracking Timeline</text>
+    </view>
+    <view class="timeline-container">
+      <view class="timeline-item {{item.isCompleted ? 'completed' : 'pending'}}" wx:for="{{trackingData}}" wx:key="time">
+        <view class="timeline-left">
+          <view class="timeline-dot {{index === 0 ? 'active' : ''}} {{item.isCompleted ? 'completed' : ''}}">
+            <text class="dot-icon">{{item.icon}}</text>
+          </view>
+          <view class="timeline-line" wx:if="{{index < trackingData.length - 1}}"></view>
+        </view>
+        <view class="timeline-right">
+          <view class="timeline-content">
+            <view class="content-header">
+              <text class="status-text {{item.isCompleted ? 'completed' : 'pending'}}">{{item.status}}</text>
+              <text class="time-text">{{item.time}}</text>
+            </view>
+            <view class="location-text">📍 {{item.location}}</view>
+            <view class="description-text">{{item.description}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 订单信息 -->
+  <view class="order-section" wx:if="{{order}}">
+    <view class="section-header">
+      <text class="section-title">订单信息</text>
+      <text class="section-subtitle">Order Information</text>
+    </view>
+    <view class="order-card">
+      <view class="order-header">
+        <view class="order-number">
+          <text class="number-icon">📋</text>
+          <text class="order-no">{{order.orderNo}}</text>
+        </view>
+        <view class="order-status {{order.status}}">
+          <text class="status-text">{{order.statusText}}</text>
+        </view>
+      </view>
+
+      <view class="route-info">
+        <view class="route-item">
+          <view class="route-point">
+            <text class="point-icon">📤</text>
+            <view class="point-details">
+              <text class="point-name">{{order.senderName}}</text>
+              <text class="point-phone">{{order.senderPhone}}</text>
+              <text class="point-address">{{order.senderAddress}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="route-divider">
+          <view class="divider-line"></view>
+          <text class="divider-icon">🚛</text>
+          <view class="divider-line"></view>
+        </view>
+
+        <view class="route-item">
+          <view class="route-point">
+            <text class="point-icon">📥</text>
+            <view class="point-details">
+              <text class="point-name">{{order.receiverName}}</text>
+              <text class="point-phone">{{order.receiverPhone}}</text>
+              <text class="point-address">{{order.receiverAddress}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="order-summary">
+        <view class="summary-item">
+          <text class="summary-icon">📦</text>
+          <text class="summary-text">货物 {{order.cargoList.length}} 件</text>
+        </view>
+        <view class="summary-item">
+          <text class="summary-icon">💰</text>
+          <text class="summary-price">¥{{order.totalPrice}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="action-section">
+    <button class="action-btn secondary" bindtap="contactService">
+      <text class="btn-icon">📞</text>
+      <text class="btn-text">联系客服</text>
+    </button>
+    <button class="action-btn primary" bindtap="viewOrderDetail">
+      <text class="btn-icon">📋</text>
+      <text class="btn-text">订单详情</text>
+    </button>
+  </view>
+</view>

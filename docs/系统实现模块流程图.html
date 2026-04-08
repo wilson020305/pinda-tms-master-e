@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>系统实现模块流程图</title>
+  <style>
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; margin: 20px; color: #111; }
+    h1 { text-align: center; margin: 8px 0 18px; font-size: 30px; }
+    h2 { font-size: 22px; margin: 24px 0 8px; border-left: 4px solid #111; padding-left: 10px; }
+    .tip { color: #555; margin-bottom: 10px; font-size: 14px; }
+    .chart-box { border: 1px solid #ddd; padding: 12px; margin-bottom: 18px; background: #fff; }
+    .caption { text-align: center; margin-top: 8px; color: #444; font-size: 14px; }
+    svg { width: 100%; height: auto; display: block; }
+  </style>
+</head>
+<body>
+  <h1>系统实现模块流程图</h1>
+  <div class="tip">说明：按论文截图风格绘制，含开始/处理/判断/结束节点，可直接截图使用。</div>
+
+  <div id="charts"></div>
+
+  <script>
+    const charts = [
+      {
+        title: "登录模块流程图",
+        caption: "图5-16 登录模块流程图",
+        nodes: [
+          { id: "s", type: "start", text: "开始" },
+          { id: "p1", type: "process", text: "进入登录页面" },
+          { id: "p2", type: "process", text: "输入账号与密码" },
+          { id: "d1", type: "decision", text: "表单校验通过?" },
+          { id: "p3", type: "process", text: "调用 /user/login 接口" },
+          { id: "d2", type: "decision", text: "认证成功?" },
+          { id: "p4", type: "process", text: "写入 token 与用户信息" },
+          { id: "p5", type: "process", text: "跳转首页/工作台" },
+          { id: "e", type: "end", text: "结束" }
+        ],
+        flow: [["s","p1"],["p1","p2"],["p2","d1"],["d1","p3","Yes"],["p3","d2"],["d2","p4","Yes"],["p4","p5"],["p5","e"],["d1","p2","No","right"],["d2","p2","No","right"]]
+      },
+      {
+        title: "订单列表查看流程图",
+        caption: "图5-17 订单列表查看流程图",
+        nodes: [
+          { id: "s", type: "start", text: "开始" },
+          { id: "p1", type: "process", text: "进入订单管理-订单列表" },
+          { id: "p2", type: "process", text: "mounted()触发 loadOrderList()" },
+          { id: "p3", type: "process", text: "POST /order/page 查询分页数据" },
+          { id: "d1", type: "decision", text: "返回成功?" },
+          { id: "p4", type: "process", text: "渲染 records 到表格" },
+          { id: "p5", type: "process", text: "展示分页与筛选结果" },
+          { id: "e", type: "end", text: "结束" }
+        ],
+        flow: [["s","p1"],["p1","p2"],["p2","p3"],["p3","d1"],["d1","p4","Yes"],["p4","p5"],["p5","e"],["d1","p2","No","right"]]
+      },
+      {
+        title: "创建订单流程图",
+        caption: "图5-18 创建订单流程图",
+        nodes: [
+          { id: "s", type: "start", text: "开始" },
+          { id: "p1", type: "process", text: "进入创建订单页面" },
+          { id: "p2", type: "process", text: "分步填写发/收货与货物信息" },
+          { id: "d1", type: "decision", text: "前端校验通过?" },
+          { id: "p3", type: "process", text: "submitOrder()组装请求对象" },
+          { id: "p4", type: "process", text: "POST /order/create" },
+          { id: "d2", type: "decision", text: "创建成功?" },
+          { id: "p5", type: "process", text: "提示成功并跳转订单列表" },
+          { id: "e", type: "end", text: "结束" }
+        ],
+        flow: [["s","p1"],["p1","p2"],["p2","d1"],["d1","p3","Yes"],["p3","p4"],["p4","d2"],["d2","p5","Yes"],["p5","e"],["d1","p2","No","right"],["d2","p2","No","right"]]
+      },
+      {
+        title: "系统管理（用户/角色/权限）流程图",
+        caption: "图5-19 系统管理模块流程图",
+        nodes: [
+          { id: "s", type: "start", text: "开始" },
+          { id: "p1", type: "process", text: "进入系统管理页面" },
+          { id: "p2", type: "process", text: "选择用户/角色/权限子模块" },
+          { id: "p3", type: "process", text: "执行查询或增删改授权操作" },
+          { id: "d1", type: "decision", text: "接口执行成功?" },
+          { id: "p4", type: "process", text: "刷新列表并提示成功" },
+          { id: "e", type: "end", text: "结束" }
+        ],
+        flow: [["s","p1"],["p1","p2"],["p2","p3"],["p3","d1"],["d1","p4","Yes"],["p4","e"],["d1","p3","No","right"]]
+      },
+      {
+        title: "运单管理流程图",
+        caption: "图5-20 运单管理流程图",
+        nodes: [
+          { id: "s", type: "start", text: "开始" },
+          { id: "p1", type: "process", text: "进入运单管理页面" },
+          { id: "p2", type: "process", text: "填写筛选条件并查询" },
+          { id: "p3", type: "process", text: "POST /transport-order-manager/page" },
+          { id: "d1", type: "decision", text: "查询成功?" },
+          { id: "p4", type: "process", text: "展示运单列表与分页" },
+          { id: "p5", type: "process", text: "查看详情/打印面单" },
+          { id: "e", type: "end", text: "结束" }
+        ],
+        flow: [["s","p1"],["p1","p2"],["p2","p3"],["p3","d1"],["d1","p4","Yes"],["p4","p5"],["p5","e"],["d1","p2","No","right"]]
+      },
+      {
+        title: "计费管理流程图",
+        caption: "图5-21 计费管理流程图",
+        nodes: [
+          { id: "s", type: "start", text: "开始" },
+          { id: "p1", type: "process", text: "进入计费管理模块" },
+          { id: "p2", type: "process", text: "执行费用计算" },
+          { id: "p3", type: "process", text: "生成对账记录并检索" },
+          { id: "p4", type: "process", text: "发起付款审批" },
+          { id: "d1", type: "decision", text: "审批通过?" },
+          { id: "p5", type: "process", text: "确认付款并更新状态" },
+          { id: "e", type: "end", text: "结束" }
+        ],
+        flow: [["s","p1"],["p1","p2"],["p2","p3"],["p3","p4"],["p4","d1"],["d1","p5","Yes"],["p5","e"],["d1","p4","No","right"]]
+      },
+      {
+        title: "客户管理流程图",
+        caption: "图5-22 客户管理流程图",
+        nodes: [
+          { id: "s", type: "start", text: "开始" },
+          { id: "p1", type: "process", text: "进入客户管理页面" },
+          { id: "p2", type: "process", text: "查询客户列表/打开编辑弹窗" },
+          { id: "d1", type: "decision", text: "保存校验通过?" },
+          { id: "p3", type: "process", text: "提交新增或更新接口" },
+          { id: "d2", type: "decision", text: "保存成功?" },
+          { id: "p4", type: "process", text: "刷新列表并提示成功" },
+          { id: "e", type: "end", text: "结束" }
+        ],
+        flow: [["s","p1"],["p1","p2"],["p2","d1"],["d1","p3","Yes"],["p3","d2"],["d2","p4","Yes"],["p4","e"],["d1","p2","No","right"],["d2","p2","No","right"]]
+      },
+      {
+        title: "合作伙伴管理流程图",
+        caption: "图5-23 合作伙伴管理流程图",
+        nodes: [
+          { id: "s", type: "start", text: "开始" },
+          { id: "p1", type: "process", text: "进入合作伙伴页面" },
+          { id: "p2", type: "process", text: "维护基础信息与资质信息" },
+          { id: "d1", type: "decision", text: "资质校验通过?" },
+          { id: "p3", type: "process", text: "提交合作伙伴保存接口" },
+          { id: "d2", type: "decision", text: "保存成功?" },
+          { id: "p4", type: "process", text: "更新状态并回显列表" },
+          { id: "e", type: "end", text: "结束" }
+        ],
+        flow: [["s","p1"],["p1","p2"],["p2","d1"],["d1","p3","Yes"],["p3","d2"],["d2","p4","Yes"],["p4","e"],["d1","p2","No","right"],["d2","p2","No","right"]]
+      },
+      {
+        title: "货物主数据管理流程图",
+        caption: "图5-24 货物主数据流程图",
+        nodes: [
+          { id: "s", type: "start", text: "开始" },
+          { id: "p1", type: "process", text: "进入货物主数据页面" },
+          { id: "p2", type: "process", text: "维护货物分类与货物资料" },
+          { id: "d1", type: "decision", text: "字段校验通过?" },
+          { id: "p3", type: "process", text: "提交新增/修改接口" },
+          { id: "d2", type: "decision", text: "操作成功?" },
+          { id: "p4", type: "process", text: "刷新货物列表" },
+          { id: "e", type: "end", text: "结束" }
+        ],
+        flow: [["s","p1"],["p1","p2"],["p2","d1"],["d1","p3","Yes"],["p3","d2"],["d2","p4","Yes"],["p4","e"],["d1","p2","No","right"],["d2","p2","No","right"]]
+      },
+      {
+        title: "网站互联互通流程图",
+        caption: "图5-25 网站互联互通流程图",
+        nodes: [
+          { id: "s", type: "start", text: "开始" },
+          { id: "p1", type: "process", text: "前端发起 /api/* 请求" },
+          { id: "p2", type: "process", text: "开发代理转发到网关" },
+          { id: "p3", type: "process", text: "网关按路由分发到业务服务" },
+          { id: "d1", type: "decision", text: "Token 有效?" },
+          { id: "p4", type: "process", text: "业务服务处理并返回" },
+          { id: "p5", type: "process", text: "前端统一拦截响应并渲染" },
+          { id: "e", type: "end", text: "结束" }
+        ],
+        flow: [["s","p1"],["p1","p2"],["p2","p3"],["p3","d1"],["d1","p4","Yes"],["p4","p5"],["p5","e"],["d1","p1","No","right"]]
+      }
+    ];
+
+    const chartsWrap = document.getElementById("charts");
+
+    const nodeW = 260, nodeH = 62, decisionW = 280, startW = 220, xCenter = 430;
+    const topY = 40, vGap = 96, rightX = 840;
+
+    function createSvgElement(name, attrs = {}) {
+      const el = document.createElementNS("http://www.w3.org/2000/svg", name);
+      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+      return el;
+    }
+
+    function drawChart(chart, idx) {
+      const box = document.createElement("div");
+      box.className = "chart-box";
+      const h2 = document.createElement("h2");
+      h2.textContent = `${idx + 1}. ${chart.title}`;
+      box.appendChild(h2);
+
+      const svg = createSvgElement("svg", { viewBox: "0 0 980 980" });
+      const defs = createSvgElement("defs");
+      const marker = createSvgElement("marker", { id: `arrow-${idx}`, markerWidth: "8", markerHeight: "8", refX: "6", refY: "3.5", orient: "auto" });
+      marker.appendChild(createSvgElement("polygon", { points: "0 0, 7 3.5, 0 7", fill: "#111" }));
+      defs.appendChild(marker);
+      svg.appendChild(defs);
+
+      const nodePos = {};
+      chart.nodes.forEach((n, i) => {
+        const y = topY + i * vGap;
+        nodePos[n.id] = { x: xCenter, y };
+      });
+
+      chart.nodes.forEach((n) => {
+        const p = nodePos[n.id];
+        if (n.type === "start" || n.type === "end") {
+          const rx = startW / 2, ry = 32;
+          svg.appendChild(createSvgElement("ellipse", { cx: p.x, cy: p.y, rx, ry, fill: "#fff", stroke: "#111", "stroke-width": "2" }));
+        } else if (n.type === "decision") {
+          const w = decisionW, h = nodeH;
+          const points = `${p.x},${p.y - h / 2} ${p.x + w / 2},${p.y} ${p.x},${p.y + h / 2} ${p.x - w / 2},${p.y}`;
+          svg.appendChild(createSvgElement("polygon", { points, fill: "#fff", stroke: "#111", "stroke-width": "2" }));
+        } else {
+          svg.appendChild(createSvgElement("rect", { x: p.x - nodeW / 2, y: p.y - nodeH / 2, width: nodeW, height: nodeH, fill: "#fff", stroke: "#111", "stroke-width": "2" }));
+        }
+        const txt = createSvgElement("text", { x: p.x, y: p.y + 7, "text-anchor": "middle", "font-size": "24" });
+        txt.textContent = n.text;
+        svg.appendChild(txt);
+      });
+
+      chart.flow.forEach(([from, to, label, mode]) => {
+        const a = nodePos[from], b = nodePos[to];
+        let path = "";
+        let lx = 0, ly = 0;
+        if (mode === "right") {
+          const y1 = a.y, y2 = b.y;
+          const x1 = xCenter + 130, x2 = rightX, x3 = xCenter + 130;
+          path = `M ${x1} ${y1} L ${x2} ${y1} L ${x2} ${y2} L ${x3} ${y2}`;
+          lx = x2 - 28; ly = (y1 + y2) / 2 - 8;
+        } else {
+          const y1 = a.y + 34, y2 = b.y - 34;
+          path = `M ${a.x} ${y1} L ${b.x} ${y2}`;
+          lx = a.x + 16; ly = (y1 + y2) / 2 - 6;
+        }
+        svg.appendChild(createSvgElement("path", { d: path, fill: "none", stroke: "#111", "stroke-width": "2", "marker-end": `url(#arrow-${idx})` }));
+        if (label) {
+          const t = createSvgElement("text", { x: lx, y: ly, "font-size": "20" });
+          t.textContent = label;
+          svg.appendChild(t);
+        }
+      });
+
+      box.appendChild(svg);
+      const cap = document.createElement("div");
+      cap.className = "caption";
+      cap.textContent = chart.caption;
+      box.appendChild(cap);
+      chartsWrap.appendChild(box);
+    }
+
+    charts.forEach((chart, idx) => drawChart(chart, idx));
+  </script>
+</body>
+</html>

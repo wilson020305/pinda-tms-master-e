@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简单测试页面</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 40px; 
+            background: #f5f5f5; 
+        }
+        .container { 
+            max-width: 800px; 
+            margin: 0 auto; 
+            background: white; 
+            padding: 30px; 
+            border-radius: 10px; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1); 
+        }
+        .status { 
+            margin: 10px 0; 
+            padding: 15px; 
+            border-radius: 5px; 
+            font-weight: bold; 
+        }
+        .success { 
+            background: #d4edda; 
+            color: #155724; 
+            border: 1px solid #c3e6cb; 
+        }
+        .error { 
+            background: #f8d7da; 
+            color: #721c24; 
+            border: 1px solid #f5c6cb; 
+        }
+        .warning { 
+            background: #fff3cd; 
+            color: #856404; 
+            border: 1px solid #ffeaa7; 
+        }
+        button { 
+            background: #007bff; 
+            color: white; 
+            border: none; 
+            padding: 10px 20px; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            margin: 5px; 
+        }
+        button:hover { 
+            background: #0056b3; 
+        }
+        .test-section { 
+            margin: 20px 0; 
+            padding: 20px; 
+            border: 1px solid #e0e0e0; 
+            border-radius: 5px; 
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 TMS系统 - 简单测试页面</h1>
+        <p>这是一个简单的测试页面，用于验证基本功能是否正常。</p>
+
+        <div class="test-section">
+            <h3>📋 基础测试</h3>
+            <button onclick="testBasic()">测试基础功能</button>
+            <button onclick="testVue()">测试Vue.js</button>
+            <button onclick="testAxios()">测试Axios</button>
+        </div>
+
+        <div class="test-section">
+            <h3>🔗 连接测试</h3>
+            <button onclick="testBackend()">测试后端连接</button>
+            <button onclick="testRedis()">测试Redis连接</button>
+        </div>
+
+        <div class="test-section">
+            <h3>📊 测试结果</h3>
+            <div id="results"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🌐 快速链接</h3>
+            <button onclick="openLocal()">打开本地版本</button>
+            <button onclick="openCDN()">打开CDN版本</button>
+            <button onclick="openSimple()">打开简单版本</button>
+        </div>
+    </div>
+
+    <script>
+        let results = [];
+
+        function addResult(message, type = 'success') {
+            const result = {
+                message,
+                type,
+                time: new Date().toLocaleTimeString()
+            };
+            results.push(result);
+            updateResults();
+        }
+
+        function updateResults() {
+            const container = document.getElementById('results');
+            container.innerHTML = '';
+
+            results.forEach(result => {
+                const div = document.createElement('div');
+                div.className = `status ${result.type}`;
+                div.innerHTML = `
+                    ${result.message}
+                    <br><small>时间: ${result.time}</small>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function testBasic() {
+            addResult('✅ 基础功能测试通过 - 页面正常加载');
+        }
+
+        function testVue() {
+            try {
+                // 尝试加载Vue.js
+                const script = document.createElement('script');
+                script.src = 'https://unpkg.com/vue@2.6.10/dist/vue.js';
+                script.onload = () => {
+                    addResult('✅ Vue.js加载成功');
+                };
+                script.onerror = () => {
+                    addResult('❌ Vue.js加载失败', 'error');
+                };
+                document.head.appendChild(script);
+            } catch (error) {
+                addResult('❌ Vue.js测试异常: ' + error.message, 'error');
+            }
+        }
+
+        function testAxios() {
+            try {
+                // 尝试加载axios
+                const script = document.createElement('script');
+                script.src = 'https://unpkg.com/axios@0.19.2/dist/axios.min.js';
+                script.onload = () => {
+                    addResult('✅ Axios加载成功');
+                };
+                script.onerror = () => {
+                    addResult('❌ Axios加载失败', 'error');
+                };
+                document.head.appendChild(script);
+            } catch (error) {
+                addResult('❌ Axios测试异常: ' + error.message, 'error');
+            }
+        }
+
+        async function testBackend() {
+            addResult('⏳ 正在测试后端连接...', 'warning');
+            
+            try {
+                // 使用fetch测试后端连接
+                const response = await fetch('http://localhost:8191/test/ping', {
+                    method: 'GET',
+                    mode: 'cors'
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.status === 'success') {
+                        addResult('✅ 后端连接成功: ' + data.message);
+                    } else {
+                        addResult('❌ 后端响应异常: ' + data.message, 'error');
+                    }
+                } else {
+                    addResult('❌ 后端响应异常: ' + response.status, 'error');
+                }
+            } catch (error) {
+                addResult('❌ 后端连接失败: ' + error.message, 'error');
+            }
+        }
+
+        async function testRedis() {
+            addResult('⏳ 正在测试Redis连接...', 'warning');
+            
+            try {
+                const response = await fetch('http://localhost:8191/redis/ping', {
+                    method: 'GET',
+                    mode: 'cors'
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        addResult('✅ Redis连接成功: ' + data.message);
+                    } else {
+                        addResult('❌ Redis连接异常: ' + data.message, 'error');
+                    }
+                } else {
+                    addResult('❌ Redis响应异常: ' + response.status, 'error');
+                }
+            } catch (error) {
+                addResult('❌ Redis连接失败: ' + error.message, 'error');
+            }
+        }
+
+        function openLocal() {
+            window.open('index-local.html', '_blank');
+        }
+
+        function openCDN() {
+            window.open('index-cdn.html', '_blank');
+        }
+
+        function openSimple() {
+            window.open('test-simple.html', '_blank');
+        }
+
+        // 页面加载完成后自动运行基础测试
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                testBasic();
+            }, 500);
+        });
+    </script>
+</body>
+</html>

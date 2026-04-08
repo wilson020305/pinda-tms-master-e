@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>黑色主题删除按钮预览</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f7fa;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .title {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 40px;
+            font-size: 32px;
+            font-weight: bold;
+        }
+        
+        .preview-section {
+            margin-bottom: 40px;
+            padding: 30px;
+            border: 2px solid #e9ecef;
+            border-radius: 16px;
+            background: #f8f9fa;
+        }
+        
+        .section-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 25px;
+            text-align: center;
+            color: #495057;
+        }
+        
+        .button-comparison {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin: 30px 0;
+        }
+        
+        .button-card {
+            text-align: center;
+            padding: 25px;
+            border: 1px solid #dee2e6;
+            border-radius: 12px;
+            background: white;
+            transition: all 0.3s ease;
+        }
+        
+        .button-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            border-color: #007bff;
+        }
+        
+        .button-label {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #495057;
+        }
+        
+        /* 按钮样式 */
+        .demo-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+        
+        /* 红色主题 */
+        .red-theme-btn {
+            background: #FFF5F5;
+            border: 2px solid #E53E3E;
+            box-shadow: 0 2px 8px rgba(229, 62, 62, 0.15);
+        }
+        
+        .red-theme-btn:hover {
+            border-color: #C53030;
+            background: #FED7D7;
+            box-shadow: 0 4px 12px rgba(229, 62, 62, 0.25);
+        }
+        
+        /* 黑色主题 */
+        .dark-theme-btn {
+            background: #F7FAFC;
+            border: 2px solid #2D3748;
+            box-shadow: 0 2px 8px rgba(45, 55, 72, 0.15);
+        }
+        
+        .dark-theme-btn:hover {
+            border-color: #1A202C;
+            background: #EDF2F7;
+            box-shadow: 0 4px 12px rgba(45, 55, 72, 0.25);
+            transform: translateY(-1px);
+        }
+        
+        .icon-img {
+            width: 20px;
+            height: 20px;
+        }
+        
+        .cargo-demo {
+            background: #f8f9fa;
+            border-radius: 16px;
+            padding: 25px;
+            margin: 25px 0;
+            border: 2px solid #e9ecef;
+        }
+        
+        .cargo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .cargo-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .advantages {
+            background: linear-gradient(135deg, #e8f4f8 0%, #d1ecf1 100%);
+            border-left: 5px solid #17a2b8;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 30px;
+        }
+        
+        .advantages h3 {
+            color: #17a2b8;
+            margin-top: 0;
+            font-size: 20px;
+        }
+        
+        .feature-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 8px;
+        }
+        
+        .feature-icon {
+            font-size: 18px;
+        }
+        
+        .highlight {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">🖤 黑色主题删除按钮</h1>
+        
+        <!-- 按钮对比 -->
+        <div class="preview-section">
+            <h2 class="section-title">🎨 主题对比</h2>
+            
+            <div class="button-comparison">
+                <!-- 红色主题 -->
+                <div class="button-card">
+                    <div class="button-label">红色主题 (之前)</div>
+                    <button class="demo-btn red-theme-btn">
+                        <img src="images/delete-trash.svg" class="icon-img" alt="删除" />
+                    </button>
+                    <div style="margin-top: 15px; font-size: 14px; color: #666;">
+                        ✓ 直观明显<br>
+                        ⚠️ 可能过于刺眼
+                    </div>
+                </div>
+                
+                <!-- 黑色主题 -->
+                <div class="button-card" style="border: 3px solid #28a745;">
+                    <div class="button-label" style="color: #28a745;">🎯 黑色主题 (当前)</div>
+                    <button class="demo-btn dark-theme-btn">
+                        <img src="images/delete-black.svg" class="icon-img" alt="删除" />
+                    </button>
+                    <div style="margin-top: 15px; font-size: 14px; color: #28a745; font-weight: bold;">
+                        ✓ 现代简约<br>
+                        ✓ 视觉舒适<br>
+                        ✓ 高端质感
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 实际效果演示 -->
+        <div class="preview-section">
+            <h2 class="section-title">📱 实际页面效果</h2>
+            
+            <div class="cargo-demo">
+                <div class="cargo-header">
+                    <div class="cargo-title">
+                        📦 货物 1
+                    </div>
+                    <button class="demo-btn dark-theme-btn">
+                        <img src="images/delete-black.svg" class="icon-img" alt="删除" />
+                    </button>
+                </div>
+                <div style="color: #666; font-size: 14px; margin-top: 10px;">
+                    <div style="margin-bottom: 8px;">🏷️ 货物名称: 电子设备</div>
+                    <div style="display: flex; gap: 20px; font-size: 13px;">
+                        <span>⚖️ 重量: 2.5kg</span>
+                        <span>📏 体积: 0.1m³</span>
+                        <span>🔢 数量: 1件</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="cargo-demo">
+                <div class="cargo-header">
+                    <div class="cargo-title">
+                        📦 货物 2
+                    </div>
+                    <button class="demo-btn dark-theme-btn">
+                        <img src="images/delete-black.svg" class="icon-img" alt="删除" />
+                    </button>
+                </div>
+                <div style="color: #666; font-size: 14px; margin-top: 10px;">
+                    <div style="margin-bottom: 8px;">🏷️ 货物名称: 日用品</div>
+                    <div style="display: flex; gap: 20px; font-size: 13px;">
+                        <span>⚖️ 重量: 1.0kg</span>
+                        <span>📏 体积: 0.05m³</span>
+                        <span>🔢 数量: 3件</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 黑色主题优势 -->
+        <div class="advantages">
+            <h3>🖤 黑色主题的优势</h3>
+            
+            <div class="feature-list">
+                <div class="feature-item">
+                    <span class="feature-icon">🎨</span>
+                    <span>现代简约风格</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">👁️</span>
+                    <span>视觉舒适度高</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">💎</span>
+                    <span>高端质感设计</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">🎯</span>
+                    <span>一眼识别功能</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">🔄</span>
+                    <span>适配多种场景</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">✨</span>
+                    <span>流畅交互体验</span>
+                </div>
+            </div>
+            
+            <p style="margin: 20px 0 0 0; font-size: 16px; line-height: 1.6;">
+                黑色主题的删除按钮既保持了功能的直观性，又提供了更加现代和高端的视觉体验。
+                深色的垃圾桶图标在浅色背景上形成良好的对比度，确保用户能够快速识别删除功能。
+            </p>
+        </div>
+        
+        <div class="highlight">
+            <h3 style="margin-top: 0;">🎉 完美的黑色主题删除按钮已就绪！</h3>
+            <p style="margin-bottom: 0; font-size: 16px;">
+                现代化的黑色设计 + 清晰的垃圾桶图标 = 完美的用户体验！
+            </p>
+        </div>
+    </div>
+</body>
+</html>

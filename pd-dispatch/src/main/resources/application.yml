@@ -1,0 +1,41 @@
+spring:
+  application:
+    name: pd-dispatch
+  profiles:
+    active: local
+  cloud:
+    nacos:
+      discovery:
+        enabled: true
+        server-addr: 127.0.0.1:8848
+        namespace: 1cb93ce4-dc0e-4730-b759-d35fd7ed93c3
+        group: pinda-tms
+      config:
+        enabled: false
+
+# Seata配置 - 禁用
+seata:
+  enabled: false
+
+# 服务器配置
+server:
+  port: 8189
+  servlet:
+    context-path: /dispatch-api
+
+# 日志配置
+logging:
+  level:
+    com.itheima.pinda: DEBUG
+    org.springframework: INFO
+    root: INFO
+
+# 管理端点配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always

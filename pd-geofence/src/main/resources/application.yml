@@ -1,0 +1,12 @@
+server:
+  port: 8204
+  servlet:
+    context-path: /geofence-api
+spring:
+  cloud:
+    nacos:
+      config:
+        enabled: false
+      discovery:
+        enabled: false
+

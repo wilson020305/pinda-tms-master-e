@@ -1,0 +1,12 @@
+server:
+  port: 8212
+  servlet:
+    context-path: /tracking-api
+spring:
+  cloud:
+    nacos:
+      config:
+        enabled: false
+      discovery:
+        enabled: false
+

@@ -1,0 +1,112 @@
+<!--pages/api-test/api-test.wxml-->
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="header">
+    <text class="title">TMS API接口测试</text>
+    <view class="status-indicator">
+      <text class="status-label">后端状态:</text>
+      <text class="status-text {{backendStatus}}">
+        {{backendStatus === 'online' ? '在线' : backendStatus === 'offline' ? '离线' : backendStatus === 'error' ? '错误' : '检查中'}}
+      </text>
+    </view>
+  </view>
+
+  <!-- 测试按钮区域 -->
+  <view class="test-buttons">
+    <button class="test-btn primary" bindtap="checkBackendStatus" disabled="{{isLoading}}">
+      检查后端状态
+    </button>
+    
+    <button class="test-btn" bindtap="testUserLogin" disabled="{{isLoading}}">
+      测试用户登录
+    </button>
+    
+    <button class="test-btn" bindtap="testValidateSender" disabled="{{isLoading}}">
+      测试发货人验证
+    </button>
+    
+    <button class="test-btn" bindtap="testValidateReceiver" disabled="{{isLoading}}">
+      测试收货人验证
+    </button>
+
+    <button class="test-btn" bindtap="testValidateCargo" disabled="{{isLoading}}">
+      测试货物信息验证
+    </button>
+
+    <button class="test-btn" bindtap="testCalculatePrice" disabled="{{isLoading}}">
+      测试价格计算
+    </button>
+
+    <button class="test-btn" bindtap="testOrderPage" disabled="{{isLoading}}">
+      测试订单查询
+    </button>
+
+    <button class="test-btn" bindtap="testCreateOrder" disabled="{{isLoading}}">
+      测试订单创建
+    </button>
+
+    <button class="test-btn" bindtap="testOrderDetail" disabled="{{isLoading}}">
+      测试订单详情
+    </button>
+
+    <button class="test-btn" bindtap="testUpdateOrderStatus" disabled="{{isLoading}}">
+      测试状态更新
+    </button>
+    
+    <button class="test-btn success" bindtap="runAllTests" disabled="{{isLoading}}">
+      运行所有测试
+    </button>
+    
+    <button class="test-btn warning" bindtap="clearResults" disabled="{{isLoading}}">
+      清空结果
+    </button>
+  </view>
+
+  <!-- 当前测试状态 -->
+  <view class="current-test" wx:if="{{isLoading}}">
+    <view class="loading-indicator">
+      <text class="loading-text">正在测试: {{currentTest}}</text>
+      <view class="loading-spinner"></view>
+    </view>
+  </view>
+
+  <!-- 测试结果区域 -->
+  <view class="results-section" wx:if="{{testResults.length > 0}}">
+    <view class="results-header">
+      <text class="results-title">测试结果 ({{testResults.length}})</text>
+    </view>
+    
+    <view class="results-list">
+      <view class="result-item {{item.success ? 'success' : 'error'}}" 
+            wx:for="{{testResults}}" 
+            wx:key="index">
+        <view class="result-header">
+          <text class="result-name">{{item.testName}}</text>
+          <text class="result-status">{{item.success ? '✓ 成功' : '✗ 失败'}}</text>
+          <text class="result-time">{{item.timestamp}}</text>
+        </view>
+        
+        <view class="result-data">
+          <text class="data-content">{{item.data}}</text>
+          <button class="copy-btn" bindtap="copyResult" data-index="{{index}}">复制</button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{testResults.length === 0 && !isLoading}}">
+    <text class="empty-text">点击上方按钮开始测试API接口</text>
+  </view>
+
+  <!-- 说明信息 -->
+  <view class="info-section">
+    <view class="info-title">测试说明</view>
+    <view class="info-content">
+      <text class="info-item">• 确保后端服务(8191端口)正在运行</text>
+      <text class="info-item">• 测试将验证小程序与后端API的连接</text>
+      <text class="info-item">• 绿色表示测试成功，红色表示测试失败</text>
+      <text class="info-item">• 可以点击"复制"按钮复制详细结果</text>
+    </view>
+  </view>
+</view>

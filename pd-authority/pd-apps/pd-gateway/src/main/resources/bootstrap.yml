@@ -1,0 +1,29 @@
+pinda:
+  # docker部署时，需要指定， 表示运行该服务的宿主机IP
+  local-ip: ${LOCAL_IP:${spring.cloud.client.ip-address}}
+  nacos:
+    ip: 127.0.0.1
+    port: 8848
+    namespace: 1cb93ce4-dc0e-4730-b759-d35fd7ed93c3
+
+spring:
+  main:
+    allow-bean-definition-overriding: true
+  application:
+    name: pd-gateway
+  profiles:
+    active: local
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848
+        namespace: 1cb93ce4-dc0e-4730-b759-d35fd7ed93c3
+        group: pinda-tms
+      config:
+        server-addr: 127.0.0.1:8848
+        file-extension: yml
+        namespace: 1cb93ce4-dc0e-4730-b759-d35fd7ed93c3
+        group: pinda-tms
+logging:
+  level:
+    root: info

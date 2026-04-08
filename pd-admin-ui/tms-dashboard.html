@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>品达TMS管理系统 - 完整版</title>
+    <link rel="stylesheet" href="https://unpkg.com/element-ui@2.12.0/lib/theme-chalk/index.css">
+    <link rel="stylesheet" href="https://unpkg.com/normalize.css@7.0.0/normalize.css">
+    <link rel="stylesheet" href="https://unpkg.com/@fortawesome/fontawesome-free@5.15.4/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f2f5; }
+        .app-container { height: 100vh; display: flex; }
+        .sidebar { width: 250px; background: #001529; color: white; overflow-y: auto; }
+        .sidebar-header { height: 64px; display: flex; align-items: center; justify-content: center; background: #002140; border-bottom: 1px solid #1f1f1f; }
+        .sidebar-header h2 { color: #1890ff; font-size: 18px; font-weight: 600; }
+        .sidebar-menu { padding: 16px 0; }
+        .menu-item { padding: 12px 24px; cursor: pointer; transition: all 0.3s; border-left: 3px solid transparent; }
+        .menu-item:hover, .menu-item.active { background: #1890ff; border-left-color: #1890ff; }
+        .menu-item i { margin-right: 12px; width: 16px; }
+        .main-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .top-navbar { height: 64px; background: white; border-bottom: 1px solid #e8e8e8; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; box-shadow: 0 1px 4px rgba(0,21,41,0.08); }
+        .navbar-left { display: flex; align-items: center; }
+        .navbar-right { display: flex; align-items: center; gap: 16px; }
+        .user-info { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 8px 12px; border-radius: 4px; transition: background 0.3s; }
+        .user-info:hover { background: #f5f5f5; }
+        .avatar { width: 32px; height: 32px; border-radius: 50%; background: #1890ff; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; }
+        .content-area { flex: 1; padding: 24px; overflow-y: auto; }
+        .page-header { margin-bottom: 24px; }
+        .page-title { font-size: 24px; font-weight: 600; color: #262626; margin-bottom: 8px; }
+        .page-description { color: #8c8c8c; font-size: 14px; }
+        .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-bottom: 24px; }
+        .stat-card { background: white; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #f0f0f0; }
+        .stat-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+        .stat-card-title { font-size: 16px; color: #8c8c8c; }
+        .stat-card-icon { width: 48px; height: 48px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 24px; color: white; }
+        .stat-card-value { font-size: 28px; font-weight: 600; color: #262626; margin-bottom: 8px; }
+        .stat-card-change { font-size: 14px; color: #52c41a; }
+        .stat-card-change.negative { color: #ff4d4f; }
+        .table-section { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #f0f0f0; overflow: hidden; margin-bottom: 24px; }
+        .table-header { padding: 16px 24px; border-bottom: 1px solid #f0f0f0; display: flex; align-items: center; justify-content: space-between; }
+        .table-title { font-size: 16px; font-weight: 600; color: #262626; }
+        .status-badge { display: inline-block; padding: 4px 8px; border-radius: 12px; font-size: 12px; font-weight: 500; }
+        .status-success { background: #f6ffed; color: #52c41a; border: 1px solid #b7eb8f; }
+        .status-warning { background: #fffbe6; color: #faad14; border: 1px solid #ffe58f; }
+        .status-error { background: #fff2f0; color: #ff4d4f; border: 1px solid #ffccc7; }
+        .loading { display: inline-block; width: 20px; height: 20px; border: 3px solid #f3f3f3; border-top: 3px solid #1890ff; border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .chart-container { height: 300px; background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        .quick-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .action-card { background: white; padding: 20px; border-radius: 8px; text-align: center; cursor: pointer; transition: all 0.3s; border: 1px solid #f0f0f0; }
+        .action-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .action-card i { font-size: 32px; color: #1890ff; margin-bottom: 12px; }
+        .action-card h3 { font-size: 16px; color: #262626; margin-bottom: 8px; }
+        .action-card p { font-size: 14px; color: #8c8c8c; }
+    </style>
+</head>
+<body>
+    <div id="app" class="app-container">
+        <!-- 侧边栏 -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-truck"></i> TMS系统</h2>
+            </div>
+            <div class="sidebar-menu">
+                <div class="menu-item active" @click="switchMenu('dashboard')">
+                    <i class="fas fa-tachometer-alt"></i> 仪表盘
+                </div>
+                <div class="menu-item" @click="switchMenu('transport')">
+                    <i class="fas fa-truck"></i> 运输管理
+                </div>
+                <div class="menu-item" @click="switchMenu('order')">
+                    <i class="fas fa-box"></i> 订单管理
+                </div>
+                <div class="menu-item" @click="switchMenu('user')">
+                    <i class="fas fa-users"></i> 用户管理
+                </div>
+                <div class="menu-item" @click="switchMenu('vehicle')">
+                    <i class="fas fa-car"></i> 车辆管理
+                </div>
+                <div class="menu-item" @click="switchMenu('route')">
+                    <i class="fas fa-route"></i> 路线规划
+                </div>
+                <div class="menu-item" @click="switchMenu('report')">
+                    <i class="fas fa-chart-bar"></i> 数据报表
+                </div>
+                <div class="menu-item" @click="switchMenu('setting')">
+                    <i class="fas fa-cog"></i> 系统设置
+                </div>
+            </div>
+        </div>
+        
+        <!-- 主内容区域 -->
+        <div class="main-content">
+            <!-- 顶部导航栏 -->
+            <div class="top-navbar">
+                <div class="navbar-left">
+                    <el-button type="text" @click="toggleSidebar" style="margin-right: 16px;">
+                        <i class="fas fa-bars"></i>
+                    </el-button>
+                    <el-breadcrumb separator="/">
+                        <el-breadcrumb-item>首页</el-breadcrumb-item>
+                        <el-breadcrumb-item>{{ currentMenuName }}</el-breadcrumb-item>
+                    </el-breadcrumb>
+                </div>
+                <div class="navbar-right">
+                    <el-button type="text" @click="checkSystemStatus">
+                        <i class="fas fa-heartbeat"></i> 系统状态
+                    </el-button>
+                    <el-button type="text" @click="showNotifications">
+                        <i class="fas fa-bell"></i>
+                        <el-badge :value="3" class="item"></el-badge>
+                    </el-button>
+                    <div class="user-info" @click="showUserMenu">
+                        <div class="avatar">A</div>
+                        <span>管理员</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 内容区域 -->
+            <div class="content-area">
+                <!-- 页面头部 -->
+                <div class="page-header">
+                    <h1 class="page-title">{{ currentMenuName }}</h1>
+                    <p class="page-description">{{ currentMenuDescription }}</p>
+                </div>
+                
+                <!-- 快速操作 -->
+                <div class="quick-actions">
+                    <div class="action-card" @click="createOrder">
+                        <i class="fas fa-plus-circle"></i>
+                        <h3>新建订单</h3>
+                        <p>创建新的运输订单</p>
+                    </div>
+                    <div class="action-card" @click="assignTask">
+                        <i class="fas fa-tasks"></i>
+                        <h3>分配任务</h3>
+                        <p>为司机分配运输任务</p>
+                    </div>
+                    <div class="action-card" @click="trackVehicle">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <h3>车辆跟踪</h3>
+                        <p>实时跟踪车辆位置</p>
+                    </div>
+                    <div class="action-card" @click="generateReport">
+                        <i class="fas fa-file-alt"></i>
+                        <h3>生成报表</h3>
+                        <p>生成业务数据报表</p>
+                    </div>
+                </div>
+                
+                <!-- 统计卡片 -->
+                <div class="card-grid">
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <span class="stat-card-title">今日订单</span>
+                            <div class="stat-card-icon" style="background: #1890ff;">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card-value">{{ stats.todayOrders }}</div>
+                        <div class="stat-card-change">
+                            <i class="fas fa-arrow-up"></i> +12.5%
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <span class="stat-card-title">运输中</span>
+                            <div class="stat-card-icon" style="background: #52c41a;">
+                                <i class="fas fa-truck"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card-value">{{ stats.inTransit }}</div>
+                        <div class="stat-card-change">
+                            <i class="fas fa-arrow-up"></i> +8.2%
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <span class="stat-card-title">完成率</span>
+                            <div class="stat-card-icon" style="background: #722ed1;">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card-value">{{ stats.completionRate }}%</div>
+                        <div class="stat-card-change">
+                            <i class="fas fa-arrow-up"></i> +2.1%
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <span class="stat-card-title">总收入</span>
+                            <div class="stat-card-icon" style="background: #fa8c16;">
+                                <i class="fas fa-yen-sign"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card-value">¥{{ stats.totalRevenue }}</div>
+                        <div class="stat-card-change">
+                            <i class="fas fa-arrow-up"></i> +15.3%
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 系统状态监控 -->
+                <div class="table-section">
+                    <div class="table-header">
+                        <span class="table-title">系统状态监控</span>
+                        <el-button type="primary" size="small" @click="refreshStatus">
+                            <i class="fas fa-sync-alt"></i> 刷新
+                        </el-button>
+                    </div>
+                    <el-table :data="systemStatus" style="width: 100%">
+                        <el-table-column prop="service" label="服务名称" width="180">
+                            <template slot-scope="scope">
+                                <i :class="scope.row.icon" style="margin-right: 8px; color: #1890ff;"></i>
+                                {{ scope.row.service }}
+                            </template>
+                        </el-table-column>
+                        <el-table-column prop="status" label="状态" width="120">
+                            <template slot-scope="scope">
+                                <span class="status-badge" :class="getStatusClass(scope.row.status)">
+                                    {{ scope.row.status }}
+                                </span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column prop="response" label="响应时间" width="120">
+                            <template slot-scope="scope">
+                                <span v-if="scope.row.response">{{ scope.row.response }}ms</span>
+                                <span v-else class="loading"></span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column prop="lastCheck" label="最后检查" width="180">
+                            {{ scope.row.lastCheck }}
+                        </el-table-column>
+                        <el-table-column label="操作" width="120">
+                            <template slot-scope="scope">
+                                <el-button type="text" size="small" @click="checkService(scope.row)">
+                                    检查
+                                </el-button>
+                            </template>
+                        </el-table-column>
+                    </el-table>
+                </div>
+                
+                <!-- 最近订单 -->
+                <div class="table-section">
+                    <div class="table-header">
+                        <span class="table-title">最近订单</span>
+                        <el-button type="text" size="small" @click="viewAllOrders">
+                            查看全部
+                        </el-button>
+                    </div>
+                    <el-table :data="recentOrders" style="width: 100%">
+                        <el-table-column prop="orderNo" label="订单号" width="150"></el-table-column>
+                        <el-table-column prop="customer" label="客户" width="120"></el-table-column>
+                        <el-table-column prop="origin" label="起始地" width="120"></el-table-column>
+                        <el-table-column prop="destination" label="目的地" width="120"></el-table-column>
+                        <el-table-column prop="status" label="状态" width="100">
+                            <template slot-scope="scope">
+                                <span class="status-badge" :class="getOrderStatusClass(scope.row.status)">
+                                    {{ scope.row.status }}
+                                </span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column prop="amount" label="金额" width="100">
+                            <template slot-scope="scope">
+                                ¥{{ scope.row.amount }}
+                            </template>
+                        </el-table-column>
+                        <el-table-column prop="createTime" label="创建时间" width="180"></el-table-column>
+                    </el-table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 引入Vue.js -->
+    <script src="https://unpkg.com/vue@2.6.10/dist/vue.js"></script>
+    <!-- 引入Element UI -->
+    <script src="https://unpkg.com/element-ui@2.12.0/lib/index.js"></script>
+    <!-- 引入axios -->
+    <script src="https://unpkg.com/axios@0.19.2/dist/axios.min.js"></script>
+
+    <script>
+        new Vue({
+            el: '#app',
+            data() {
+                return {
+                    currentMenu: 'dashboard',
+                    stats: {
+                        todayOrders: 156,
+                        inTransit: 89,
+                        completionRate: 94.2,
+                        totalRevenue: '125,680'
+                    },
+                    systemStatus: [
+                        {
+                            service: '后端服务',
+                            status: '未知',
+                            response: null,
+                            lastCheck: '未检查',
+                            icon: 'fas fa-server'
+                        },
+                        {
+                            service: '数据库',
+                            status: '未知',
+                            response: null,
+                            lastCheck: '未检查',
+                            icon: 'fas fa-database'
+                        },
+                        {
+                            service: 'API接口',
+                            status: '未知',
+                            response: null,
+                            lastCheck: '未检查',
+                            icon: 'fas fa-code'
+                        }
+                    ],
+                    recentOrders: [
+                        {
+                            orderNo: 'TMS20250812001',
+                            customer: '张三',
+                            origin: '北京',
+                            destination: '上海',
+                            status: '运输中',
+                            amount: '2,500',
+                            createTime: '2025-08-12 09:30:00'
+                        },
+                        {
+                            orderNo: 'TMS20250812002',
+                            customer: '李四',
+                            origin: '广州',
+                            destination: '深圳',
+                            status: '已完成',
+                            amount: '1,800',
+                            createTime: '2025-08-12 10:15:00'
+                        },
+                        {
+                            orderNo: 'TMS20250812003',
+                            customer: '王五',
+                            origin: '杭州',
+                            destination: '南京',
+                            status: '待分配',
+                            amount: '3,200',
+                            createTime: '2025-08-12 11:00:00'
+                        }
+                    ]
+                }
+            },
+            computed: {
+                currentMenuName() {
+                    const menuMap = {
+                        'dashboard': '仪表盘',
+                        'transport': '运输管理',
+                        'order': '订单管理',
+                        'user': '用户管理',
+                        'vehicle': '车辆管理',
+                        'route': '路线规划',
+                        'report': '数据报表',
+                        'setting': '系统设置'
+                    };
+                    return menuMap[this.currentMenu] || '仪表盘';
+                },
+                currentMenuDescription() {
+                    const descMap = {
+                        'dashboard': '系统概览和关键指标监控',
+                        'transport': '管理运输任务、车辆调度和路线规划',
+                        'order': '处理客户订单、跟踪订单状态和进度',
+                        'user': '管理系统用户、权限分配和角色管理',
+                        'vehicle': '车辆信息管理、维护记录和状态跟踪',
+                        'route': '智能路线规划、优化配送路径',
+                        'report': '业务数据分析和统计报表',
+                        'setting': '系统配置、参数设置和权限管理'
+                    };
+                    return descMap[this.currentMenu] || '系统概览和关键指标监控';
+                }
+            },
+            mounted() {
+                this.checkSystemStatus();
+            },
+            methods: {
+                switchMenu(menu) {
+                    this.currentMenu = menu;
+                    document.querySelectorAll('.menu-item').forEach(item => {
+                        item.classList.remove('active');
+                    });
+                    event.target.closest('.menu-item').classList.add('active');
+                },
+                toggleSidebar() {
+                    const sidebar = document.querySelector('.sidebar');
+                    sidebar.style.width = sidebar.style.width === '250px' ? '0px' : '250px';
+                },
+                async checkSystemStatus() {
+                    this.$message.info('正在检查系统状态...');
+                    
+                    try {
+                        // 测试后端服务
+                        const startTime = Date.now();
+                        const response = await axios.get('http://localhost:8191/test/ping', {
+                            timeout: 5000
+                        });
+                        const endTime = Date.now();
+                        const responseTime = endTime - startTime;
+                        
+                        this.updateServiceStatus('后端服务', '正常', responseTime);
+                        this.$message.success('后端服务连接正常！');
+                    } catch (error) {
+                        this.updateServiceStatus('后端服务', '错误', null);
+                        this.$message.error('后端服务连接失败');
+                    }
+                    
+                    // 模拟其他服务状态
+                    this.updateServiceStatus('数据库', '正常', 50);
+                    this.updateServiceStatus('API接口', '正常', 80);
+                },
+                updateServiceStatus(serviceName, status, responseTime) {
+                    const service = this.systemStatus.find(s => s.service === serviceName);
+                    if (service) {
+                        service.status = status;
+                        service.response = responseTime;
+                        service.lastCheck = new Date().toLocaleString();
+                    }
+                },
+                refreshStatus() {
+                    this.checkSystemStatus();
+                },
+                checkService(service) {
+                    this.$message.info(`正在检查 ${service.service} 服务...`);
+                    this.checkSystemStatus();
+                },
+                getStatusClass(status) {
+                    if (status === '正常') return 'status-success';
+                    if (status === '未知') return 'status-warning';
+                    if (status === '错误') return 'status-error';
+                    return 'status-success';
+                },
+                getOrderStatusClass(status) {
+                    if (status === '已完成') return 'status-success';
+                    if (status === '运输中') return 'status-warning';
+                    if (status === '待分配') return 'status-error';
+                    return 'status-warning';
+                },
+                showNotifications() {
+                    this.$message.info('通知功能开发中...');
+                },
+                showUserMenu() {
+                    this.$message.info('用户菜单功能开发中...');
+                },
+                createOrder() {
+                    this.$message.info('新建订单功能开发中...');
+                },
+                assignTask() {
+                    this.$message.info('分配任务功能开发中...');
+                },
+                trackVehicle() {
+                    this.$message.info('车辆跟踪功能开发中...');
+                },
+                generateReport() {
+                    this.$message.info('生成报表功能开发中...');
+                },
+                viewAllOrders() {
+                    this.$message.info('查看全部订单功能开发中...');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

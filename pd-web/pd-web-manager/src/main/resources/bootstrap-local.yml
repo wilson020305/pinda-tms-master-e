@@ -1,0 +1,26 @@
+spring:
+  cloud:
+    nacos:
+      # 本地开发模式，禁用Nacos配置中心
+      config:
+        enabled: false
+      discovery:
+        enabled: false
+
+  # jackson时间格式化
+  jackson:
+    time-zone: GMT+8
+    date-format: yyyy-MM-dd HH:mm:ss
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+      enabled: true
+
+# 本地开发日志配置
+logging:
+  level:
+    root: info
+    com.itheima.pinda: debug
+  pattern:
+    console: '%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{50} - %msg%n'

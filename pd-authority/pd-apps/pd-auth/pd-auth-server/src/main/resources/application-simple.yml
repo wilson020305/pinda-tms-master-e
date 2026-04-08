@@ -1,0 +1,70 @@
+spring:
+  application:
+    name: pd-auth-server
+  profiles:
+    active: simple
+  # 禁用所有云配置
+  cloud:
+    nacos:
+      config:
+        enabled: false
+      discovery:
+        enabled: false
+    bootstrap:
+      enabled: false
+  # 禁用Seata
+  autoconfigure:
+    exclude:
+      - com.alibaba.cloud.nacos.discovery.NacosDiscoveryAutoConfiguration
+      - com.alibaba.cloud.nacos.config.NacosConfigAutoConfiguration
+      - io.seata.spring.boot.autoconfigure.SeataAutoConfiguration
+  # 基本数据源配置
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/pinda_tms?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=CONVERT_TO_NULL&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=GMT%2B8
+    username: root
+    password: 123456
+  # Redis配置
+  redis:
+    host: localhost
+    port: 6379
+    database: 0
+    timeout: 3000ms
+
+# 服务端口配置
+server:
+  port: 8764
+
+authentication:
+  user:
+    expire: 7200
+    priKey: client/pri.key
+    pubKey: client/pub.key
+
+auth:
+  permission:
+    enabled: false
+
+# MyBatis配置
+mybatis-plus:
+  mapper-locations: classpath*:mapper_authority/**/*Mapper.xml
+  typeAliasesPackage: com.itheima.pinda.**.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    cache-enabled: false
+
+# 日志配置
+logging:
+  level:
+    com.itheima.pinda: info
+    org.springframework: warn
+
+
+# J2Cache external config location for simple profile
+j2cache:
+  config-location: classpath:/j2cache.properties
+
+
+# Disable location util in simple profile
+location:
+  enabled: false

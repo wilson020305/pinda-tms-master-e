@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>品达TMS（司机端）PRD</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card:#0f1733;
+      --card2:#0c1430;
+      --text:#e7eaf3;
+      --muted:#a9b1c7;
+      --line:rgba(255,255,255,.10);
+      --brand:#7c5cff;
+      --brand2:#22c55e;
+      --warn:#f59e0b;
+      --danger:#ef4444;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+      --radius:14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif;
+    }
+
+    html,body{height:100%;}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--text);
+      background: radial-gradient(1200px 700px at 20% 10%, rgba(124,92,255,.25), transparent 50%),
+                  radial-gradient(900px 600px at 85% 20%, rgba(34,197,94,.18), transparent 55%),
+                  radial-gradient(1000px 800px at 50% 95%, rgba(59,130,246,.12), transparent 55%),
+                  var(--bg);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    a{color:inherit; text-decoration:none;}
+    code, pre{font-family:var(--mono);}
+
+    .app{
+      display:grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      min-height:100vh;
+    }
+
+    .sidebar{
+      position:sticky;
+      top:0;
+      height:100vh;
+      padding:18px 16px;
+      border-right:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,0));
+      backdrop-filter: blur(10px);
+      overflow:auto;
+    }
+
+    .brand{
+      display:flex;
+      align-items:flex-start;
+      gap:12px;
+      padding:12px 12px;
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(124,92,255,.18), rgba(255,255,255,.03));
+      box-shadow: var(--shadow);
+    }
+    .brand .logo{
+      width:36px;
+      height:36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--brand), #3b82f6);
+      box-shadow: 0 8px 22px rgba(124,92,255,.35);
+      flex:0 0 auto;
+    }
+    .brand h1{
+      font-size:14px;
+      margin:0;
+      letter-spacing:.2px;
+      line-height:1.25;
+    }
+    .brand p{
+      margin:4px 0 0;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.35;
+    }
+
+    .toolbar{
+      display:flex;
+      gap:10px;
+      margin-top:12px;
+    }
+    .btn{
+      cursor:pointer;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color:var(--text);
+      padding:9px 10px;
+      border-radius: 12px;
+      font-size:12px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+      user-select:none;
+    }
+    .btn:hover{transform: translateY(-1px); background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.18)}
+    .btn.primary{background: rgba(124,92,255,.20); border-color: rgba(124,92,255,.35)}
+    .btn.primary:hover{background: rgba(124,92,255,.26)}
+    .btn.green{background: rgba(34,197,94,.18); border-color: rgba(34,197,94,.32)}
+
+    .toc{
+      margin-top:14px;
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.03);
+      overflow:hidden;
+    }
+    .toc .toc-title{
+      padding:12px 12px;
+      font-size:12px;
+      color:var(--muted);
+      border-bottom:1px solid var(--line);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .toc ul{
+      list-style:none;
+      margin:0;
+      padding:8px 6px 10px;
+    }
+    .toc li{margin:2px 0;}
+    .toc a{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:8px 10px;
+      border-radius: 10px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.2;
+    }
+    .toc a:hover{background: rgba(255,255,255,.05); color:var(--text)}
+    .toc a.active{background: rgba(124,92,255,.22); color:var(--text); border:1px solid rgba(124,92,255,.28)}
+    .dot{width:7px;height:7px;border-radius:99px;background: rgba(255,255,255,.25); flex:0 0 auto;}
+    .toc a.active .dot{background: var(--brand)}
+
+    .content{
+      padding:28px 26px 80px;
+      max-width: 1100px;
+    }
+
+    .hero{
+      border:1px solid var(--line);
+      border-radius: 18px;
+      padding:18px 18px;
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      box-shadow: var(--shadow);
+    }
+    .hero h2{margin:0 0 8px; font-size:22px; letter-spacing:.2px;}
+    .hero .meta{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:10px;
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:7px 10px;
+      border-radius: 999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      color:var(--muted);
+      font-size:12px;
+    }
+    .pill strong{color:var(--text); font-weight:600;}
+
+    section{
+      margin-top:18px;
+      padding:16px 16px;
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.03);
+    }
+    section h3{
+      margin:0 0 10px;
+      font-size:16px;
+      letter-spacing:.2px;
+    }
+    .muted{color:var(--muted)}
+    .grid{display:grid; grid-template-columns: 1fr 1fr; gap:12px;}
+    .card{
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(0,0,0,.12);
+      padding:12px 12px;
+    }
+    .card h4{margin:0 0 8px; font-size:13px;}
+    .kv{display:grid; grid-template-columns: 130px 1fr; gap:8px 10px; font-size:12px; color:var(--muted)}
+    .kv div:nth-child(odd){color: rgba(255,255,255,.65)}
+
+    .table{
+      width:100%;
+      border-collapse: collapse;
+      overflow:hidden;
+      border-radius: 14px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.14);
+    }
+    .table th, .table td{
+      padding:10px 10px;
+      border-bottom:1px solid var(--line);
+      vertical-align: top;
+      font-size:12px;
+      line-height:1.35;
+    }
+    .table th{color: rgba(255,255,255,.78); background: rgba(255,255,255,.04); text-align:left; font-weight:600}
+    .table tr:last-child td{border-bottom:none;}
+    .badge{display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; border:1px solid var(--line); color: var(--muted)}
+    .badge.p0{border-color: rgba(239,68,68,.35); background: rgba(239,68,68,.12); color:#ffd5d5}
+    .badge.p1{border-color: rgba(245,158,11,.35); background: rgba(245,158,11,.12); color:#ffe8c0}
+    .badge.p2{border-color: rgba(59,130,246,.35); background: rgba(59,130,246,.12); color:#d6e8ff}
+    .badge.ok{border-color: rgba(34,197,94,.35); background: rgba(34,197,94,.12); color:#c7ffe0}
+
+    .callout{
+      border:1px solid rgba(124,92,255,.30);
+      background: rgba(124,92,255,.12);
+      border-radius: var(--radius);
+      padding:12px;
+      color: rgba(255,255,255,.85);
+      font-size:12px;
+      line-height:1.4;
+    }
+    .callout strong{color: var(--text)}
+
+    .list{margin:0; padding-left:18px; color: var(--muted); font-size:12px; line-height:1.5}
+    .list li{margin:6px 0;}
+
+    .split{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:12px;
+      align-items:start;
+    }
+
+    .footer{
+      margin-top:16px;
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    @media (max-width: 980px){
+      .app{grid-template-columns: 1fr;}
+      .sidebar{position:relative; height:auto;}
+      .content{padding:18px 14px 60px;}
+      .grid{grid-template-columns: 1fr;}
+      .split{grid-template-columns: 1fr;}
+    }
+
+    @media print{
+      :root{
+        --bg:#ffffff;
+        --text:#111827;
+        --muted:#4b5563;
+        --line: rgba(17,24,39,.15);
+      }
+      body{background:#fff;}
+      .sidebar{display:none !important;}
+      .content{padding:0 !important; max-width:none;}
+      .hero, section, .card, .table{box-shadow:none !important;}
+      .hero{border-radius: 0;}
+      section{break-inside: avoid;}
+      a{color:inherit; text-decoration:none;}
+      .btn{display:none !important;}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>品达TMS 司机端 PRD</h1>
+          <p>基于 pd-web-driver 服务的司机作业工具说明</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn primary" id="btnPrint" type="button">导出 PDF</button>
+        <button class="btn" id="btnTop" type="button">回到顶部</button>
+      </div>
+
+      <nav class="toc" aria-label="目录">
+        <div class="toc-title">
+          <span>目录</span>
+          <span class="muted" style="font-size:11px">可打印</span>
+        </div>
+        <ul id="tocList">
+          <li><a href="#s0"><span class="dot"></span>0. 封面与概览</a></li>
+          <li><a href="#s1"><span class="dot"></span>1. 文档信息</a></li>
+          <li><a href="#s2"><span class="dot"></span>2. 背景与目标</a></li>
+          <li><a href="#s3"><span class="dot"></span>3. 核心业务流程</a></li>
+          <li><a href="#s4"><span class="dot"></span>4. 功能需求明细</a></li>
+          <li><a href="#s5"><span class="dot"></span>5. 接口与数据口径</a></li>
+          <li><a href="#s6"><span class="dot"></span>6. 风险与规划</a></li>
+        </ul>
+      </nav>
+
+      <div class="footer">
+        <div>建议：浏览器打开后点击“导出 PDF”，选择 A4 纵向。</div>
+      </div>
+    </aside>
+
+    <main class="content" id="top">
+      <div class="hero" id="s0">
+        <h2>品达TMS（司机端）产品需求文档（PRD）</h2>
+        <div class="muted" style="font-size:13px;line-height:1.5">
+          本 PRD 聚焦 <strong>pd-web-driver</strong> 提供的干线/支线司机作业 APP 能力，涵盖任务接收、发车打卡、在途上报、异常反馈等核心场景。
+        </div>
+        <div class="meta">
+          <span class="pill"><strong>后端服务</strong>pd-web-driver (8100)</span>
+          <span class="pill"><strong>用户端</strong>App (Android/iOS)</span>
+          <span class="pill"><strong>核心实体</strong>TransportTask (运输任务)</span>
+          <span class="pill"><strong>状态</strong><span style="color:var(--brand2)">已发布</span></span>
+        </div>
+      </div>
+
+      <section id="s1">
+        <h3>1. 文档信息</h3>
+        <div class="grid">
+          <div class="card">
+            <h4>1.1 基本信息</h4>
+            <div class="kv">
+              <div>文档名称</div><div>品达TMS（司机端）PRD</div>
+              <div>产品范围</div><div>司机作业 App (Driver App)</div>
+              <div>面向对象</div><div>产品/研发/测试/司机</div>
+              <div>版本号</div><div>V1.0</div>
+              <div>作者</div><div>品达TMS项目组</div>
+              <div>创建日期</div><div>2026-01-07</div>
+            </div>
+          </div>
+          <div class="card">
+            <h4>1.2 关联服务</h4>
+            <ul class="list">
+              <li>核心API：<span style="font-family:var(--mono)">pd-web-driver</span></li>
+              <li>任务来源：<span style="font-family:var(--mono)">pd-dispatch</span> (调度)</li>
+              <li>位置服务：<span style="font-family:var(--mono)">pd-tracking</span> (轨迹)</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="s2">
+        <h3>2. 背景与目标</h3>
+        <div class="split">
+          <div>
+            <div class="card">
+              <h4>2.1 背景</h4>
+              <div class="muted" style="font-size:12px;line-height:1.55">
+                调度员在后台指派任务后，司机需及时接收并执行。传统电话通知低效且无法监管在途状态。需通过 App 实现任务数字化下发与执行过程可视化。
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="card">
+              <h4>2.2 核心目标</h4>
+              <ul class="list">
+                <li><strong>任务在线化</strong>：告别纸质单据，App 查看提货地、目的地、货物详情。</li>
+                <li><strong>节点可视化</strong>：发车、到达、卸货关键节点打卡，自动同步后台。</li>
+                <li><strong>异常及时报</strong>：遇到堵车、事故一键上报，调度员及时介入。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="s3">
+        <h3>3. 核心业务流程</h3>
+        <div class="card">
+          <h4>3.1 运输任务执行流程</h4>
+          <ol class="list">
+            <li><strong>接单</strong>：系统推送新任务通知 → 司机查看详情（起止点/要求）→ 确认接单。</li>
+            <li><strong>提货</strong>：导航至提货点 → 提货打卡（拍照/电子围栏校验）→ 装车完毕。</li>
+            <li><strong>在途</strong>：点击“发车” → 开启实时定位上报 → （可选）上报异常/加油费。</li>
+            <li><strong>交付</strong>：到达目的地 → 交付打卡 → 上传回单照片 → 任务完成。</li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="s4">
+        <h3>4. 功能需求明细</h3>
+        
+        <div class="card" style="margin-top:12px">
+          <h4>4.1 任务管理 (Task)</h4>
+          <table class="table">
+            <thead><tr><th style="width:140px">功能点</th><th>说明</th><th style="width:100px">优先级</th></tr></thead>
+            <tbody>
+              <tr><td>待办任务</td><td>列表展示“待提货/待发车/运输中”的任务；按时间倒序。</td><td><span class="badge p0">P0</span></td></tr>
+              <tr><td>任务详情</td><td>展示：运单号、起止地（含导航按钮）、货物类型/数量、联系人电话。</td><td><span class="badge p0">P0</span></td></tr>
+              <tr><td>历史任务</td><td>查询已完成的历史运单，查看绩效/工时。</td><td><span class="badge p2">P2</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4>4.2 执行操作 (Execution)</h4>
+          <table class="table">
+            <thead><tr><th style="width:140px">功能点</th><th>说明</th><th style="width:100px">优先级</th></tr></thead>
+            <tbody>
+              <tr><td>提货/发车打卡</td><td>触发状态流转；需校验当前 GPS 是否在围栏内；支持拍照留底。</td><td><span class="badge p0">P0</span></td></tr>
+              <tr><td>到达/交付打卡</td><td>触发状态流转；需上传回单（POD）照片作为结算依据。</td><td><span class="badge p0">P0</span></td></tr>
+              <tr><td>一键导航</td><td>调用三方地图（高德/百度）APP 进行路线规划。</td><td><span class="badge p1">P1</span></td></tr>
+              <tr><td>异常上报</td><td>类型：堵车/故障/天气；填写描述并上传照片。</td><td><span class="badge p1">P1</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4>4.3 个人中心 (Profile)</h4>
+          <ul class="list">
+            <li><strong>车辆信息</strong>：查看绑定车辆信息（车牌/车型）。</li>
+            <li><strong>消息通知</strong>：查看系统公告、调度通知。</li>
+            <li><strong>设置</strong>：修改密码、检查更新、退出登录。</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="s5">
+        <h3>5. 接口与数据口径</h3>
+        <div class="card">
+          <h4>5.1 关键接口 (pd-web-driver)</h4>
+          <div class="muted" style="font-size:12px;line-height:1.55">
+            基于 Java 代码 <span style="font-family:var(--mono)">com.itheima.pinda.controller</span> 分析：
+          </div>
+          <table class="table" style="margin-top:10px">
+            <thead><tr><th>Controller</th><th>API 路径</th><th>用途</th></tr></thead>
+            <tbody>
+              <tr><td>CargoController</td><td>/cargo/tasks</td><td>查询运输任务列表</td></tr>
+              <tr><td>CargoController</td><td>/cargo/detail/{id}</td><td>任务详情</td></tr>
+              <tr><td>CarController</td><td>/car/info</td><td>车辆信息查询</td></tr>
+              <tr><td>AttachmentController</td><td>/attachment/upload</td><td>照片上传（回单/异常）</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="s6">
+        <h3>6. 风险与规划</h3>
+        <div class="card">
+          <h4>6.1 注意事项</h4>
+          <ul class="list">
+            <li><strong>定位准确性</strong>：打卡依赖 GPS，需处理弱网或定位漂移场景（允许微调或备注）。</li>
+            <li><strong>电量消耗</strong>：实时定位上报需优化频次（如行驶中 30s/次，静止 5min/次）。</li>
+            <li><strong>离线能力</strong>：弱网环境下应允许先本地缓存打卡数据，网络恢复后自动上传。</li>
+          </ul>
+        </div>
+      </section>
+
+      <div class="footer">
+        <div>文件：docs/pd-web-driver-prd.html</div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function(){
+      var btnPrint = document.getElementById('btnPrint');
+      var btnTop = document.getElementById('btnTop');
+      if (btnPrint) btnPrint.addEventListener('click', function(){ window.print(); });
+      if (btnTop) btnTop.addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
+
+      var links = Array.prototype.slice.call(document.querySelectorAll('#tocList a'));
+      var sections = links.map(function(a){
+        var id = (a.getAttribute('href') || '').replace('#','');
+        return document.getElementById(id);
+      }).filter(Boolean);
+
+      function setActive(){
+        var y = window.scrollY || document.documentElement.scrollTop;
+        var bestIndex = 0;
+        for (var i=0;i<sections.length;i++){
+          var top = sections[i].getBoundingClientRect().top + y;
+          if (y + 120 >= top) bestIndex = i;
+        }
+        links.forEach(function(a){ a.classList.remove('active'); });
+        if (links[bestIndex]) links[bestIndex].classList.add('active');
+      }
+
+      function smoothAnchor(e){
+        var href = this.getAttribute('href') || '';
+        if (!href.startsWith('#')) return;
+        var id = href.slice(1);
+        var el = document.getElementById(id);
+        if (!el) return;
+        e.preventDefault();
+        var y = el.getBoundingClientRect().top + (window.scrollY||document.documentElement.scrollTop) - 16;
+        window.scrollTo({top:y, behavior:'smooth'});
+        history.replaceState(null, '', href);
+      }
+
+      links.forEach(function(a){ a.addEventListener('click', smoothAnchor); });
+      window.addEventListener('scroll', setActive, {passive:true});
+      setActive();
+    })();
+  </script>
+</body>
+</html>

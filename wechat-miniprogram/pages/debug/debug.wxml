@@ -1,0 +1,61 @@
+<!--pages/debug/debug.wxml-->
+<view class="container">
+  <view class="header">
+    <text class="title">🔧 调试页面</text>
+    <text class="subtitle">检查数据加载情况</text>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="actions">
+    <button class="action-btn" bindtap="mockLogin">模拟登录</button>
+    <button class="action-btn" bindtap="reinitData">重新初始化</button>
+    <button class="action-btn primary" bindtap="goToIndex">返回首页</button>
+  </view>
+
+  <!-- 订单统计 -->
+  <view class="stats-section">
+    <text class="section-title">📊 订单统计</text>
+    <view class="stats-grid">
+      <view class="stat-item">
+        <text class="stat-num">{{orderStats.total}}</text>
+        <text class="stat-label">总订单</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-num">{{orderStats.pending}}</text>
+        <text class="stat-label">待处理</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-num">{{orderStats.shipped}}</text>
+        <text class="stat-label">运输中</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-num">{{orderStats.delivered}}</text>
+        <text class="stat-label">已送达</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 用户信息 -->
+  <view class="data-section">
+    <text class="section-title">👤 用户信息</text>
+    <view class="data-content">
+      <text class="data-text">{{userInfo}}</text>
+    </view>
+  </view>
+
+  <!-- 订单数据 -->
+  <view class="data-section">
+    <text class="section-title">📦 订单数据</text>
+    <view class="data-content">
+      <text class="data-text">{{orders}}</text>
+    </view>
+  </view>
+
+  <!-- 全局数据 -->
+  <view class="data-section">
+    <text class="section-title">🌐 全局数据</text>
+    <view class="data-content">
+      <text class="data-text">{{globalData}}</text>
+    </view>
+  </view>
+</view>

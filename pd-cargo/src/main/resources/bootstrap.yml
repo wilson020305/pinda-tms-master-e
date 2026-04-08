@@ -1,0 +1,25 @@
+# server配置已移至application-local.yml
+# tomcat:
+#   uri-encoding: UTF-8
+#   max-threads: 1000
+#   min-spare-threads: 30
+# connection-timeout: 50000ms
+
+spring:
+  application:
+    name: pd-cargo
+  profiles:
+    active: local
+  main:
+    allow-bean-definition-overriding: true
+  cloud:
+    nacos:
+      discovery:
+        enabled: false
+        server-addr: localhost:8848
+        group: pinda-tms
+      config:
+        enabled: false
+        server-addr: localhost:8848
+        file-extension: yml
+        group: pinda-tms

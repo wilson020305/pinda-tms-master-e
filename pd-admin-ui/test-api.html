@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API接口测试</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-item { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .test-button { padding: 10px 20px; margin: 5px; background: #007bff; color: white; border: none; border-radius: 3px; cursor: pointer; }
+        .test-button:hover { background: #0056b3; }
+        .result { margin-top: 10px; padding: 10px; background: #f8f9fa; border-radius: 3px; }
+        .success { background: #d4edda; border: 1px solid #c3e6cb; color: #155724; }
+        .error { background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+        .loading { color: #856404; }
+    </style>
+</head>
+<body>
+    <h1>品达TMS系统 - API接口测试</h1>
+    <p>测试后端服务接口连接状态</p>
+    
+    <div class="test-item">
+        <h3>1. 测试连接 (Ping)</h3>
+        <button class="test-button" onclick="testPing()">测试 /api/test/ping</button>
+        <div id="ping-result" class="result"></div>
+    </div>
+    
+    <div class="test-item">
+        <h3>2. 系统状态</h3>
+        <button class="test-button" onclick="testStatus()">测试 /api/test/status</button>
+        <div id="status-result" class="result"></div>
+    </div>
+    
+    <div class="test-item">
+        <h3>3. 健康检查</h3>
+        <button class="test-button" onclick="testHealth()">测试 /api/health/check</button>
+        <div id="health-result" class="result"></div>
+    </div>
+    
+    <div class="test-item">
+        <h3>4. 数据库状态</h3>
+        <button class="test-button" onclick="testDatabase()">测试 /api/health/db</button>
+        <div id="db-result" class="result"></div>
+    </div>
+    
+    <div class="test-item">
+        <h3>5. 系统信息</h3>
+        <button class="test-button" onclick="testInfo()">测试 /api/health/info</button>
+        <div id="info-result" class="result"></div>
+    </div>
+    
+    <div class="test-item">
+        <h3>6. 测试所有接口</h3>
+        <button class="test-button" onclick="testAll()" style="background: #28a745;">测试所有接口</button>
+        <div id="all-result" class="result"></div>
+    </div>
+
+    <script>
+        const BASE_URL = 'http://localhost:8191';
+        
+        function showResult(elementId, message, isSuccess = true) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.className = `result ${isSuccess ? 'success' : 'error'}`;
+        }
+        
+        function showLoading(elementId) {
+            const element = document.getElementById(elementId);
+            element.textContent = '测试中...';
+            element.className = 'result loading';
+        }
+        
+        async function testApi(url, elementId) {
+            showLoading(elementId);
+            try {
+                const startTime = Date.now();
+                const response = await fetch(url, { method: 'GET' });
+                const endTime = Date.now();
+                const responseTime = endTime - startTime;
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    showResult(elementId, `✅ 成功 (${responseTime}ms)\n状态码: ${response.status}\n响应: ${JSON.stringify(data, null, 2)}`, true);
+                } else {
+                    showResult(elementId, `❌ 失败 (${responseTime}ms)\n状态码: ${response.status}\n错误: ${response.statusText}`, false);
+                }
+            } catch (error) {
+                showResult(elementId, `❌ 连接失败\n错误: ${error.message}`, false);
+            }
+        }
+        
+        function testPing() {
+            testApi(`${BASE_URL}/api/test/ping`, 'ping-result');
+        }
+        
+        function testStatus() {
+            testApi(`${BASE_URL}/api/test/status`, 'status-result');
+        }
+        
+        function testHealth() {
+            testApi(`${BASE_URL}/api/health/check`, 'health-result');
+        }
+        
+        function testDatabase() {
+            testApi(`${BASE_URL}/api/health/db`, 'db-result');
+        }
+        
+        function testInfo() {
+            testApi(`${BASE_URL}/api/health/info`, 'info-result');
+        }
+        
+        async function testAll() {
+            showLoading('all-result');
+            const results = [];
+            
+            try {
+                // 测试所有接口
+                const apis = [
+                    { name: 'Ping', url: '/api/test/ping' },
+                    { name: 'Status', url: '/api/test/status' },
+                    { name: 'Health', url: '/api/health/check' },
+                    { name: 'Database', url: '/api/health/db' },
+                    { name: 'Info', url: '/api/health/info' }
+                ];
+                
+                for (const api of apis) {
+                    try {
+                        const startTime = Date.now();
+                        const response = await fetch(`${BASE_URL}${api.url}`);
+                        const endTime = Date.now();
+                        const responseTime = endTime - startTime;
+                        
+                        if (response.ok) {
+                            results.push(`✅ ${api.name}: 成功 (${responseTime}ms)`);
+                        } else {
+                            results.push(`❌ ${api.name}: 失败 (${response.status})`);
+                        }
+                    } catch (error) {
+                        results.push(`❌ ${api.name}: 连接失败`);
+                    }
+                    
+                    // 延迟避免请求过快
+                    await new Promise(resolve => setTimeout(resolve, 200));
+                }
+                
+                const summary = results.join('\n');
+                const successCount = results.filter(r => r.includes('✅')).length;
+                const totalCount = results.length;
+                
+                showResult('all-result', `测试完成 (${successCount}/${totalCount})\n\n${summary}`, successCount === totalCount);
+                
+            } catch (error) {
+                showResult('all-result', `测试过程出错: ${error.message}`, false);
+            }
+        }
+        
+        // 页面加载完成后自动测试
+        window.onload = function() {
+            document.getElementById('all-result').textContent = '页面已加载，请点击按钮开始测试';
+        };
+    </script>
+</body>
+</html>

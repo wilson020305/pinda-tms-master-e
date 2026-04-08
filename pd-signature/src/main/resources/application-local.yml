@@ -1,0 +1,115 @@
+server:
+  port: 8197
+
+spring:
+  application:
+    name: pd-signature
+  profiles:
+    active: local
+  
+  # 数据库配置 - 使用H2内存数据库
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:pinda_signature;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password:
+    druid:
+      initial-size: 5
+      min-idle: 10
+      max-active: 20
+      max-wait: 60000
+      time-between-eviction-runs-millis: 60000
+      min-evictable-idle-time-millis: 300000
+      validation-query: SELECT 1 FROM DUAL
+      test-while-idle: true
+      test-on-borrow: false
+      test-on-return: false
+      pool-prepared-statements: true
+      max-pool-prepared-statement-per-connection-size: 20
+      filters: stat,wall,slf4j
+      connection-properties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=5000
+      stat-view-servlet:
+        enabled: true
+        url-pattern: /druid/*
+        login-username: admin
+        login-password: admin
+      web-stat-filter:
+        enabled: true
+        url-pattern: /*
+        exclusions: "*.js,*.gif,*.jpg,*.png,*.css,*.ico,/druid/*"
+  
+  # Jackson配置
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+    default-property-inclusion: non_null
+  
+  # 文件上传配置
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 100MB
+      enabled: true
+
+# MyBatis Plus配置
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    cache-enabled: false
+    call-setters-on-nulls: true
+    jdbc-type-for-null: 'null'
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+  mapper-locations: classpath*:mapper/**/*Mapper.xml
+
+# 日志配置
+logging:
+  level:
+    com.itheima.pinda: debug
+    org.springframework.web: debug
+    com.baomidou.mybatisplus: debug
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n"
+
+# Swagger配置
+swagger:
+  enabled: true
+  title: 电子签收服务API文档
+  description: 电子签收服务接口文档
+  version: 1.0.0
+  base-package: com.itheima.pinda.controller
+
+# 电子签收配置
+signature:
+  # 文件存储路径
+  file:
+    upload-path: /data/signature/files/
+    thumb-path: /data/signature/thumbs/
+  # 云端存储配置
+  cloud:
+    enabled: false
+    provider: aliyun
+    bucket: signature-bucket
+    endpoint: https://oss-cn-hangzhou.aliyuncs.com
+  # 签收配置
+  config:
+    # 最大文件大小(MB)
+    max-file-size: 10
+    # 支持的文件类型
+    allowed-file-types: jpg,jpeg,png,pdf
+    # 缩略图尺寸
+    thumb-width: 200
+    thumb-height: 200
+    # 签收超时时间(分钟)
+    timeout-minutes: 30
+    # 自动审核
+    auto-audit: false
+    # 自动上传云端
+    auto-upload-cloud: false
+
+# Nacos配置已在上面的spring配置中包含

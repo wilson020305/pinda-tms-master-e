@@ -1,0 +1,4 @@
+# Bootstrap配置文件 - local环境
+spring:
+  application:
+    name: pd-base

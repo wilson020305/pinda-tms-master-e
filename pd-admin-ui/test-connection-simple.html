@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TMS系统连接测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .status-card {
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 6px;
+            border-left: 4px solid #ddd;
+        }
+        .status-success {
+            border-left-color: #52c41a;
+            background-color: #f6ffed;
+        }
+        .status-error {
+            border-left-color: #ff4d4f;
+            background-color: #fff2f0;
+        }
+        .status-warning {
+            border-left-color: #faad14;
+            background-color: #fffbe6;
+        }
+        .btn {
+            background: #1890ff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:hover {
+            background: #40a9ff;
+        }
+        .btn:disabled {
+            background: #d9d9d9;
+            cursor: not-allowed;
+        }
+        .log {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 15px 0;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #1890ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚚 TMS系统连接测试</h1>
+        <p>此页面用于测试前后端连接状态和Redis缓存服务</p>
+        
+        <div class="status-card">
+            <h3>连接状态</h3>
+            <button class="btn" onclick="testBackendConnection()">测试后端连接</button>
+            <button class="btn" onclick="testRedisConnection()">测试Redis连接</button>
+            <button class="btn" onclick="testAllConnections()">测试所有连接</button>
+            <button class="btn" onclick="clearLog()">清空日志</button>
+        </div>
+
+        <div class="status-card">
+            <h3>服务状态</h3>
+            <div id="serviceStatus">
+                <p>后端服务: <span id="backendStatus">未测试</span></p>
+                <p>Redis服务: <span id="redisStatus">未测试</span></p>
+                <p>数据库: <span id="dbStatus">未测试</span></p>
+            </div>
+        </div>
+
+        <div class="status-card">
+            <h3>测试日志</h3>
+            <div id="log" class="log"></div>
+        </div>
+    </div>
+
+    <script>
+        // 日志函数
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.innerHTML = `<span style="color: #666;">[${timestamp}]</span> <span style="color: ${getColor(type)};">${message}</span>`;
+            logDiv.appendChild(logEntry);
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        function getColor(type) {
+            switch(type) {
+                case 'success': return '#52c41a';
+                case 'error': return '#ff4d4f';
+                case 'warning': return '#faad14';
+                default: return '#1890ff';
+            }
+        }
+
+        function clearLog() {
+            document.getElementById('log').innerHTML = '';
+        }
+
+        // 更新状态显示
+        function updateStatus(service, status, message) {
+            const element = document.getElementById(service + 'Status');
+            if (element) {
+                element.textContent = status;
+                element.style.color = getColor(status === '正常' ? 'success' : 'error');
+            }
+            log(`${service}: ${status} - ${message}`, status === '正常' ? 'success' : 'error');
+        }
+
+        // 测试后端连接
+        async function testBackendConnection() {
+            log('开始测试后端连接...', 'info');
+            updateStatus('backend', '测试中', '正在连接...');
+            
+            try {
+                const startTime = Date.now();
+                const response = await fetch('http://localhost:8191/test/ping', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    mode: 'cors'
+                });
+                const endTime = Date.now();
+                const responseTime = endTime - startTime;
+                
+                if (response.ok) {
+                    const data = await response.text();
+                    updateStatus('backend', '正常', `响应时间: ${responseTime}ms, 数据: ${data}`);
+                    log(`后端连接成功! 响应时间: ${responseTime}ms`, 'success');
+                } else {
+                    updateStatus('backend', '错误', `HTTP状态: ${response.status}`);
+                    log(`后端连接失败: HTTP ${response.status}`, 'error');
+                }
+            } catch (error) {
+                updateStatus('backend', '错误', error.message);
+                log(`后端连接异常: ${error.message}`, 'error');
+                
+                if (error.message === 'Failed to fetch') {
+                    log('可能的原因: 后端服务未启动或端口不正确', 'warning');
+                }
+            }
+        }
+
+        // 测试Redis连接
+        async function testRedisConnection() {
+            log('开始测试Redis连接...', 'info');
+            updateStatus('redis', '测试中', '正在连接...');
+            
+            try {
+                const response = await fetch('http://localhost:8191/test/redis', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    mode: 'cors'
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    updateStatus('redis', '正常', `Redis状态: ${data.status || 'connected'}`);
+                    log('Redis连接成功!', 'success');
+                } else {
+                    updateStatus('redis', '错误', `HTTP状态: ${response.status}`);
+                    log(`Redis连接失败: HTTP ${response.status}`, 'error');
+                }
+            } catch (error) {
+                updateStatus('redis', '错误', error.message);
+                log(`Redis连接异常: ${error.message}`, 'error');
+            }
+        }
+
+        // 测试数据库连接
+        async function testDatabaseConnection() {
+            log('开始测试数据库连接...', 'info');
+            updateStatus('db', '测试中', '正在连接...');
+            
+            try {
+                const response = await fetch('http://localhost:8191/test/db', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    mode: 'cors'
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    updateStatus('db', '正常', `数据库状态: ${data.status || 'connected'}`);
+                    log('数据库连接成功!', 'success');
+                } else {
+                    updateStatus('db', '错误', `HTTP状态: ${response.status}`);
+                    log(`数据库连接失败: HTTP ${response.status}`, 'error');
+                }
+            } catch (error) {
+                updateStatus('db', '错误', error.message);
+                log(`数据库连接异常: ${error.message}`, 'error');
+            }
+        }
+
+        // 测试所有连接
+        async function testAllConnections() {
+            log('开始测试所有服务连接...', 'info');
+            await testBackendConnection();
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            await testRedisConnection();
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            await testDatabaseConnection();
+            log('所有连接测试完成!', 'info');
+        }
+
+        // 页面加载完成后自动测试
+        window.addEventListener('load', function() {
+            log('页面加载完成，准备进行连接测试', 'info');
+            log('提示: 请确保后端服务已启动在端口8191', 'warning');
+        });
+    </script>
+</body>
+</html>

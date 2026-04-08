@@ -1,0 +1,26 @@
+server:
+  port: 8201
+  servlet:
+    context-path: /cargo-api
+spring:
+  cloud:
+    nacos:
+      config:
+        enabled: false
+      discovery:
+        enabled: false
+  # 禁用Seata自动配置（如果不需要分布式事务）
+  autoconfigure:
+    exclude:
+      - io.seata.spring.boot.autoconfigure.SeataAutoConfiguration
+
+# Seata分布式事务配置（如果需要启用的话）
+seata:
+  enabled: false
+  application-id: pd-cargo
+  tx-service-group: pd-cargo-seata-service-group
+  config:
+    type: file
+  registry:
+    type: file
+

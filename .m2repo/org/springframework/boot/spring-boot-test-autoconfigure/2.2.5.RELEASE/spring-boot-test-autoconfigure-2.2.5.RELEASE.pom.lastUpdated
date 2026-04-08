@@ -1,0 +1,5 @@
+#NOTE: This is a Maven Resolver internal implementation file, its format can be changed without prior notice.
+#Mon Mar 23 02:46:35 CST 2026
+https\://repo.rdc.aliyun.com/repository/130518-release-5pCGIf/.error=Could not transfer artifact org.springframework.boot\:spring-boot-test-autoconfigure\:pom\:2.2.5.RELEASE from/to itcast-pinda (https\://repo.rdc.aliyun.com/repository/130518-release-5pCGIf/)\: repo.rdc.aliyun.com
+@default-itcast-pinda-https\://repo.rdc.aliyun.com/repository/130518-release-5pCGIf/.lastUpdated=1774205194936
+http\://maven.aliyun.com/nexus/content/groups/public/.lastUpdated=1774205195229

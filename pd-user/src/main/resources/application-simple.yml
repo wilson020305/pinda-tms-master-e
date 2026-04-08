@@ -1,0 +1,71 @@
+# pd-user简化配置 - 专为IDEA启动优化
+spring:
+  application:
+    name: pd-user
+  profiles:
+    active: simple
+
+  # 数据库配置
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/pinda_tms?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true
+    username: root
+    password: "zxcvbnm2710"
+    druid:
+      initial-size: 2
+      max-active: 10
+      min-idle: 2
+      max-wait: 60000
+
+  # Redis配置
+  redis:
+    host: localhost
+    port: 6379
+    database: 0
+    timeout: 3000ms
+    lettuce:
+      pool:
+        max-active: 4
+        max-wait: -1ms
+        max-idle: 4
+        min-idle: 0
+
+  # 禁用外部依赖
+  cloud:
+    nacos:
+      config:
+        enabled: false
+      discovery:
+        enabled: false
+
+# MyBatis Plus配置
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*.xml
+  type-aliases-package: com.itheima.pinda.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    cache-enabled: false
+  global-config:
+    db-config:
+      id-type: AUTO
+      logic-delete-field: isDeleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# 服务器配置
+server:
+  port: 8186
+  servlet:
+    context-path: /user-api
+
+# 日志配置
+logging:
+  level:
+    com.itheima.pinda: INFO
+    org.springframework: WARN
+    root: WARN
+
+# 禁用Seata
+seata:
+  enabled: false

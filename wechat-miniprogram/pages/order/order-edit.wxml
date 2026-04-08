@@ -1,0 +1,225 @@
+<!--pages/order/order-edit.wxml-->
+<view class="container">
+  <!-- 页面头部 -->
+  <view class="page-header">
+    <view class="header-left">
+      <button class="back-btn" bindtap="goBack">
+        <text class="back-icon">←</text>
+      </button>
+      <text class="header-title">编辑订单</text>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-overlay" wx:if="{{isLoading}}">
+    <view class="loading-content">
+      <view class="loading-spinner"></view>
+      <text class="loading-text">正在加载订单信息...</text>
+    </view>
+  </view>
+
+  <!-- 编辑表单 -->
+  <view class="edit-form" wx:if="{{!isLoading}}">
+    <!-- 发货信息 -->
+    <view class="form-section">
+      <view class="section-title">发货信息</view>
+      <view class="form-item">
+        <text class="form-label">联系人</text>
+        <input
+          class="form-input"
+          placeholder="请输入发货联系人"
+          value="{{formData.senderAddress.contactName}}"
+          data-field="senderAddress"
+          data-sub-field="contactName"
+          bindinput="onInputChange"
+        />
+      </view>
+      <view class="form-item">
+        <text class="form-label">联系电话</text>
+        <input
+          class="form-input"
+          placeholder="请输入发货联系电话"
+          value="{{formData.senderAddress.contactPhone}}"
+          data-field="senderAddress"
+          data-sub-field="contactPhone"
+          bindinput="onInputChange"
+          type="number"
+          maxlength="11"
+        />
+      </view>
+      <view class="form-item">
+        <text class="form-label">详细地址</text>
+        <textarea
+          class="form-textarea"
+          placeholder="请输入发货详细地址"
+          value="{{formData.senderAddress.detailAddress}}"
+          data-field="senderAddress"
+          data-sub-field="detailAddress"
+          bindinput="onInputChange"
+          maxlength="200"
+          auto-height
+        ></textarea>
+      </view>
+    </view>
+
+    <!-- 收货信息 -->
+    <view class="form-section">
+      <view class="section-title">收货信息</view>
+      <view class="form-item">
+        <text class="form-label">联系人</text>
+        <input
+          class="form-input"
+          placeholder="请输入收货联系人"
+          value="{{formData.receiverAddress.contactName}}"
+          data-field="receiverAddress"
+          data-sub-field="contactName"
+          bindinput="onInputChange"
+        />
+      </view>
+      <view class="form-item">
+        <text class="form-label">联系电话</text>
+        <input
+          class="form-input"
+          placeholder="请输入收货联系电话"
+          value="{{formData.receiverAddress.contactPhone}}"
+          data-field="receiverAddress"
+          data-sub-field="contactPhone"
+          bindinput="onInputChange"
+          type="number"
+          maxlength="11"
+        />
+      </view>
+      <view class="form-item">
+        <text class="form-label">详细地址</text>
+        <textarea
+          class="form-textarea"
+          placeholder="请输入收货详细地址"
+          value="{{formData.receiverAddress.detailAddress}}"
+          data-field="receiverAddress"
+          data-sub-field="detailAddress"
+          bindinput="onInputChange"
+          maxlength="200"
+          auto-height
+        ></textarea>
+      </view>
+    </view>
+
+    <!-- 货物信息 -->
+    <view class="form-section">
+      <view class="section-title">货物信息</view>
+      <view class="form-item">
+        <text class="form-label">货物名称</text>
+        <input
+          class="form-input"
+          placeholder="请输入货物名称"
+          value="{{formData.cargo.name}}"
+          data-field="cargo"
+          data-sub-field="name"
+          bindinput="onInputChange"
+        />
+      </view>
+      <view class="form-item">
+        <text class="form-label">货物类型</text>
+        <picker
+          class="form-picker"
+          range="{{['普通货物', '易碎品', '液体', '危险品', '生鲜', '其他']}}"
+          value="{{['general', 'fragile', 'liquid', 'dangerous', 'fresh', 'other'].indexOf(formData.cargo.type)}}"
+          data-field="cargo"
+          data-sub-field="type"
+          bindchange="onInputChange"
+        >
+          <view class="picker-display">
+            <text class="picker-text">{{['普通货物', '易碎品', '液体', '危险品', '生鲜', '其他'][['general', 'fragile', 'liquid', 'dangerous', 'fresh', 'other'].indexOf(formData.cargo.type)]}}</text>
+            <text class="picker-arrow">▼</text>
+          </view>
+        </picker>
+      </view>
+      <view class="form-item">
+        <text class="form-label">重量(kg)</text>
+        <input
+          class="form-input"
+          placeholder="请输入货物重量"
+          value="{{formData.cargo.weight}}"
+          data-field="cargo"
+          data-sub-field="weight"
+          bindinput="onInputChange"
+          type="digit"
+        />
+      </view>
+      <view class="form-item">
+        <text class="form-label">数量</text>
+        <input
+          class="form-input"
+          placeholder="请输入货物数量"
+          value="{{formData.cargo.quantity}}"
+          data-field="cargo"
+          data-sub-field="quantity"
+          bindinput="onInputChange"
+          type="number"
+        />
+      </view>
+    </view>
+
+    <!-- 订单设置 -->
+    <view class="form-section">
+      <view class="section-title">订单设置</view>
+      <view class="form-item">
+        <text class="form-label">运输类型</text>
+        <picker
+          class="form-picker"
+          range="{{['普通运输', '快速运输', '特殊运输']}}"
+          value="{{['normal', 'express', 'special'].indexOf(formData.orderType)}}"
+          data-field="orderType"
+          bindchange="onInputChange"
+        >
+          <view class="picker-display">
+            <text class="picker-text">{{['普通运输', '快速运输', '特殊运输'][['normal', 'express', 'special'].indexOf(formData.orderType)]}}</text>
+            <text class="picker-arrow">▼</text>
+          </view>
+        </picker>
+      </view>
+      <view class="form-item">
+        <text class="form-label">取件方式</text>
+        <picker
+          class="form-picker"
+          range="{{['自送', '上门取件']}}"
+          value="{{['self', 'pickup'].indexOf(formData.pickupType)}}"
+          data-field="pickupType"
+          bindchange="onInputChange"
+        >
+          <view class="picker-display">
+            <text class="picker-text">{{['自送', '上门取件'][['self', 'pickup'].indexOf(formData.pickupType)]}}</text>
+            <text class="picker-arrow">▼</text>
+          </view>
+        </picker>
+      </view>
+      <view class="form-item">
+        <text class="form-label">支付方式</text>
+        <picker
+          class="form-picker"
+          range="{{['预付', '到付']}}"
+          value="{{['prepaid', 'collect'].indexOf(formData.paymentMethod)}}"
+          data-field="paymentMethod"
+          bindchange="onInputChange"
+        >
+          <view class="picker-display">
+            <text class="picker-text">{{['预付', '到付'][['prepaid', 'collect'].indexOf(formData.paymentMethod)]}}</text>
+            <text class="picker-arrow">▼</text>
+          </view>
+        </picker>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部保存按钮 -->
+  <view class="bottom-actions">
+    <button 
+      class="save-btn" 
+      bindtap="saveOrder"
+      loading="{{isSaving}}"
+      disabled="{{isSaving}}"
+    >
+      {{isSaving ? '保存中...' : '保存订单'}}
+    </button>
+  </view>
+</view>

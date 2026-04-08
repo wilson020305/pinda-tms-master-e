@@ -1,0 +1,65 @@
+2025-08-19 23:50:12.409 INFO  [main] org.reflections.Reflections[232] - Reflections took 15 ms to scan 1 urls, producing 3 keys and 6 values 
+2025-08-19 23:50:12.438 INFO  [main] org.reflections.Reflections[232] - Reflections took 11 ms to scan 1 urls, producing 4 keys and 9 values 
+2025-08-19 23:50:12.447 INFO  [main] org.reflections.Reflections[232] - Reflections took 7 ms to scan 1 urls, producing 3 keys and 10 values 
+2025-08-19 23:50:12.521 INFO  [main] org.reflections.Reflections[232] - Reflections took 73 ms to scan 158 urls, producing 0 keys and 0 values 
+2025-08-19 23:50:12.528 INFO  [main] org.reflections.Reflections[232] - Reflections took 7 ms to scan 1 urls, producing 1 keys and 5 values 
+2025-08-19 23:50:12.538 INFO  [main] org.reflections.Reflections[232] - Reflections took 7 ms to scan 1 urls, producing 1 keys and 7 values 
+2025-08-19 23:50:12.547 INFO  [main] org.reflections.Reflections[232] - Reflections took 6 ms to scan 1 urls, producing 2 keys and 8 values 
+2025-08-19 23:50:12.597 INFO  [main] org.reflections.Reflections[232] - Reflections took 48 ms to scan 158 urls, producing 0 keys and 0 values 
+2025-08-19 23:50:22.529 WARN  [main] c.a.c.n.c.NacosPropertySourceBuilder[87] - Ignore the empty nacos configuration and get it based on dataId[pd-druid] & group[pinda-tms]
+2025-08-19 23:50:22.837 WARN  [main] c.a.c.n.c.NacosPropertySourceBuilder[87] - Ignore the empty nacos configuration and get it based on dataId[pd-druid.yml] & group[pinda-tms]
+2025-08-19 23:50:23.158 WARN  [main] c.a.c.n.c.NacosPropertySourceBuilder[87] - Ignore the empty nacos configuration and get it based on dataId[pd-druid-prod.yml] & group[pinda-tms]
+2025-08-19 23:50:23.160 INFO  [main] o.s.c.b.c.PropertySourceBootstrapConfiguration[112] - Located property source: [BootstrapPropertySource {name='bootstrapProperties-pd-druid-prod.yml,pinda-tms'}, BootstrapPropertySource {name='bootstrapProperties-pd-druid.yml,pinda-tms'}, BootstrapPropertySource {name='bootstrapProperties-pd-druid,pinda-tms'}]
+2025-08-19 23:50:23.198 INFO  [main] com.itheima.pinda.DruidApplication[655] - The following profiles are active: prod
+2025-08-19 23:50:23.549 WARN  [main] o.s.b.w.s.c.AnnotationConfigServletWebServerApplicationContext[558] - Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanDefinitionStoreException: Failed to process import candidates for configuration class [com.itheima.pinda.DruidApplication]; nested exception is java.lang.IllegalStateException: Error processing condition on org.springframework.boot.autoconfigure.web.servlet.MultipartAutoConfiguration
+2025-08-19 23:50:23.549 INFO  [main] o.s.b.a.l.ConditionEvaluationReportLoggingListener[136] - 
+
+Error starting ApplicationContext. To display the conditions report re-run your application with 'debug' enabled.
+2025-08-19 23:50:23.564 ERROR [main] o.s.boot.SpringApplication[826] - Application run failed
+org.springframework.beans.factory.BeanDefinitionStoreException: Failed to process import candidates for configuration class [com.itheima.pinda.DruidApplication]; nested exception is java.lang.IllegalStateException: Error processing condition on org.springframework.boot.autoconfigure.web.servlet.MultipartAutoConfiguration
+	at org.springframework.context.annotation.ConfigurationClassParser.processImports(ConfigurationClassParser.java:609)
+	at org.springframework.context.annotation.ConfigurationClassParser.access$800(ConfigurationClassParser.java:110)
+	at org.springframework.context.annotation.ConfigurationClassParser$DeferredImportSelectorGroupingHandler.lambda$processGroupImports$1(ConfigurationClassParser.java:811)
+	at java.util.ArrayList.forEach(ArrayList.java:1259)
+	at org.springframework.context.annotation.ConfigurationClassParser$DeferredImportSelectorGroupingHandler.processGroupImports(ConfigurationClassParser.java:808)
+	at org.springframework.context.annotation.ConfigurationClassParser$DeferredImportSelectorHandler.process(ConfigurationClassParser.java:779)
+	at org.springframework.context.annotation.ConfigurationClassParser.parse(ConfigurationClassParser.java:192)
+	at org.springframework.context.annotation.ConfigurationClassPostProcessor.processConfigBeanDefinitions(ConfigurationClassPostProcessor.java:319)
+	at org.springframework.context.annotation.ConfigurationClassPostProcessor.postProcessBeanDefinitionRegistry(ConfigurationClassPostProcessor.java:236)
+	at org.springframework.context.support.PostProcessorRegistrationDelegate.invokeBeanDefinitionRegistryPostProcessors(PostProcessorRegistrationDelegate.java:275)
+	at org.springframework.context.support.PostProcessorRegistrationDelegate.invokeBeanFactoryPostProcessors(PostProcessorRegistrationDelegate.java:95)
+	at org.springframework.context.support.AbstractApplicationContext.invokeBeanFactoryPostProcessors(AbstractApplicationContext.java:706)
+	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:532)
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.refresh(ServletWebServerApplicationContext.java:141)
+	at org.springframework.boot.SpringApplication.refresh(SpringApplication.java:747)
+	at org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:397)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:315)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1226)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1215)
+	at com.itheima.pinda.DruidApplication.main(DruidApplication.java:16)
+Caused by: java.lang.IllegalStateException: Error processing condition on org.springframework.boot.autoconfigure.web.servlet.MultipartAutoConfiguration
+	at org.springframework.boot.autoconfigure.condition.SpringBootCondition.matches(SpringBootCondition.java:60)
+	at org.springframework.context.annotation.ConditionEvaluator.shouldSkip(ConditionEvaluator.java:108)
+	at org.springframework.context.annotation.ConfigurationClassParser.processConfigurationClass(ConfigurationClassParser.java:225)
+	at org.springframework.context.annotation.ConfigurationClassParser.processImports(ConfigurationClassParser.java:599)
+	... 19 common frames omitted
+Caused by: java.lang.IllegalArgumentException: Circular placeholder reference 'spring.servlet.multipart.enabled' in property definitions
+	at org.springframework.util.PropertyPlaceholderHelper.parseStringValue(PropertyPlaceholderHelper.java:145)
+	at org.springframework.util.PropertyPlaceholderHelper.parseStringValue(PropertyPlaceholderHelper.java:166)
+	at org.springframework.util.PropertyPlaceholderHelper.replacePlaceholders(PropertyPlaceholderHelper.java:124)
+	at org.springframework.core.env.AbstractPropertyResolver.doResolvePlaceholders(AbstractPropertyResolver.java:236)
+	at org.springframework.core.env.AbstractPropertyResolver.resolveRequiredPlaceholders(AbstractPropertyResolver.java:210)
+	at org.springframework.core.env.AbstractPropertyResolver.resolveNestedPlaceholders(AbstractPropertyResolver.java:227)
+	at org.springframework.core.env.PropertySourcesPropertyResolver.getProperty(PropertySourcesPropertyResolver.java:88)
+	at org.springframework.core.env.PropertySourcesPropertyResolver.getProperty(PropertySourcesPropertyResolver.java:62)
+	at org.springframework.core.env.AbstractEnvironment.getProperty(AbstractEnvironment.java:535)
+	at org.springframework.boot.autoconfigure.condition.OnPropertyCondition$Spec.collectProperties(OnPropertyCondition.java:140)
+	at org.springframework.boot.autoconfigure.condition.OnPropertyCondition$Spec.access$000(OnPropertyCondition.java:105)
+	at org.springframework.boot.autoconfigure.condition.OnPropertyCondition.determineOutcome(OnPropertyCondition.java:91)
+	at org.springframework.boot.autoconfigure.condition.OnPropertyCondition.getMatchOutcome(OnPropertyCondition.java:55)
+	at org.springframework.boot.autoconfigure.condition.SpringBootCondition.matches(SpringBootCondition.java:47)
+	... 22 common frames omitted
+2025-08-19 23:50:23.567 WARN  [Thread-7] c.a.nacos.common.notify.NotifyCenter[136] - [NotifyCenter] Start destroying Publisher
+2025-08-19 23:50:23.567 WARN  [Thread-2] c.a.n.c.http.HttpClientBeanHolder[108] - [HttpClientBeanHolder] Start destroying common HttpClient
+2025-08-19 23:50:23.568 WARN  [Thread-7] c.a.nacos.common.notify.NotifyCenter[153] - [NotifyCenter] Destruction of the end
+2025-08-19 23:50:23.568 WARN  [Thread-2] c.a.n.c.http.HttpClientBeanHolder[114] - [HttpClientBeanHolder] Destruction of the end

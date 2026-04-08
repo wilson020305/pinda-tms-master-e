@@ -1,0 +1,475 @@
+'use strict'
+const path = require('path')
+
+function resolve(dir) {
+  return path.join(__dirname, dir)
+}
+
+module.exports = {
+  // 开发服务器配置
+  devServer: {
+    port: 8080,
+    host: '0.0.0.0',
+    open: true,
+    // 强制使用指定端口
+    allowedHosts: ['all'],
+    proxy: {
+      '/api/authority/user': {
+        target: 'http://localhost:8760',
+        changeOrigin: true,
+        pathRewrite: {
+          '^/api/authority/user': '/api/gate/resource/resource/system-user'
+        },
+        logLevel: 'debug',
+        onProxyReq: function(proxyReq, req, res) {
+          console.log('👤 用户管理代理请求:', req.method, req.url, '->', proxyReq.path);
+        },
+        onProxyRes: function(proxyRes, req, res) {
+          console.log('✅ 用户管理代理响应:', req.method, req.url, '状态:', proxyRes.statusCode);
+        },
+        onError: function(err, req, res) {
+          console.log('❌ 用户管理代理错误:', err.message);
+        }
+      },
+      // 字典接口走聚合层（本地mock控制器）
+      '/api/authority/dictionary': {
+        target: 'http://localhost:8191',
+        changeOrigin: true,
+        pathRewrite: {
+          '^/api/authority/dictionary': '/tms-api/authority/dictionary'
+        },
+        logLevel: 'debug',
+        onProxyReq: function(proxyReq, req, res) {
+          console.log('📚 字典代理请求:', req.method, req.url, '->', proxyReq.path);
+        },
+        onProxyRes: function(proxyRes, req, res) {
+          console.log('✅ 字典代理响应:', req.method, req.url, '状态:', proxyRes.statusCode);
+        },
+        onError: function(err, req, res) {
+          console.log('❌ 字典代理错误:', err.message);
+        }
+      },
+      // 字典项接口走聚合层（本地mock控制器）
+      '/api/authority/dictionaryItem': {
+        target: 'http://localhost:8191',
+        changeOrigin: true,
+        pathRewrite: {
+          '^/api/authority/dictionaryItem': '/tms-api/authority/dictionaryItem'
+        },
+        logLevel: 'debug',
+        onProxyReq: function(proxyReq, req, res) {
+          console.log('📖 字典项代理请求:', req.method, req.url, '->', proxyReq.path);
+        },
+        onProxyRes: function(proxyRes, req, res) {
+          console.log('✅ 字典项代理响应:', req.method, req.url, '状态:', proxyRes.statusCode);
+        },
+        onError: function(err, req, res) {
+          console.log('❌ 字典项代理错误:', err.message);
+        }
+      },
+      // 权限相关API直连认证服务
+      '/api/authority': {
+        target: 'http://localhost:8764',
+        changeOrigin: true,
+        pathRewrite: {
+          '^/api/authority': ''
+        },
+        logLevel: 'debug',
+        onProxyReq: function(proxyReq, req, res) {
+          console.log('🔐 认证服务权限代理请求:', req.method, req.url, '->', proxyReq.path);
+        },
+        onProxyRes: function(proxyRes, req, res) {
+          console.log('✅ 认证服务权限代理响应:', req.method, req.url, '状态:', proxyRes.statusCode);
+        },
+        onError: function(err, req, res) {
+          console.log('❌ 认证服务权限代理错误:', err.message);
+        }
+      },
+      // 运输管理API代理到TMS服务（精确匹配带 /api 前缀）
+      '/api/transport-api': {
+        target: 'http://localhost:8191',
+        changeOrigin: true,
+        pathRewrite: {
+          '^/api/transport-api': '/tms-api/transport-api'
+        },
+        logLevel: 'debug',
+        onProxyReq: function(proxyReq, req, res) {
+          console.log('🚛 运输聚合代理请求:', req.method, req.url, '->', proxyReq.path);
+        },
+        onProxyRes: function(proxyRes, req, res) {
+          console.log('✅ 运输聚合代理响应:', req.method, req.url, '状态:', proxyRes.statusCode);
+        },
+        onError: function(err, req, res) {
+          console.log('❌ 运输聚合代理错误:', err.message);
+        }
+      },
+      // 运输管理API代理到TMS服务（直连不带 /api 前缀的场景）
+      '/transport-api': {
+        target: 'http://localhost:8191',
+        changeOrigin: true,
+        pathRewrite: {
+          '^/transport-api': '/tms-api/transport-api'
+        },
+        logLevel: 'debug',
+        onProxyReq: function(proxyReq, req, res) {
+          console.log('🚛 运输服务代理请求:', req.method, req.url, '->', proxyReq.path);
+        },
+        onProxyRes: function(proxyRes, req, res) {
+          console.log('✅ 运输服务代理响应:', req.method, req.url, '状态:', proxyRes.statusCode);
+        },
+        onError: function(err, req, res) {
+          console.log('❌ 运输服务代理错误:', err.message);
+        }
+      },
+      '/api/dispatch-api': {
+        target: 'http://localhost:8194',
+        changeOrigin: true,
+        pathRewrite: {
+          '^/api/dispatch-api': '/dispatch-api'
+        },
+        logLevel: 'debug',
+        onProxyReq: function(proxyReq, req, res) {
+          console.log('🛰️ 调度服务代理请求:', req.method, req.url, '->', proxyReq.path);
+        },
+        onProxyRes: function(proxyRes, req, res) {
+          console.log('✅ 调度服务代理响应:', req.method, req.url, '状态:', proxyRes.statusCode);
+        },
+        onError: function(err, req, res) {
+          console.log('❌ 调度服务代理错误:', err.message);
+        }
+      },
+      // 地理围栏API代理到 aggregation 服务（8191）
+      '/api/geofence-api': {
+        target: 'http://localhost:8204',
+        changeOrigin: true,
+        pathRewrite: {
+          '^/api/geofence-api': '/geofence-api'
+        },
+        logLevel: 'debug',
+        onProxyReq: function(proxyReq, req, res) {
+          console.log('📍 围栏服务代理请求:', req.method, req.url, '->', proxyReq.path);
+        },
+        onProxyRes: function(proxyRes, req, res) {
+          console.log('✅ 围栏服务代理响应:', req.method, req.url, '状态:', proxyRes.statusCode);
+        },
+        onError: function(err, req, res) {
+          console.log('❌ 围栏服务代理错误:', err.message);
+        }
+      },
+      // 直连（不带 /api 前缀）的围栏代理
+      '/geofence-api': {
+        target: 'http://localhost:8204',
+        changeOrigin: true,
+        pathRewrite: {
+          '^/geofence-api': '/geofence-api'
+        },
+        logLevel: 'debug',
+        onProxyReq: function(proxyReq, req, res) {
+          console.log('📍 围栏服务直连请求:', req.method, req.url, '->', proxyReq.path);
+        },
+        onProxyRes: function(proxyRes, req, res) {
+          console.log('✅ 围栏服务直连响应:', req.method, req.url, '状态:', proxyRes.statusCode);
+        },
+        onError: function(err, req, res) {
+          console.log('❌ 围栏服务直连错误:', err.message);
+        }
+      },
+      // 绩效报表API代理到 pd-performance（8209）
+      // 绩效报表-记录类接口（record）优先匹配，避免被通用 /api/report 规则改写错误
+      '/api/report/record': {
+        target: 'http://localhost:8096',
+        changeOrigin: true,
+        pathRewrite: {
+          '^/api/report/record': '/performance-api/performance/record'
+        },
+        logLevel: 'debug',
+        onProxyReq: function(proxyReq, req, res) {
+          console.log('📊 报表-记录 代理请求:', req.method, req.url, '->', proxyReq.path);
+        },
+        onProxyRes: function(proxyRes, req, res) {
+          console.log('✅ 报表-记录 代理响应:', req.method, req.url, '状态:', proxyRes.statusCode);
+        },
+        onError: function(err, req, res) {
+          console.log('❌ 报表-记录 代理错误:', err.message);
+        }
+      },
+
+      '/api/report': {
+        target: 'http://localhost:8096',
+        changeOrigin: true,
+        pathRewrite: {
+          // 将 /api/report 前缀改写为 /performance-api/performance/report
+          '^/api/report': '/performance-api/performance/report'
+        },
+        logLevel: 'debug',
+        onProxyReq: function(proxyReq, req, res) {
+          console.log('📊 报表服务代理请求:', req.method, req.url, '->', proxyReq.path);
+        },
+        onProxyRes: function(proxyRes, req, res) {
+          console.log('✅ 报表服务代理响应:', req.method, req.url, '状态:', proxyRes.statusCode);
+        },
+        onError: function(err, req, res) {
+          console.log('❌ 报表服务代理错误:', err.message);
+        }
+      },
+
+      // 对账服务API代理到 pd-reconciliation（8208）
+      '/api/reconciliation': {
+        target: 'http://localhost:8208',
+        changeOrigin: true,
+        pathRewrite: {
+          '^/api/reconciliation': '/reconciliation-api/reconciliation'
+        },
+        logLevel: 'debug',
+        onProxyReq: function(proxyReq, req, res) {
+          console.log('📒 对账服务代理请求:', req.method, req.url, '->', proxyReq.path);
+        },
+        onProxyRes: function(proxyRes, req, res) {
+          console.log('✅ 对账服务代理响应:', req.method, req.url, '状态:', proxyRes.statusCode);
+        },
+        onError: function(err, req, res) {
+          console.log('❌ 对账服务代理错误:', err.message);
+        }
+      },
+
+      // 订单服务API代理到聚合服务（8191）
+      '/api/order': {
+        target: 'http://localhost:8187',
+        changeOrigin: true,
+        pathRewrite: {
+          '^/api/order': '/oms-api/order'
+        },
+        logLevel: 'debug',
+        onProxyReq: function(proxyReq, req, res) {
+          console.log('🧾 订单服务代理请求:', req.method, req.url, '->', proxyReq.path);
+        },
+        onProxyRes: function(proxyRes, req, res) {
+          console.log('✅ 订单服务代理响应:', req.method, req.url, '状态:', proxyRes.statusCode);
+        },
+        onError: function(err, req, res) {
+          console.log('❌ 订单服务代理错误:', err.message);
+        }
+      },
+
+	      // 合作伙伴服务API代理到 pd-partner（8095）
+	      '/api/partner': {
+	        target: 'http://localhost:8095',
+	        changeOrigin: true,
+	        pathRewrite: {
+	          '^/api/partner': '/partner-api/partner'
+	        },
+	        logLevel: 'debug',
+	        onProxyReq: function(proxyReq, req, res) {
+	          console.log('🤝 合作伙伴服务代理请求:', req.method, req.url, '->', proxyReq.path);
+	        },
+	        onProxyRes: function(proxyRes, req, res) {
+	          console.log('✅ 合作伙伴服务代理响应:', req.method, req.url, '状态:', proxyRes.statusCode);
+	        },
+	        onError: function(err, req, res) {
+	          console.log('❌ 合作伙伴服务代理错误:', err.message);
+	        }
+      },
+
+      // 应付账款服务API代理到 pd-payable（端口8213）
+      '/api/payable': {
+        target: 'http://localhost:8213',
+        changeOrigin: true,
+        pathRewrite: {
+          '^/api/payable': '/payable-api/payable'
+        },
+        logLevel: 'debug',
+        onProxyReq: function(proxyReq, req, res) {
+          console.log('💰 应付账款服务代理请求:', req.method, req.url, '->', proxyReq.path);
+        },
+        onProxyRes: function(proxyReq, req, res) {
+          console.log('✅ 应付账款服务代理响应:', req.method, req.url, '状态:', proxyReq.statusCode);
+        },
+        onError: function(err, req, res) {
+          console.log('❌ 应付账款服务代理错误:', err.message);
+        }
+      },
+
+      // 货物主数据服务API代理到 pd-cargo（端口8201）
+      '/api/cargo': {
+        target: 'http://localhost:8201',
+        changeOrigin: true,
+        pathRewrite: {
+          '^/api/cargo': '/cargo-api/cargo'  // ✅ 修复：/api/cargo/1 → /cargo-api/cargo/1
+        },
+        logLevel: 'debug',
+        onProxyReq: function(proxyReq, req, res) {
+          console.log('📦 货物主数据服务代理请求:', req.method, req.url, '->', proxyReq.path);
+        },
+        onProxyRes: function(proxyReq, req, res) {
+          console.log('✅ 货物主数据服务代理响应:', req.method, req.url, '状态:', proxyReq.statusCode);
+        },
+        onError: function(err, req, res) {
+          console.log('❌ 货物主数据服务代理错误:', err.message);
+        }
+      },
+
+      // 运单管理：精确代理到管理端 8161
+      '/api/transport-order-manager': {
+        target: 'http://localhost:8161',
+        changeOrigin: true,
+        pathRewrite: {
+          '^/api': '/'
+        },
+        logLevel: 'debug',
+        onProxyReq: function(proxyReq, req, res) {
+          console.log('🧾 运单管理代理请求:', req.method, req.url, '->', proxyReq.path);
+        },
+        onProxyRes: function(proxyRes, req, res) {
+          console.log('✅ 运单管理代理响应:', req.method, req.url, '状态:', proxyRes.statusCode);
+        },
+        onError: function(err, req, res) {
+          console.log('❌ 运单管理代理错误:', err.message);
+        }
+      },
+
+      // 运输订单服务：代理到管理端 8161（和运单管理使用同一个服务）
+      '/api/transport-order': {
+        target: 'http://localhost:8161',
+        changeOrigin: true,
+        pathRewrite: {
+          '^/api': '/'
+        },
+        logLevel: 'debug',
+        onProxyReq: function(proxyReq, req, res) {
+          console.log('🚛 运输订单代理请求:', req.method, req.url, '->', proxyReq.path);
+        },
+        onProxyRes: function(proxyRes, req, res) {
+          console.log('✅ 运输订单代理响应:', req.method, req.url, '状态:', proxyRes.statusCode);
+        },
+        onError: function(err, req, res) {
+          console.log('❌ 运输订单代理错误:', err.message);
+        }
+      },
+
+
+
+	      // 网关辅助接口（/api/gate/**）代理到 pd-gateway（8760）
+	      '/api/gate': {
+	        target: 'http://localhost:8760',
+	        changeOrigin: true,
+	        // 不改写路径，直接透传 /api/gate/** 到网关
+	        pathRewrite: {
+	          '^/api/gate': '/api/gate'
+	        },
+	        logLevel: 'debug',
+	        onProxyReq: function(proxyReq, req, res) {
+	          console.log('🧭 网关(gate)代理请求:', req.method, req.url, '->', proxyReq.path);
+	        },
+	        onProxyRes: function(proxyRes, req, res) {
+	          console.log('✅ 网关(gate)代理响应:', req.method, req.url, '状态:', proxyRes.statusCode);
+	        },
+	        onError: function(err, req, res) {
+	          console.log('❌ 网关(gate)代理错误:', err.message);
+	        }
+	      },
+
+      // 基础管理资源接口直连 pd-resource（用于司机/车辆/车队管理）
+      '/api/resource': {
+        target: 'http://localhost:8760',
+        changeOrigin: true,
+        pathRewrite: {
+          '^/api/resource': '/api/gate/resource/resource'
+        },
+        logLevel: 'debug',
+        onProxyReq: function(proxyReq, req, res) {
+          console.log('🚚 资源服务代理请求:', req.method, req.url, '->', proxyReq.path);
+        },
+        onProxyRes: function(proxyRes, req, res) {
+          console.log('✅ 资源服务代理响应:', req.method, req.url, '状态:', proxyRes.statusCode);
+        },
+        onError: function(err, req, res) {
+          console.log('❌ 资源服务代理错误:', err.message);
+        }
+      },
+
+      // 客户管理接口直连用户服务（8186）
+      '/api/customer': {
+        target: 'http://localhost:8186',
+        changeOrigin: true,
+        pathRewrite: {
+          '^/api/customer': '/user-api/customer'
+        },
+        logLevel: 'debug',
+        onProxyReq: function(proxyReq, req, res) {
+          console.log('👥 客户服务代理请求:', req.method, req.url, '->', proxyReq.path);
+        },
+        onProxyRes: function(proxyRes, req, res) {
+          console.log('✅ 客户服务代理响应:', req.method, req.url, '状态:', proxyRes.statusCode);
+        },
+        onError: function(err, req, res) {
+          console.log('❌ 客户服务代理错误:', err.message);
+        }
+      },
+
+      // 其他API代理到TMS聚合服务
+      '/api': {
+        target: 'http://localhost:8191',
+        changeOrigin: true,
+        // 将开发环境的 /api 前缀改写为聚合层网关前缀 /tms-api
+        pathRewrite: {
+          '^/api': '/tms-api'
+        },
+        logLevel: 'debug',
+        onProxyReq: function(proxyReq, req, res) {
+          console.log('🔍 聚合网关代理请求:', req.method, req.url, '->', proxyReq.path);
+        },
+        onProxyRes: function(proxyRes, req, res) {
+          console.log('✅ 聚合网关代理响应:', req.method, req.url, '状态:', proxyRes.statusCode);
+        },
+        onError: function(err, req, res) {
+          console.log('❌ 聚合网关代理错误:', err.message);
+        }
+      }
+    }
+  },
+
+  // 生产环境配置
+  publicPath: '/',
+
+  // 输出目录
+  outputDir: 'dist',
+
+  // 静态资源目录
+  assetsDir: 'static',
+
+  // 是否生成sourceMap
+  productionSourceMap: false,
+
+  // ESLint配置 - 临时禁用编译时检查
+  lintOnSave: false,
+
+  configureWebpack: {
+    resolve: {
+      alias: {
+        '@': resolve('src')
+      }
+    }
+  },
+
+  chainWebpack(config) {
+    config.plugins.delete('preload')
+    config.plugins.delete('prefetch')
+
+    // set svg-sprite-loader
+    config.module
+      .rule('svg')
+      .exclude.add(resolve('src/assets/icons'))
+      .end()
+    config.module
+      .rule('icons')
+      .test(/\.svg$/)
+      .include.add(resolve('src/assets/icons'))
+      .end()
+      .use('svg-sprite-loader')
+      .loader('svg-sprite-loader')
+      .options({
+        symbolId: 'icon-[name]'
+      })
+      .end()
+  }
+}

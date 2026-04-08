@@ -1,0 +1,87 @@
+<!--pages/test/database-integration.wxml-->
+<view class="container">
+  <view class="header">
+    <text class="title">数据库集成测试</text>
+    <text class="subtitle">验证所有功能的真实API连接</text>
+  </view>
+
+  <view class="test-controls">
+    <button 
+      class="run-btn {{isRunning ? 'disabled' : ''}}" 
+      bindtap="runAllTests"
+      disabled="{{isRunning}}"
+    >
+      {{isRunning ? '测试进行中...' : '开始测试'}}
+    </button>
+    
+    <button 
+      class="clear-btn" 
+      bindtap="clearResults"
+      disabled="{{isRunning}}"
+    >
+      清除结果
+    </button>
+  </view>
+
+  <view class="test-status" wx:if="{{isRunning || currentTest}}">
+    <view class="current-test">
+      <text class="label">当前测试:</text>
+      <text class="value">{{currentTest}}</text>
+    </view>
+    
+    <view class="progress">
+      <text class="progress-text">进度: {{passedTests + failedTests}}/{{totalTests}}</text>
+      <view class="progress-bar">
+        <view 
+          class="progress-fill" 
+          style="width: {{totalTests > 0 ? (passedTests + failedTests) / totalTests * 100 : 0}}%"
+        ></view>
+      </view>
+    </view>
+  </view>
+
+  <view class="test-summary" wx:if="{{testResults.length > 0}}">
+    <view class="summary-item">
+      <text class="summary-label">总计:</text>
+      <text class="summary-value">{{totalTests}}</text>
+    </view>
+    <view class="summary-item success">
+      <text class="summary-label">通过:</text>
+      <text class="summary-value">{{passedTests}}</text>
+    </view>
+    <view class="summary-item error">
+      <text class="summary-label">失败:</text>
+      <text class="summary-value">{{failedTests}}</text>
+    </view>
+  </view>
+
+  <view class="test-results">
+    <view class="results-header" wx:if="{{testResults.length > 0}}">
+      <text class="results-title">测试结果</text>
+    </view>
+    
+    <view class="result-list">
+      <view 
+        class="result-item {{item.passed ? 'success' : 'error'}}"
+        wx:for="{{testResults}}"
+        wx:key="index"
+        bindtap="viewTestDetail"
+        data-index="{{index}}"
+      >
+        <view class="result-header">
+          <text class="result-name">{{item.name}}</text>
+          <text class="result-status">{{item.passed ? '✓' : '✗'}}</text>
+        </view>
+        
+        <view class="result-details">
+          <text class="result-time">{{item.timestamp}}</text>
+          <text class="result-message">{{item.message}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty-state" wx:if="{{testResults.length === 0 && !isRunning}}">
+    <text class="empty-text">点击"开始测试"验证数据库集成</text>
+  </view>
+</view>

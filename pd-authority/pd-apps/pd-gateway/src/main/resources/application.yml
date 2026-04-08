@@ -1,0 +1,115 @@
+server:
+  port: 8760
+  servlet:
+    context-path: /api/gate
+
+spring:
+  cloud:
+    nacos:
+      config:
+        enabled: false
+      discovery:
+        enabled: false
+
+j2cache:
+  config-location: classpath:/j2cache/j2cache.properties
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+zuul:
+  strip-prefix: true
+  routes:
+    user:
+      path: /user/**
+      url: http://localhost:8186/user-api
+    base:
+      path: /base/**
+      url: http://localhost:8185/base-api
+    oms:
+      path: /oms/**
+      url: http://localhost:8187/oms-api
+    work:
+      path: /work/**
+      url: http://localhost:8188/work-api
+    dispatch:
+      path: /dispatch/**
+      url: http://localhost:8189/dispatch-api
+    cargo:
+      path: /cargo/**
+      url: http://localhost:8195/cargo-api
+    resource:
+      path: /resource/**
+      url: http://localhost:8202
+    pickup:
+      path: /pickup/**
+      url: http://localhost:8203/pickup-api
+    geofence:
+      path: /geofence/**
+      url: http://localhost:8204/geofence-api
+    signature:
+      path: /signature/**
+      url: http://localhost:8205/signature-api
+    rate:
+      path: /rate/**
+      url: http://localhost:8206/rate-api
+    billing:
+      path: /billing/**
+      url: http://localhost:8207/billing-api
+    reconciliation:
+      path: /reconciliation/**
+      url: http://localhost:8208/reconciliation-api
+    performance:
+      path: /performance/**
+      url: http://localhost:8209/performance-api
+    monitor:
+      path: /monitor/**
+      url: http://localhost:8210/monitor-api
+    partner:
+      path: /partner/**
+      url: http://localhost:8211/partner-api
+    tracking:
+      path: /tracking/**
+      url: http://localhost:8212/tracking-api
+    authority:
+      path: /authority/**
+      url: http://localhost:8764
+    tms:
+      path: /tms/**
+      url: http://localhost:8193/tms-api
+    payable:
+      path: /payable/**
+      url: http://localhost:8213/payable-api
+    netty:
+      path: /netty/**
+      url: http://localhost:8192/netty-api
+    druid:
+      path: /druid/**
+      url: http://localhost:8193/druid
+    location:
+      path: /location/**
+      url: http://localhost:8200/location-api
+  ignore:
+    auth:
+      url:
+        - /user/**
+        - /tms/**
+        - /order/**
+        - /api/gate/tms/**
+        - /swagger-resources/**
+        - /v2/api-docs
+        - /doc.html
+        - /webjars/**
+    resource:
+      url:
+        - /user/**
+        - /tms/**
+        - /api/gate/tms/**
+        - /swagger-resources/**
+        - /v2/api-docs
+        - /doc.html
+        - /webjars/**
+      route: []

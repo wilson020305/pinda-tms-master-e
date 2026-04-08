@@ -1,0 +1,12 @@
+server:
+  port: 8200
+  servlet:
+    context-path: /location-api
+spring:
+  cloud:
+    nacos:
+      config:
+        enabled: false
+      discovery:
+        enabled: false
+

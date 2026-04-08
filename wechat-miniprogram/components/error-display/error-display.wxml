@@ -1,0 +1,98 @@
+<!-- components/error-display/error-display.wxml -->
+
+<view class="error-display {{mode}} {{customClass}}" wx:if="{{internalShow}}" style="border-color: {{borderColor}}; background-color: {{backgroundColor}}">
+  
+  <!-- Banner模式 -->
+  <view class="error-banner" wx:if="{{mode === 'banner'}}">
+    <view class="error-content">
+      <!-- 图标 -->
+      <view class="error-icon" wx:if="{{showIcon}}">
+        <icon type="{{iconType}}" size="20" color="{{iconColor}}"></icon>
+      </view>
+      
+      <!-- 消息内容 -->
+      <view class="error-message">
+        <text class="message-text">{{displayError.message}}</text>
+        <text class="suggestion-text" wx:if="{{showSuggestion && displayError.suggestion}}">{{displayError.suggestion}}</text>
+      </view>
+      
+      <!-- 操作按钮 -->
+      <view class="error-actions">
+        <button class="retry-btn" wx:if="{{showRetry}}" size="mini" type="primary" bindtap="onRetry">重试</button>
+        <view class="close-btn" wx:if="{{closable}}" bindtap="onClose">
+          <icon type="clear" size="16" color="#999"></icon>
+        </view>
+      </view>
+    </view>
+  </view>
+  
+  <!-- Card模式 -->
+  <view class="error-card" wx:if="{{mode === 'card'}}" bindtap="onErrorClick">
+    <view class="card-header">
+      <!-- 图标 -->
+      <view class="error-icon" wx:if="{{showIcon}}">
+        <icon type="{{iconType}}" size="24" color="{{iconColor}}"></icon>
+      </view>
+      
+      <!-- 标题 -->
+      <view class="error-title">
+        <text>操作失败</text>
+      </view>
+      
+      <!-- 关闭按钮 -->
+      <view class="close-btn" wx:if="{{closable}}" bindtap="onClose">
+        <icon type="clear" size="18" color="#999"></icon>
+      </view>
+    </view>
+    
+    <view class="card-body">
+      <!-- 消息内容 -->
+      <view class="error-message">
+        <text class="message-text">{{displayError.message}}</text>
+      </view>
+      
+      <!-- 建议内容 -->
+      <view class="error-suggestion" wx:if="{{showSuggestion && displayError.suggestion}}">
+        <text class="suggestion-label">建议：</text>
+        <text class="suggestion-text">{{displayError.suggestion}}</text>
+      </view>
+      
+      <!-- 错误代码 -->
+      <view class="error-code" wx:if="{{displayError.code}}">
+        <text class="code-label">错误代码：</text>
+        <text class="code-text">{{displayError.code}}</text>
+      </view>
+    </view>
+    
+    <view class="card-footer" wx:if="{{showRetry}}">
+      <button class="retry-btn" size="default" type="primary" bindtap="onRetry">重试</button>
+      <button class="details-btn" size="default" type="default" bindtap="showDetails">查看详情</button>
+    </view>
+  </view>
+  
+  <!-- Inline模式 -->
+  <view class="error-inline" wx:if="{{mode === 'inline'}}">
+    <view class="inline-content" bindtap="onErrorClick">
+      <!-- 图标 -->
+      <view class="error-icon" wx:if="{{showIcon}}">
+        <icon type="{{iconType}}" size="16" color="{{iconColor}}"></icon>
+      </view>
+      
+      <!-- 消息内容 -->
+      <view class="error-message">
+        <text class="message-text">{{displayError.message}}</text>
+      </view>
+      
+      <!-- 关闭按钮 -->
+      <view class="close-btn" wx:if="{{closable}}" bindtap="onClose">
+        <icon type="clear" size="14" color="#999"></icon>
+      </view>
+    </view>
+    
+    <!-- 重试按钮 -->
+    <view class="inline-actions" wx:if="{{showRetry}}">
+      <button class="retry-btn" size="mini" type="primary" bindtap="onRetry">重试</button>
+    </view>
+  </view>
+  
+</view>

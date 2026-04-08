@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>网络连接测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+        .btn {
+            background: #1890ff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:hover {
+            background: #40a9ff;
+        }
+        .btn:disabled {
+            background: #d9d9d9;
+            cursor: not-allowed;
+        }
+        .result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        .success {
+            background: #f6ffed;
+            border: 1px solid #b7eb8f;
+            color: #52c41a;
+        }
+        .error {
+            background: #fff2f0;
+            border: 1px solid #ffccc7;
+            color: #ff4d4f;
+        }
+        .info {
+            background: #e6f7ff;
+            border: 1px solid #91d5ff;
+            color: #1890ff;
+        }
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #1890ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .status-card {
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            text-align: center;
+        }
+        .status-card.online {
+            border-color: #52c41a;
+            background: #f6ffed;
+        }
+        .status-card.offline {
+            border-color: #ff4d4f;
+            background: #fff2f0;
+        }
+        .status-card.testing {
+            border-color: #faad14;
+            background: #fffbe6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔌 网络连接诊断工具</h1>
+        <p>此工具用于诊断TMS系统的网络连接问题</p>
+        
+        <div class="test-section">
+            <h3>服务状态概览</h3>
+            <div class="status-grid">
+                <div class="status-card" id="backendStatus">
+                    <h4>后端服务</h4>
+                    <p id="backendText">未测试</p>
+                </div>
+                <div class="status-card" id="frontendStatus">
+                    <h4>前端服务</h4>
+                    <p id="frontendText">未测试</p>
+                </div>
+                <div class="status-card" id="networkStatus">
+                    <h4>网络连接</h4>
+                    <p id="networkText">未测试</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>连接测试</h3>
+            <button class="btn" onclick="testBackend()">测试后端连接</button>
+            <button class="btn" onclick="testFrontend()">测试前端连接</button>
+            <button class="btn" onclick="testNetwork()">测试网络连接</button>
+            <button class="btn" onclick="runAllTests()">运行所有测试</button>
+            <button class="btn" onclick="clearResults()">清空结果</button>
+        </div>
+
+        <div class="test-section">
+            <h3>测试结果</h3>
+            <div id="results"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>故障排除建议</h3>
+            <div id="troubleshooting"></div>
+        </div>
+    </div>
+
+    <script>
+        let testResults = [];
+
+        function log(message, type = 'info') {
+            const resultsDiv = document.getElementById('results');
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `result ${type}`;
+            resultDiv.innerHTML = `<strong>[${new Date().toLocaleTimeString()}]</strong> ${message}`;
+            resultsDiv.appendChild(resultDiv);
+            resultsDiv.scrollTop = resultsDiv.scrollHeight;
+            
+            // 保存结果
+            testResults.push({ message, type, timestamp: new Date() });
+        }
+
+        function updateStatus(service, status, text) {
+            const statusCard = document.getElementById(service + 'Status');
+            const textElement = document.getElementById(service + 'Text');
+            
+            statusCard.className = `status-card ${status}`;
+            textElement.textContent = text;
+        }
+
+        async function testBackend() {
+            updateStatus('backend', 'testing', '测试中...');
+            log('开始测试后端连接...', 'info');
+            
+            try {
+                const startTime = Date.now();
+                const response = await fetch('http://localhost:8191/test/ping', {
+                    method: 'GET',
+                    mode: 'cors',
+                    timeout: 5000
+                });
+                const endTime = Date.now();
+                const responseTime = endTime - startTime;
+                
+                if (response.ok) {
+                    const data = await response.text();
+                    updateStatus('backend', 'online', `在线 (${responseTime}ms)`);
+                    log(`✅ 后端连接成功! 响应时间: ${responseTime}ms, 数据: ${data}`, 'success');
+                } else {
+                    updateStatus('backend', 'offline', `错误 (${response.status})`);
+                    log(`❌ 后端连接失败: HTTP ${response.status}`, 'error');
+                }
+            } catch (error) {
+                updateStatus('backend', 'offline', '连接失败');
+                log(`❌ 后端连接异常: ${error.message}`, 'error');
+                
+                if (error.message === 'Failed to fetch') {
+                    log('💡 可能原因: 后端服务未启动或端口不正确', 'info');
+                }
+            }
+        }
+
+        async function testFrontend() {
+            updateStatus('frontend', 'testing', '测试中...');
+            log('开始测试前端连接...', 'info');
+            
+            try {
+                const response = await fetch('http://localhost:9000/health', {
+                    method: 'GET',
+                    mode: 'cors'
+                });
+                
+                if (response.ok) {
+                    updateStatus('frontend', 'online', '在线');
+                    log('✅ 前端服务正常', 'success');
+                } else {
+                    updateStatus('frontend', 'offline', `错误 (${response.status})`);
+                    log(`❌ 前端服务异常: HTTP ${response.status}`, 'error');
+                }
+            } catch (error) {
+                updateStatus('frontend', 'offline', '连接失败');
+                log(`❌ 前端连接异常: ${error.message}`, 'error');
+            }
+        }
+
+        async function testNetwork() {
+            updateStatus('network', 'testing', '测试中...');
+            log('开始测试网络连接...', 'info');
+            
+            try {
+                // 测试本地回环
+                const response = await fetch('http://127.0.0.1:8191/test/ping', {
+                    method: 'GET',
+                    mode: 'cors'
+                });
+                
+                if (response.ok) {
+                    updateStatus('network', 'online', '正常');
+                    log('✅ 网络连接正常', 'success');
+                } else {
+                    updateStatus('network', 'offline', `异常 (${response.status})`);
+                    log(`❌ 网络连接异常: HTTP ${response.status}`, 'error');
+                }
+            } catch (error) {
+                updateStatus('network', 'offline', '失败');
+                log(`❌ 网络连接失败: ${error.message}`, 'error');
+            }
+        }
+
+        async function runAllTests() {
+            log('🚀 开始运行所有测试...', 'info');
+            await testBackend();
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            await testFrontend();
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            await testNetwork();
+            log('✅ 所有测试完成!', 'success');
+            generateTroubleshooting();
+        }
+
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+            testResults = [];
+        }
+
+        function generateTroubleshooting() {
+            const troubleshootingDiv = document.getElementById('troubleshooting');
+            let html = '<h4>🔧 故障排除建议:</h4><ul>';
+            
+            // 分析测试结果
+            const backendOffline = document.getElementById('backendText').textContent.includes('失败') || 
+                                  document.getElementById('backendText').textContent.includes('错误');
+            const frontendOffline = document.getElementById('frontendText').textContent.includes('失败') || 
+                                   document.getElementById('frontendText').textContent.includes('错误');
+            
+            if (backendOffline) {
+                html += '<li><strong>后端服务问题:</strong> 检查Java服务是否启动，端口8191是否被占用</li>';
+                html += '<li>运行命令: <code>netstat -ano | findstr :8191</code></li>';
+                html += '<li>启动后端: <code>mvn spring-boot:run -pl pd-aggregation</code></li>';
+            }
+            
+            if (frontendOffline) {
+                html += '<li><strong>前端服务问题:</strong> 检查前端服务是否启动，端口9000是否被占用</li>';
+                html += '<li>运行命令: <code>netstat -ano | findstr :9000</code></li>';
+                html += '<li>启动前端: <code>npx http-server . -p 9000</code></li>';
+            }
+            
+            if (!backendOffline && !frontendOffline) {
+                html += '<li>✅ 所有服务运行正常，如果仍有问题请检查浏览器控制台</li>';
+            }
+            
+            html += '<li><strong>通用检查:</strong> 确认防火墙设置，检查端口是否被其他程序占用</li>';
+            html += '</ul>';
+            
+            troubleshootingDiv.innerHTML = html;
+        }
+
+        // 页面加载完成后自动运行测试
+        window.addEventListener('load', function() {
+            log('页面加载完成，准备进行网络诊断', 'info');
+            log('💡 提示: 请确保相关服务已启动', 'info');
+            
+            // 延迟2秒后自动运行测试
+            setTimeout(() => {
+                runAllTests();
+            }, 2000);
+        });
+    </script>
+</body>
+</html>

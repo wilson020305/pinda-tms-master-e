@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>品达TMS（快递员端）PRD</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card:#0f1733;
+      --card2:#0c1430;
+      --text:#e7eaf3;
+      --muted:#a9b1c7;
+      --line:rgba(255,255,255,.10);
+      --brand:#7c5cff;
+      --brand2:#22c55e;
+      --warn:#f59e0b;
+      --danger:#ef4444;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+      --radius:14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif;
+    }
+
+    html,body{height:100%;}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--text);
+      background: radial-gradient(1200px 700px at 20% 10%, rgba(124,92,255,.25), transparent 50%),
+                  radial-gradient(900px 600px at 85% 20%, rgba(34,197,94,.18), transparent 55%),
+                  radial-gradient(1000px 800px at 50% 95%, rgba(59,130,246,.12), transparent 55%),
+                  var(--bg);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    a{color:inherit; text-decoration:none;}
+    code, pre{font-family:var(--mono);}
+
+    .app{
+      display:grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      min-height:100vh;
+    }
+
+    .sidebar{
+      position:sticky;
+      top:0;
+      height:100vh;
+      padding:18px 16px;
+      border-right:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,0));
+      backdrop-filter: blur(10px);
+      overflow:auto;
+    }
+
+    .brand{
+      display:flex;
+      align-items:flex-start;
+      gap:12px;
+      padding:12px 12px;
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(124,92,255,.18), rgba(255,255,255,.03));
+      box-shadow: var(--shadow);
+    }
+    .brand .logo{
+      width:36px;
+      height:36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--brand), #3b82f6);
+      box-shadow: 0 8px 22px rgba(124,92,255,.35);
+      flex:0 0 auto;
+    }
+    .brand h1{
+      font-size:14px;
+      margin:0;
+      letter-spacing:.2px;
+      line-height:1.25;
+    }
+    .brand p{
+      margin:4px 0 0;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.35;
+    }
+
+    .toolbar{
+      display:flex;
+      gap:10px;
+      margin-top:12px;
+    }
+    .btn{
+      cursor:pointer;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color:var(--text);
+      padding:9px 10px;
+      border-radius: 12px;
+      font-size:12px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+      user-select:none;
+    }
+    .btn:hover{transform: translateY(-1px); background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.18)}
+    .btn.primary{background: rgba(124,92,255,.20); border-color: rgba(124,92,255,.35)}
+    .btn.primary:hover{background: rgba(124,92,255,.26)}
+    .btn.green{background: rgba(34,197,94,.18); border-color: rgba(34,197,94,.32)}
+
+    .toc{
+      margin-top:14px;
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.03);
+      overflow:hidden;
+    }
+    .toc .toc-title{
+      padding:12px 12px;
+      font-size:12px;
+      color:var(--muted);
+      border-bottom:1px solid var(--line);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .toc ul{
+      list-style:none;
+      margin:0;
+      padding:8px 6px 10px;
+    }
+    .toc li{margin:2px 0;}
+    .toc a{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:8px 10px;
+      border-radius: 10px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.2;
+    }
+    .toc a:hover{background: rgba(255,255,255,.05); color:var(--text)}
+    .toc a.active{background: rgba(124,92,255,.22); color:var(--text); border:1px solid rgba(124,92,255,.28)}
+    .dot{width:7px;height:7px;border-radius:99px;background: rgba(255,255,255,.25); flex:0 0 auto;}
+    .toc a.active .dot{background: var(--brand)}
+
+    .content{
+      padding:28px 26px 80px;
+      max-width: 1100px;
+    }
+
+    .hero{
+      border:1px solid var(--line);
+      border-radius: 18px;
+      padding:18px 18px;
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      box-shadow: var(--shadow);
+    }
+    .hero h2{margin:0 0 8px; font-size:22px; letter-spacing:.2px;}
+    .hero .meta{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:10px;
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:7px 10px;
+      border-radius: 999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      color:var(--muted);
+      font-size:12px;
+    }
+    .pill strong{color:var(--text); font-weight:600;}
+
+    section{
+      margin-top:18px;
+      padding:16px 16px;
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.03);
+    }
+    section h3{
+      margin:0 0 10px;
+      font-size:16px;
+      letter-spacing:.2px;
+    }
+    .muted{color:var(--muted)}
+    .grid{display:grid; grid-template-columns: 1fr 1fr; gap:12px;}
+    .card{
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(0,0,0,.12);
+      padding:12px 12px;
+    }
+    .card h4{margin:0 0 8px; font-size:13px;}
+    .kv{display:grid; grid-template-columns: 130px 1fr; gap:8px 10px; font-size:12px; color:var(--muted)}
+    .kv div:nth-child(odd){color: rgba(255,255,255,.65)}
+
+    .table{
+      width:100%;
+      border-collapse: collapse;
+      overflow:hidden;
+      border-radius: 14px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.14);
+    }
+    .table th, .table td{
+      padding:10px 10px;
+      border-bottom:1px solid var(--line);
+      vertical-align: top;
+      font-size:12px;
+      line-height:1.35;
+    }
+    .table th{color: rgba(255,255,255,.78); background: rgba(255,255,255,.04); text-align:left; font-weight:600}
+    .table tr:last-child td{border-bottom:none;}
+    .badge{display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; border:1px solid var(--line); color: var(--muted)}
+    .badge.p0{border-color: rgba(239,68,68,.35); background: rgba(239,68,68,.12); color:#ffd5d5}
+    .badge.p1{border-color: rgba(245,158,11,.35); background: rgba(245,158,11,.12); color:#ffe8c0}
+    .badge.p2{border-color: rgba(59,130,246,.35); background: rgba(59,130,246,.12); color:#d6e8ff}
+    .badge.ok{border-color: rgba(34,197,94,.35); background: rgba(34,197,94,.12); color:#c7ffe0}
+
+    .callout{
+      border:1px solid rgba(124,92,255,.30);
+      background: rgba(124,92,255,.12);
+      border-radius: var(--radius);
+      padding:12px;
+      color: rgba(255,255,255,.85);
+      font-size:12px;
+      line-height:1.4;
+    }
+    .callout strong{color: var(--text)}
+
+    .list{margin:0; padding-left:18px; color: var(--muted); font-size:12px; line-height:1.5}
+    .list li{margin:6px 0;}
+
+    .split{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:12px;
+      align-items:start;
+    }
+
+    .footer{
+      margin-top:16px;
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    @media (max-width: 980px){
+      .app{grid-template-columns: 1fr;}
+      .sidebar{position:relative; height:auto;}
+      .content{padding:18px 14px 60px;}
+      .grid{grid-template-columns: 1fr;}
+      .split{grid-template-columns: 1fr;}
+    }
+
+    @media print{
+      :root{
+        --bg:#ffffff;
+        --text:#111827;
+        --muted:#4b5563;
+        --line: rgba(17,24,39,.15);
+      }
+      body{background:#fff;}
+      .sidebar{display:none !important;}
+      .content{padding:0 !important; max-width:none;}
+      .hero, section, .card, .table{box-shadow:none !important;}
+      .hero{border-radius: 0;}
+      section{break-inside: avoid;}
+      a{color:inherit; text-decoration:none;}
+      .btn{display:none !important;}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>品达TMS 快递员端 PRD</h1>
+          <p>基于 pd-web-courier 服务的末端作业说明</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn primary" id="btnPrint" type="button">导出 PDF</button>
+        <button class="btn" id="btnTop" type="button">回到顶部</button>
+      </div>
+
+      <nav class="toc" aria-label="目录">
+        <div class="toc-title">
+          <span>目录</span>
+          <span class="muted" style="font-size:11px">可打印</span>
+        </div>
+        <ul id="tocList">
+          <li><a href="#s0"><span class="dot"></span>0. 封面与概览</a></li>
+          <li><a href="#s1"><span class="dot"></span>1. 文档信息</a></li>
+          <li><a href="#s2"><span class="dot"></span>2. 背景与目标</a></li>
+          <li><a href="#s3"><span class="dot"></span>3. 核心业务流程</a></li>
+          <li><a href="#s4"><span class="dot"></span>4. 功能需求明细</a></li>
+          <li><a href="#s5"><span class="dot"></span>5. 接口与数据口径</a></li>
+          <li><a href="#s6"><span class="dot"></span>6. 风险与规划</a></li>
+        </ul>
+      </nav>
+
+      <div class="footer">
+        <div>建议：浏览器打开后点击“导出 PDF”，选择 A4 纵向。</div>
+      </div>
+    </aside>
+
+    <main class="content" id="top">
+      <div class="hero" id="s0">
+        <h2>品达TMS（快递员端）产品需求文档（PRD）</h2>
+        <div class="muted" style="font-size:13px;line-height:1.5">
+          本 PRD 聚焦 <strong>pd-web-courier</strong> 提供的快递员（小件员）作业 APP 能力，涵盖上门取件、货物派送、电子签收、实名寄递等末端网点业务。
+        </div>
+        <div class="meta">
+          <span class="pill"><strong>后端服务</strong>pd-web-courier (8101)</span>
+          <span class="pill"><strong>用户端</strong>App (Android/iOS) / PDA</span>
+          <span class="pill"><strong>核心实体</strong>PickupDispatchTask</span>
+          <span class="pill"><strong>状态</strong><span style="color:var(--brand2)">已发布</span></span>
+        </div>
+      </div>
+
+      <section id="s1">
+        <h3>1. 文档信息</h3>
+        <div class="grid">
+          <div class="card">
+            <h4>1.1 基本信息</h4>
+            <div class="kv">
+              <div>文档名称</div><div>品达TMS（快递员端）PRD</div>
+              <div>产品范围</div><div>快递员作业 App (Courier App)</div>
+              <div>面向对象</div><div>产品/研发/测试/快递员</div>
+              <div>版本号</div><div>V1.0</div>
+              <div>作者</div><div>品达TMS项目组</div>
+              <div>创建日期</div><div>2026-01-07</div>
+            </div>
+          </div>
+          <div class="card">
+            <h4>1.2 关联服务</h4>
+            <ul class="list">
+              <li>核心API：<span style="font-family:var(--mono)">pd-web-courier</span></li>
+              <li>上游服务：<span style="font-family:var(--mono)">pd-pickup</span> (取件), <span style="font-family:var(--mono)">pd-dispatch</span> (派件)</li>
+              <li>鉴权服务：<span style="font-family:var(--mono)">pd-authority</span> (OAuth2/JWT)</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="s2">
+        <h3>2. 背景与目标</h3>
+        <div class="split">
+          <div>
+            <div class="card">
+              <h4>2.1 背景</h4>
+              <div class="muted" style="font-size:12px;line-height:1.55">
+                快递员主要负责“最后一公里”的揽收与派送。需处理大量零散订单，对操作便捷性（扫码/拨号）与时效要求极高。
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="card">
+              <h4>2.2 核心目标</h4>
+              <ul class="list">
+                <li><strong>高效作业</strong>：支持扫码枪/摄像头快速录入运单。</li>
+                <li><strong>规范揽收</strong>：强制实名认证校验、开箱验视拍照。</li>
+                <li><strong>安全签收</strong>：支持短信验证码签收、电子签名，减少纠纷。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="s3">
+        <h3>3. 核心业务流程</h3>
+        <div class="grid">
+          <div class="card">
+            <h4>3.1 上门取件流程</h4>
+            <ol class="list">
+              <li><strong>接单</strong>：系统分配取件任务 → 快递员接单。</li>
+              <li><strong>上门</strong>：联系客户 → 现场验视 → 称重计费。</li>
+              <li><strong>录单</strong>：扫描面单/输入信息 → 收款（现付/到付）→ 打印电子面单（如有便携打印机）。</li>
+              <li><strong>回网点</strong>：交件扫描 → 任务完成。</li>
+            </ol>
+          </div>
+          <div class="card">
+            <h4>3.2 派件流程</h4>
+            <ol class="list">
+              <li><strong>装车</strong>：网点出库扫描 → 装入快递车。</li>
+              <li><strong>派送</strong>：到达派送点 → 电话联系/投递柜/上门。</li>
+              <li><strong>签收</strong>：客户签收（签名/验证码）→ 更新状态为“已签收”。</li>
+              <li><strong>异常</strong>：拒收/二次派送 → 标记异常原因。</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section id="s4">
+        <h3>4. 功能需求明细</h3>
+        
+        <div class="card" style="margin-top:12px">
+          <h4>4.1 任务列表 (Tasks)</h4>
+          <table class="table">
+            <thead><tr><th style="width:140px">功能点</th><th>说明</th><th style="width:100px">优先级</th></tr></thead>
+            <tbody>
+              <tr><td>取件任务</td><td>展示待取件订单；支持地图模式查看分布；支持一键拨号。</td><td><span class="badge p0">P0</span></td></tr>
+              <tr><td>派件任务</td><td>展示待派送运单；支持按距离/楼栋排序；支持批量群发短信。</td><td><span class="badge p0">P0</span></td></tr>
+              <tr><td>今日绩效</td><td>实时展示今日已取/已派数量及预估提成。</td><td><span class="badge p2">P2</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4>4.2 揽收操作 (Pickup)</h4>
+          <table class="table">
+            <thead><tr><th style="width:140px">功能点</th><th>说明</th><th style="width:100px">优先级</th></tr></thead>
+            <tbody>
+              <tr><td>实名寄递</td><td>OCR 识别身份证；人脸核身（对接公安库或留底）。</td><td><span class="badge p0">P0</span></td></tr>
+              <tr><td>运费计算</td><td>输入重量/体积，系统自动计算运费；支持修改折扣（需权限）。</td><td><span class="badge p0">P0</span></td></tr>
+              <tr><td>现场打印</td><td>连接蓝牙便携打印机，打印不干胶面单。</td><td><span class="badge p1">P1</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4>4.3 派送操作 (Dispatch)</h4>
+          <ul class="list">
+            <li><strong>电子签收</strong>：客户在屏幕上手写签名，生成的图片上传至服务器。</li>
+            <li><strong>滞留/拒收</strong>：标记包裹为疑难件，输入原因（如：联系不上、客户拒收），触发退回或二次派送流程。</li>
+            <li><strong>驿站投递</strong>：扫描入库至合作驿站或快递柜（需对接柜机接口）。</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="s5">
+        <h3>5. 接口与数据口径</h3>
+        <div class="card">
+          <h4>5.1 关键接口 (pd-web-courier)</h4>
+          <div class="muted" style="font-size:12px;line-height:1.55">
+            基于 Java 代码 <span style="font-family:var(--mono)">com.itheima.pinda.controller</span> 分析：
+          </div>
+          <table class="table" style="margin-top:10px">
+            <thead><tr><th>Controller</th><th>API 路径</th><th>用途</th></tr></thead>
+            <tbody>
+              <tr><td>CourierController</td><td>/courier/page</td><td>查询任务列表</td></tr>
+              <tr><td>CourierController</td><td>/courier/pickup</td><td>执行取件（录单）</td></tr>
+              <tr><td>CourierController</td><td>/courier/dispatch</td><td>执行派件（签收）</td></tr>
+              <tr><td>UserController</td><td>/user/performance</td><td>查询今日绩效</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="s6">
+        <h3>6. 风险与规划</h3>
+        <div class="card">
+          <h4>6.1 待办事项</h4>
+          <ul class="list">
+            <li><span class="badge p1">P1</span> 离线地图与离线操作支持（地下室无网场景）。</li>
+            <li><span class="badge p1">P1</span> 智能路径规划（推荐最优派送路线）。</li>
+            <li><span class="badge p2">P2</span> 语音输入地址（提升录单效率）。</li>
+          </ul>
+        </div>
+      </section>
+
+      <div class="footer">
+        <div>文件：docs/pd-web-courier-prd.html</div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function(){
+      var btnPrint = document.getElementById('btnPrint');
+      var btnTop = document.getElementById('btnTop');
+      if (btnPrint) btnPrint.addEventListener('click', function(){ window.print(); });
+      if (btnTop) btnTop.addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
+
+      var links = Array.prototype.slice.call(document.querySelectorAll('#tocList a'));
+      var sections = links.map(function(a){
+        var id = (a.getAttribute('href') || '').replace('#','');
+        return document.getElementById(id);
+      }).filter(Boolean);
+
+      function setActive(){
+        var y = window.scrollY || document.documentElement.scrollTop;
+        var bestIndex = 0;
+        for (var i=0;i<sections.length;i++){
+          var top = sections[i].getBoundingClientRect().top + y;
+          if (y + 120 >= top) bestIndex = i;
+        }
+        links.forEach(function(a){ a.classList.remove('active'); });
+        if (links[bestIndex]) links[bestIndex].classList.add('active');
+      }
+
+      function smoothAnchor(e){
+        var href = this.getAttribute('href') || '';
+        if (!href.startsWith('#')) return;
+        var id = href.slice(1);
+        var el = document.getElementById(id);
+        if (!el) return;
+        e.preventDefault();
+        var y = el.getBoundingClientRect().top + (window.scrollY||document.documentElement.scrollTop) - 16;
+        window.scrollTo({top:y, behavior:'smooth'});
+        history.replaceState(null, '', href);
+      }
+
+      links.forEach(function(a){ a.addEventListener('click', smoothAnchor); });
+      window.addEventListener('scroll', setActive, {passive:true});
+      setActive();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+2025-08-18 12:17:45.106 INFO  [main] com.itheima.pinda.DruidApplication[55] - Starting DruidApplication v1.0.0-SNAPSHOT on shen with PID 14276 (C:\Users\weisen\OneDrive\xwechat_files\wxid_fqy1obr7zfj432_15d9\msg\file\2025-08\tms\pinda-tms-master(1)\pinda-tms-master\pd-druid\target\pd-druid-1.0.0-SNAPSHOT.jar started by weisen in C:\Users\weisen\OneDrive\xwechat_files\wxid_fqy1obr7zfj432_15d9\msg\file\2025-08\tms\pinda-tms-master(1)\pinda-tms-master\pd-druid)
+2025-08-18 12:17:45.108 DEBUG [main] com.itheima.pinda.DruidApplication[56] - Running with Spring Boot v2.2.5.RELEASE, Spring v5.2.4.RELEASE
+2025-08-18 12:17:45.108 INFO  [main] com.itheima.pinda.DruidApplication[655] - The following profiles are active: local
+2025-08-18 12:17:46.036 INFO  [main] o.s.cloud.context.scope.GenericScope[295] - BeanFactory id=43c8155b-cbf0-35ba-ab66-6eed4c42b8fe
+2025-08-18 12:17:46.494 INFO  [main] o.s.b.w.e.tomcat.TomcatWebServer[92] - Tomcat initialized with port(s): 8191 (http)
+2025-08-18 12:17:46.507 INFO  [main] o.a.catalina.core.StandardService[173] - Starting service [Tomcat]
+2025-08-18 12:17:46.507 INFO  [main] o.a.catalina.core.StandardEngine[173] - Starting Servlet engine: [Apache Tomcat/9.0.31]
+2025-08-18 12:17:46.578 INFO  [main] o.a.c.c.C.[.[localhost].[/druid-api][173] - Initializing Spring embedded WebApplicationContext
+2025-08-18 12:17:46.579 INFO  [main] o.s.web.context.ContextLoader[284] - Root WebApplicationContext: initialization completed in 1414 ms
+2025-08-18 12:17:46.650 WARN  [main] c.n.c.sources.URLConfigurationSource[121] - No URLs will be polled as dynamic configuration sources.
+2025-08-18 12:17:46.650 INFO  [main] c.n.c.sources.URLConfigurationSource[122] - To enable URLs as dynamic configuration sources, define System property archaius.configurationSource.additionalUrls or make config.properties available on classpath.
+2025-08-18 12:17:46.658 WARN  [main] c.n.c.sources.URLConfigurationSource[121] - No URLs will be polled as dynamic configuration sources.
+2025-08-18 12:17:46.659 INFO  [main] c.n.c.sources.URLConfigurationSource[122] - To enable URLs as dynamic configuration sources, define System property archaius.configurationSource.additionalUrls or make config.properties available on classpath.
+2025-08-18 12:17:46.895 INFO  [main] o.s.s.c.ThreadPoolTaskExecutor[181] - Initializing ExecutorService 'applicationTaskExecutor'
+2025-08-18 12:17:47.319 INFO  [main] o.s.s.c.ThreadPoolTaskScheduler[181] - Initializing ExecutorService 'Nacso-Watch-Task-Scheduler'
+2025-08-18 12:17:47.556 INFO  [main] o.s.b.w.e.tomcat.TomcatWebServer[204] - Tomcat started on port(s): 8191 (http) with context path '/druid-api'
+2025-08-18 12:17:47.786 ERROR [main] c.a.c.n.r.NacosServiceRegistry[69] - nacos registry, pd-druid register failed...NacosRegistration{nacosDiscoveryProperties=NacosDiscoveryProperties{serverAddr='localhost:8848', endpoint='', namespace='', watchDelay=30000, logName='', service='pd-druid', weight=1.0, clusterName='DEFAULT', group='DEFAULT_GROUP', namingLoadCacheAtStart='false', metadata={preserved.register.source=SPRING_CLOUD}, registerEnabled=true, ip='192.168.121.1', networkInterface='', port=8191, secure=false, accessKey='', secretKey='', heartBeatInterval=null, heartBeatTimeout=null, ipDeleteTimeout=null}},
+com.alibaba.nacos.api.exception.NacosException: failed to req API:/api//nacos/v1/ns/instance after all servers([localhost:8848]) tried: java.net.ConnectException: Connection refused: getsockopt
+	at com.alibaba.nacos.client.naming.net.NamingProxy.reqAPI(NamingProxy.java:496)
+	at com.alibaba.nacos.client.naming.net.NamingProxy.reqAPI(NamingProxy.java:401)
+	at com.alibaba.nacos.client.naming.net.NamingProxy.reqAPI(NamingProxy.java:397)
+	at com.alibaba.nacos.client.naming.net.NamingProxy.registerService(NamingProxy.java:212)
+	at com.alibaba.nacos.client.naming.NacosNamingService.registerInstance(NacosNamingService.java:207)
+	at com.alibaba.cloud.nacos.registry.NacosServiceRegistry.register(NacosServiceRegistry.java:64)
+	at org.springframework.cloud.client.serviceregistry.AbstractAutoServiceRegistration.register(AbstractAutoServiceRegistration.java:239)
+	at com.alibaba.cloud.nacos.registry.NacosAutoServiceRegistration.register(NacosAutoServiceRegistration.java:76)
+	at org.springframework.cloud.client.serviceregistry.AbstractAutoServiceRegistration.start(AbstractAutoServiceRegistration.java:138)
+	at org.springframework.cloud.client.serviceregistry.AbstractAutoServiceRegistration.bind(AbstractAutoServiceRegistration.java:101)
+	at org.springframework.cloud.client.serviceregistry.AbstractAutoServiceRegistration.onApplicationEvent(AbstractAutoServiceRegistration.java:88)
+	at org.springframework.cloud.client.serviceregistry.AbstractAutoServiceRegistration.onApplicationEvent(AbstractAutoServiceRegistration.java:47)
+	at org.springframework.context.event.SimpleApplicationEventMulticaster.doInvokeListener(SimpleApplicationEventMulticaster.java:172)
+	at org.springframework.context.event.SimpleApplicationEventMulticaster.invokeListener(SimpleApplicationEventMulticaster.java:165)
+	at org.springframework.context.event.SimpleApplicationEventMulticaster.multicastEvent(SimpleApplicationEventMulticaster.java:139)
+	at org.springframework.context.support.AbstractApplicationContext.publishEvent(AbstractApplicationContext.java:403)
+	at org.springframework.context.support.AbstractApplicationContext.publishEvent(AbstractApplicationContext.java:360)
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.finishRefresh(ServletWebServerApplicationContext.java:165)
+	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:553)
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.refresh(ServletWebServerApplicationContext.java:141)
+	at org.springframework.boot.SpringApplication.refresh(SpringApplication.java:747)
+	at org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:397)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:315)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1226)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1215)
+	at com.itheima.pinda.DruidApplication.main(DruidApplication.java:16)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.boot.loader.MainMethodRunner.run(MainMethodRunner.java:48)
+	at org.springframework.boot.loader.Launcher.launch(Launcher.java:87)
+	at org.springframework.boot.loader.Launcher.launch(Launcher.java:51)
+	at org.springframework.boot.loader.JarLauncher.main(JarLauncher.java:52)
+2025-08-18 12:17:47.803 INFO  [main] o.a.catalina.core.StandardService[173] - Stopping service [Tomcat]
+2025-08-18 12:17:47.838 INFO  [main] o.s.b.a.l.ConditionEvaluationReportLoggingListener[136] - 
+
+Error starting ApplicationContext. To display the conditions report re-run your application with 'debug' enabled.
+2025-08-18 12:17:47.843 ERROR [main] o.s.boot.SpringApplication[826] - Application run failed
+java.lang.reflect.UndeclaredThrowableException: null
+	at org.springframework.util.ReflectionUtils.rethrowRuntimeException(ReflectionUtils.java:147)
+	at com.alibaba.cloud.nacos.registry.NacosServiceRegistry.register(NacosServiceRegistry.java:73)
+	at org.springframework.cloud.client.serviceregistry.AbstractAutoServiceRegistration.register(AbstractAutoServiceRegistration.java:239)
+	at com.alibaba.cloud.nacos.registry.NacosAutoServiceRegistration.register(NacosAutoServiceRegistration.java:76)
+	at org.springframework.cloud.client.serviceregistry.AbstractAutoServiceRegistration.start(AbstractAutoServiceRegistration.java:138)
+	at org.springframework.cloud.client.serviceregistry.AbstractAutoServiceRegistration.bind(AbstractAutoServiceRegistration.java:101)
+	at org.springframework.cloud.client.serviceregistry.AbstractAutoServiceRegistration.onApplicationEvent(AbstractAutoServiceRegistration.java:88)
+	at org.springframework.cloud.client.serviceregistry.AbstractAutoServiceRegistration.onApplicationEvent(AbstractAutoServiceRegistration.java:47)
+	at org.springframework.context.event.SimpleApplicationEventMulticaster.doInvokeListener(SimpleApplicationEventMulticaster.java:172)
+	at org.springframework.context.event.SimpleApplicationEventMulticaster.invokeListener(SimpleApplicationEventMulticaster.java:165)
+	at org.springframework.context.event.SimpleApplicationEventMulticaster.multicastEvent(SimpleApplicationEventMulticaster.java:139)
+	at org.springframework.context.support.AbstractApplicationContext.publishEvent(AbstractApplicationContext.java:403)
+	at org.springframework.context.support.AbstractApplicationContext.publishEvent(AbstractApplicationContext.java:360)
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.finishRefresh(ServletWebServerApplicationContext.java:165)
+	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:553)
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.refresh(ServletWebServerApplicationContext.java:141)
+	at org.springframework.boot.SpringApplication.refresh(SpringApplication.java:747)
+	at org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:397)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:315)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1226)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1215)
+	at com.itheima.pinda.DruidApplication.main(DruidApplication.java:16)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.boot.loader.MainMethodRunner.run(MainMethodRunner.java:48)
+	at org.springframework.boot.loader.Launcher.launch(Launcher.java:87)
+	at org.springframework.boot.loader.Launcher.launch(Launcher.java:51)
+	at org.springframework.boot.loader.JarLauncher.main(JarLauncher.java:52)
+Caused by: com.alibaba.nacos.api.exception.NacosException: failed to req API:/api//nacos/v1/ns/instance after all servers([localhost:8848]) tried: java.net.ConnectException: Connection refused: getsockopt
+	at com.alibaba.nacos.client.naming.net.NamingProxy.reqAPI(NamingProxy.java:496)
+	at com.alibaba.nacos.client.naming.net.NamingProxy.reqAPI(NamingProxy.java:401)
+	at com.alibaba.nacos.client.naming.net.NamingProxy.reqAPI(NamingProxy.java:397)
+	at com.alibaba.nacos.client.naming.net.NamingProxy.registerService(NamingProxy.java:212)
+	at com.alibaba.nacos.client.naming.NacosNamingService.registerInstance(NacosNamingService.java:207)
+	at com.alibaba.cloud.nacos.registry.NacosServiceRegistry.register(NacosServiceRegistry.java:64)
+	... 26 common frames omitted
+2025-08-18 12:17:47.850 INFO  [main] o.s.s.c.ThreadPoolTaskScheduler[218] - Shutting down ExecutorService 'Nacso-Watch-Task-Scheduler'
+2025-08-18 12:17:47.854 INFO  [main] o.s.s.c.ThreadPoolTaskExecutor[218] - Shutting down ExecutorService 'applicationTaskExecutor'
+2025-08-18 12:18:48.561 INFO  [main] com.itheima.pinda.DruidApplication[55] - Starting DruidApplication v1.0.0-SNAPSHOT on shen with PID 39144 (C:\Users\weisen\OneDrive\xwechat_files\wxid_fqy1obr7zfj432_15d9\msg\file\2025-08\tms\pinda-tms-master(1)\pinda-tms-master\pd-druid\target\pd-druid-1.0.0-SNAPSHOT.jar started by weisen in C:\Users\weisen\OneDrive\xwechat_files\wxid_fqy1obr7zfj432_15d9\msg\file\2025-08\tms\pinda-tms-master(1)\pinda-tms-master\pd-druid)
+2025-08-18 12:18:48.566 DEBUG [main] com.itheima.pinda.DruidApplication[56] - Running with Spring Boot v2.2.5.RELEASE, Spring v5.2.4.RELEASE
+2025-08-18 12:18:48.567 INFO  [main] com.itheima.pinda.DruidApplication[655] - The following profiles are active: local
+2025-08-18 12:18:49.398 INFO  [main] o.s.cloud.context.scope.GenericScope[295] - BeanFactory id=cfc79cb2-eee4-37da-87b6-5b271cf0474c
+2025-08-18 12:18:49.811 INFO  [main] o.s.b.w.e.tomcat.TomcatWebServer[92] - Tomcat initialized with port(s): 8191 (http)
+2025-08-18 12:18:49.818 INFO  [main] o.a.catalina.core.StandardService[173] - Starting service [Tomcat]
+2025-08-18 12:18:49.819 INFO  [main] o.a.catalina.core.StandardEngine[173] - Starting Servlet engine: [Apache Tomcat/9.0.31]
+2025-08-18 12:18:49.869 INFO  [main] o.a.c.c.C.[.[localhost].[/druid-api][173] - Initializing Spring embedded WebApplicationContext
+2025-08-18 12:18:49.870 INFO  [main] o.s.web.context.ContextLoader[284] - Root WebApplicationContext: initialization completed in 1255 ms
+2025-08-18 12:18:49.925 WARN  [main] c.n.c.sources.URLConfigurationSource[121] - No URLs will be polled as dynamic configuration sources.
+2025-08-18 12:18:49.925 INFO  [main] c.n.c.sources.URLConfigurationSource[122] - To enable URLs as dynamic configuration sources, define System property archaius.configurationSource.additionalUrls or make config.properties available on classpath.
+2025-08-18 12:18:49.935 WARN  [main] c.n.c.sources.URLConfigurationSource[121] - No URLs will be polled as dynamic configuration sources.
+2025-08-18 12:18:49.936 INFO  [main] c.n.c.sources.URLConfigurationSource[122] - To enable URLs as dynamic configuration sources, define System property archaius.configurationSource.additionalUrls or make config.properties available on classpath.
+2025-08-18 12:18:50.132 INFO  [main] o.s.s.c.ThreadPoolTaskExecutor[181] - Initializing ExecutorService 'applicationTaskExecutor'
+2025-08-18 12:18:50.635 INFO  [main] o.s.b.w.e.tomcat.TomcatWebServer[204] - Tomcat started on port(s): 8191 (http) with context path '/druid-api'
+2025-08-18 12:18:50.643 INFO  [main] com.itheima.pinda.DruidApplication[61] - Started DruidApplication in 2.672 seconds (JVM running for 3.464)
+2025-08-18 12:20:02.037 INFO  [http-nio-8191-exec-1] o.a.c.c.C.[.[localhost].[/druid-api][173] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2025-08-18 12:20:02.037 INFO  [http-nio-8191-exec-1] o.s.web.servlet.DispatcherServlet[525] - Initializing Servlet 'dispatcherServlet'
+2025-08-18 12:20:02.047 INFO  [http-nio-8191-exec-1] o.s.web.servlet.DispatcherServlet[547] - Completed initialization in 9 ms
+2025-08-18 15:47:08.375 INFO  [main] com.itheima.pinda.DruidApplication[55] - Starting DruidApplication v1.0.0-SNAPSHOT on shen with PID 26644 (C:\Users\weisen\OneDrive\xwechat_files\wxid_fqy1obr7zfj432_15d9\msg\file\2025-08\tms\pinda-tms-master(1)\pinda-tms-master\pd-druid\target\pd-druid-1.0.0-SNAPSHOT.jar started by weisen in C:\Users\weisen\OneDrive\xwechat_files\wxid_fqy1obr7zfj432_15d9\msg\file\2025-08\tms\pinda-tms-master(1)\pinda-tms-master\pd-druid)
+2025-08-18 15:47:08.380 DEBUG [main] com.itheima.pinda.DruidApplication[56] - Running with Spring Boot v2.2.5.RELEASE, Spring v5.2.4.RELEASE
+2025-08-18 15:47:08.380 INFO  [main] com.itheima.pinda.DruidApplication[655] - The following profiles are active: local
+2025-08-18 15:47:09.160 INFO  [main] o.s.cloud.context.scope.GenericScope[295] - BeanFactory id=cfc79cb2-eee4-37da-87b6-5b271cf0474c
+2025-08-18 15:47:09.610 INFO  [main] o.s.b.w.e.tomcat.TomcatWebServer[92] - Tomcat initialized with port(s): 8191 (http)
+2025-08-18 15:47:09.614 INFO  [main] o.a.catalina.core.StandardService[173] - Starting service [Tomcat]
+2025-08-18 15:47:09.614 INFO  [main] o.a.catalina.core.StandardEngine[173] - Starting Servlet engine: [Apache Tomcat/9.0.31]
+2025-08-18 15:47:09.675 INFO  [main] o.a.c.c.C.[.[localhost].[/druid-api][173] - Initializing Spring embedded WebApplicationContext
+2025-08-18 15:47:09.675 INFO  [main] o.s.web.context.ContextLoader[284] - Root WebApplicationContext: initialization completed in 1258 ms
+2025-08-18 15:47:09.744 WARN  [main] c.n.c.sources.URLConfigurationSource[121] - No URLs will be polled as dynamic configuration sources.
+2025-08-18 15:47:09.745 INFO  [main] c.n.c.sources.URLConfigurationSource[122] - To enable URLs as dynamic configuration sources, define System property archaius.configurationSource.additionalUrls or make config.properties available on classpath.
+2025-08-18 15:47:09.750 WARN  [main] c.n.c.sources.URLConfigurationSource[121] - No URLs will be polled as dynamic configuration sources.
+2025-08-18 15:47:09.751 INFO  [main] c.n.c.sources.URLConfigurationSource[122] - To enable URLs as dynamic configuration sources, define System property archaius.configurationSource.additionalUrls or make config.properties available on classpath.
+2025-08-18 15:47:09.901 INFO  [main] o.s.s.c.ThreadPoolTaskExecutor[181] - Initializing ExecutorService 'applicationTaskExecutor'
+2025-08-18 15:47:10.469 INFO  [main] o.s.b.w.e.tomcat.TomcatWebServer[204] - Tomcat started on port(s): 8191 (http) with context path '/druid-api'
+2025-08-18 15:47:10.487 INFO  [main] com.itheima.pinda.DruidApplication[61] - Started DruidApplication in 2.803 seconds (JVM running for 3.512)
+2025-08-18 15:47:59.054 INFO  [http-nio-8191-exec-1] o.a.c.c.C.[.[localhost].[/druid-api][173] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2025-08-18 15:47:59.054 INFO  [http-nio-8191-exec-1] o.s.web.servlet.DispatcherServlet[525] - Initializing Servlet 'dispatcherServlet'
+2025-08-18 15:47:59.054 INFO  [http-nio-8191-exec-1] o.s.web.servlet.DispatcherServlet[547] - Completed initialization in 0 ms
+2025-08-18 16:06:48.622 INFO  [main] com.itheima.pinda.DruidApplication[55] - Starting DruidApplication v1.0.0-SNAPSHOT on shen with PID 38620 (C:\Users\weisen\OneDrive\xwechat_files\wxid_fqy1obr7zfj432_15d9\msg\file\2025-08\tms\pinda-tms-master(1)\pinda-tms-master\pd-druid\target\pd-druid-1.0.0-SNAPSHOT.jar started by weisen in C:\Users\weisen\OneDrive\xwechat_files\wxid_fqy1obr7zfj432_15d9\msg\file\2025-08\tms\pinda-tms-master(1)\pinda-tms-master\pd-druid)
+2025-08-18 16:06:48.625 DEBUG [main] com.itheima.pinda.DruidApplication[56] - Running with Spring Boot v2.2.5.RELEASE, Spring v5.2.4.RELEASE
+2025-08-18 16:06:48.626 INFO  [main] com.itheima.pinda.DruidApplication[655] - The following profiles are active: local
+2025-08-18 16:06:49.594 INFO  [main] o.s.cloud.context.scope.GenericScope[295] - BeanFactory id=cfc79cb2-eee4-37da-87b6-5b271cf0474c
+2025-08-18 16:06:50.079 INFO  [main] o.s.b.w.e.tomcat.TomcatWebServer[92] - Tomcat initialized with port(s): 8191 (http)
+2025-08-18 16:06:50.092 INFO  [main] o.a.catalina.core.StandardService[173] - Starting service [Tomcat]
+2025-08-18 16:06:50.092 INFO  [main] o.a.catalina.core.StandardEngine[173] - Starting Servlet engine: [Apache Tomcat/9.0.31]
+2025-08-18 16:06:50.158 INFO  [main] o.a.c.c.C.[.[localhost].[/druid-api][173] - Initializing Spring embedded WebApplicationContext
+2025-08-18 16:06:50.158 INFO  [main] o.s.web.context.ContextLoader[284] - Root WebApplicationContext: initialization completed in 1487 ms
+2025-08-18 16:06:50.218 WARN  [main] c.n.c.sources.URLConfigurationSource[121] - No URLs will be polled as dynamic configuration sources.
+2025-08-18 16:06:50.218 INFO  [main] c.n.c.sources.URLConfigurationSource[122] - To enable URLs as dynamic configuration sources, define System property archaius.configurationSource.additionalUrls or make config.properties available on classpath.
+2025-08-18 16:06:50.226 WARN  [main] c.n.c.sources.URLConfigurationSource[121] - No URLs will be polled as dynamic configuration sources.
+2025-08-18 16:06:50.226 INFO  [main] c.n.c.sources.URLConfigurationSource[122] - To enable URLs as dynamic configuration sources, define System property archaius.configurationSource.additionalUrls or make config.properties available on classpath.
+2025-08-18 16:06:50.387 INFO  [main] o.s.s.c.ThreadPoolTaskExecutor[181] - Initializing ExecutorService 'applicationTaskExecutor'
+2025-08-18 16:06:50.888 INFO  [main] o.s.b.w.e.tomcat.TomcatWebServer[204] - Tomcat started on port(s): 8191 (http) with context path '/druid-api'
+2025-08-18 16:06:50.904 INFO  [main] com.itheima.pinda.DruidApplication[61] - Started DruidApplication in 2.936 seconds (JVM running for 3.718)
+2025-08-18 16:07:48.703 INFO  [http-nio-8191-exec-1] o.a.c.c.C.[.[localhost].[/druid-api][173] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2025-08-18 16:07:48.703 INFO  [http-nio-8191-exec-1] o.s.web.servlet.DispatcherServlet[525] - Initializing Servlet 'dispatcherServlet'
+2025-08-18 16:07:48.715 INFO  [http-nio-8191-exec-1] o.s.web.servlet.DispatcherServlet[547] - Completed initialization in 6 ms
+2025-08-18 16:09:41.335 INFO  [main] com.itheima.pinda.DruidApplication[55] - Starting DruidApplication v1.0.0-SNAPSHOT on shen with PID 3124 (C:\Users\weisen\OneDrive\xwechat_files\wxid_fqy1obr7zfj432_15d9\msg\file\2025-08\tms\pinda-tms-master(1)\pinda-tms-master\pd-druid\target\pd-druid-1.0.0-SNAPSHOT.jar started by weisen in C:\Users\weisen\OneDrive\xwechat_files\wxid_fqy1obr7zfj432_15d9\msg\file\2025-08\tms\pinda-tms-master(1)\pinda-tms-master\pd-druid)
+2025-08-18 16:09:41.341 DEBUG [main] com.itheima.pinda.DruidApplication[56] - Running with Spring Boot v2.2.5.RELEASE, Spring v5.2.4.RELEASE
+2025-08-18 16:09:41.343 INFO  [main] com.itheima.pinda.DruidApplication[655] - The following profiles are active: local
+2025-08-18 16:09:43.245 INFO  [main] o.s.cloud.context.scope.GenericScope[295] - BeanFactory id=18e50b70-a88d-3b55-bc33-88fee892a570
+2025-08-18 16:09:43.984 INFO  [main] o.s.b.w.e.tomcat.TomcatWebServer[92] - Tomcat initialized with port(s): 8191 (http)
+2025-08-18 16:09:43.999 INFO  [main] o.a.catalina.core.StandardService[173] - Starting service [Tomcat]
+2025-08-18 16:09:44.000 INFO  [main] o.a.catalina.core.StandardEngine[173] - Starting Servlet engine: [Apache Tomcat/9.0.31]
+2025-08-18 16:09:44.081 INFO  [main] o.a.c.c.C.[.[localhost].[/druid-api][173] - Initializing Spring embedded WebApplicationContext
+2025-08-18 16:09:44.082 INFO  [main] o.s.web.context.ContextLoader[284] - Root WebApplicationContext: initialization completed in 2632 ms
+2025-08-18 16:09:44.090 ERROR [main] o.s.b.w.e.tomcat.TomcatStarter[61] - Error starting Tomcat context. Exception: org.springframework.beans.factory.UnsatisfiedDependencyException. Message: Error creating bean with name 'cancelMyFilterRegistration' defined in class path resource [com/itheima/pinda/config/ApacheDruid.class]: Unsatisfied dependency expressed through method 'cancelMyFilterRegistration' parameter 0; nested exception is org.springframework.beans.factory.NoSuchBeanDefinitionException: No qualifying bean of type 'com.itheima.pinda.common.filter.TxXidFilter' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {}
+2025-08-18 16:09:44.104 INFO  [main] o.a.catalina.core.StandardService[173] - Stopping service [Tomcat]
+2025-08-18 16:09:44.139 WARN  [main] o.s.b.w.s.c.AnnotationConfigServletWebServerApplicationContext[558] - Exception encountered during context initialization - cancelling refresh attempt: org.springframework.context.ApplicationContextException: Unable to start web server; nested exception is org.springframework.boot.web.server.WebServerException: Unable to start embedded Tomcat
+2025-08-18 16:09:44.151 INFO  [main] o.s.b.a.l.ConditionEvaluationReportLoggingListener[136] - 
+
+Error starting ApplicationContext. To display the conditions report re-run your application with 'debug' enabled.
+2025-08-18 16:09:44.412 ERROR [main] o.s.b.d.LoggingFailureAnalysisReporter[40] - 
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+Parameter 0 of method cancelMyFilterRegistration in com.itheima.pinda.config.ApacheDruid required a bean of type 'com.itheima.pinda.common.filter.TxXidFilter' that could not be found.
+
+
+Action:
+
+Consider defining a bean of type 'com.itheima.pinda.common.filter.TxXidFilter' in your configuration.
+

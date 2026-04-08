@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>功能性需求分析（角色划分与用例图）</title>
+  <style>
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; margin: 28px; color: #111; line-height: 1.85; }
+    h1 { font-size: 34px; margin: 0 0 14px; }
+    h2 { font-size: 28px; margin: 26px 0 10px; }
+    h3 { font-size: 22px; margin: 20px 0 8px; }
+    p { font-size: 17px; margin: 8px 0; text-align: justify; }
+    .note { font-size: 15px; color: #555; margin-bottom: 14px; }
+    .card { border: 1px solid #ddd; padding: 14px; margin: 14px 0 24px; }
+    .usecase-wrap { border: 1px solid #ccc; padding: 8px; margin-top: 10px; background: #fff; }
+    .caption { text-align: center; font-size: 14px; color: #444; margin-top: 6px; }
+    ul { margin: 8px 0 8px 20px; }
+    li { margin: 5px 0; font-size: 16px; }
+    svg { width: 100%; height: auto; display: block; }
+  </style>
+</head>
+<body>
+  <h1>3.2 功能性需求分析</h1>
+  <div class="note">
+    本节依据当前系统实际角色配置与前端路由权限实现编写（角色脚本：fleet_dispatcher、recon_settlement、customer_partner_ops、masterdata_admin、ops_analyst、iam_admin；以及启动入口脚本 start-role-launcher）。
+    本系统不设置“客户端角色”，因此功能需求以管理端业务角色为核心展开。
+  </div>
+
+  <h2>3.2.1 角色划分与职责边界</h2>
+  <p>本系统采用“按业务链路划分角色”的方法实现功能授权，而不是按组织头衔粗粒度分配。具体做法是：将运输履约、财务结算、客户伙伴、主数据维护、报表分析、权限治理分别归属到不同角色，再由路由权限与按钮权限共同约束角色可见范围。这样可以保证每个角色只在职责范围内操作，减少跨域误操作，同时提升审计可追踪性。</p>
+  <p>在实现层面，角色能力主要通过前端路由 <code>meta.roles + permissions</code> 和后端资源授权共同生效。用户登录后，系统根据角色加载对应菜单并控制页面动作按钮。对于删除、审批等高风险动作，系统增加确认、状态回写、失败提示与日志审计，形成完整闭环。</p>
+
+  <div class="card">
+    <h3>（1）运力调度专员（fleet_dispatcher）</h3>
+    <p>运力调度专员负责运输履约主链路，主要包括：司机管理、车辆管理、订单查看与创建、调度管理、在途跟踪、地理围栏、运单查看与面单打印。该角色是“订单转运单、运单转任务”的核心执行者，承担车辆与司机资源调度、运输过程监控和异常处理等职责。</p>
+    <p>在业务流程中，调度专员通常先在订单与运单列表中定位业务单据，再进入运输管理执行指派和跟踪。系统通过状态标签（待执行、执行中、异常、完成）帮助其快速识别任务进度。对于打印面单等动作，系统提供独立入口并限制到该角色，避免无关岗位误操作。</p>
+    <ul>
+      <li>核心功能：司机/车辆管理、订单处理、调度管理、在途跟踪、运单打印</li>
+      <li>核心目标：保障运输资源分配合理，提升履约及时率与可视化监控能力</li>
+    </ul>
+    <div class="usecase-wrap" id="uc-fleet"></div>
+    <div class="caption">图3-1 运力调度专员用例图</div>
+  </div>
+
+  <div class="card">
+    <h3>（2）对账结算专员（recon_settlement）</h3>
+    <p>对账结算专员面向计费与财务流程，主要包括：费用计算、对账管理、应付账款管理、付款审批，以及运单只读核对。该角色不参与车辆调度与客户运营，而是聚焦“费用生成—账务核对—审批支付”链路，确保账款数据准确、审批过程可审计。</p>
+    <p>系统在该模块中采用阶段化页面设计：先进行费用计算，再进入对账核对，最后执行付款审批。每个阶段都通过状态字段与时间字段追踪处理进度。审批动作完成后，页面会即时刷新并回显状态，保证财务处理结果与页面一致。</p>
+    <ul>
+      <li>核心功能：费用计算、对账检索、应付管理、付款审批、运单核对</li>
+      <li>核心目标：降低财务差错率，形成标准化、可追溯的结算流程</li>
+    </ul>
+    <div class="usecase-wrap" id="uc-recon"></div>
+    <div class="caption">图3-2 对账结算专员用例图</div>
+  </div>
+
+  <div class="card">
+    <h3>（3）客户与伙伴专员（customer_partner_ops）</h3>
+    <p>客户与伙伴专员负责客户与合作伙伴全生命周期维护，主要包括：客户列表维护、客户新增编辑、合作伙伴列表维护、合作伙伴新增编辑与详情查看。该角色承接外部业务主体的数据维护工作，为订单履约和计费结算提供准确主体信息。</p>
+    <p>系统在该角色的页面中提供统一列表检索、详情查看和表单编辑机制。通过字段校验和状态管理，确保客户与合作伙伴信息完整、可用、可追踪。该角色不直接处理调度或付款操作，体现职责边界清晰化设计。</p>
+    <ul>
+      <li>核心功能：客户管理、合作伙伴管理、信息维护与更新</li>
+      <li>核心目标：保证业务主体数据完整可靠，支撑订单与结算环节</li>
+    </ul>
+    <div class="usecase-wrap" id="uc-customer-partner"></div>
+    <div class="caption">图3-3 客户与伙伴专员用例图</div>
+  </div>
+
+  <div class="card">
+    <h3>（4）主数据管理员（masterdata_admin）</h3>
+    <p>主数据管理员负责货物主数据治理，主要包括：货物列表维护、货物分类维护、货物新增、货物编辑、货物详情查看。该角色维护的是全系统共用基础数据，直接影响订单录入、计价规则和运输匹配的准确性。</p>
+    <p>系统通过“分类 + 实体”两层结构进行主数据管理：先维护分类规范，再维护具体货物条目。数据更新后会立即反映到业务页面下拉选项与规则计算链路中，避免前后端出现字典不一致问题。</p>
+    <ul>
+      <li>核心功能：货物主数据维护、分类治理、数据新增编辑</li>
+      <li>核心目标：统一基础口径，降低业务环节因主数据差异导致的异常</li>
+    </ul>
+    <div class="usecase-wrap" id="uc-masterdata"></div>
+    <div class="caption">图3-4 主数据管理员用例图</div>
+  </div>
+
+  <div class="card">
+    <h3>（5）运营分析主管（ops_analyst）</h3>
+    <p>运营分析主管主要负责数据分析与决策支持，核心功能包括：绩效报表查看、自定义报表查看、运单管理只读查询。该角色重点在“看数据、看趋势、看效率”，不直接执行增删改业务动作。</p>
+    <p>系统在该角色中提供报表入口与筛选能力，通过时间范围、维度条件等参数进行统计展示。通过只读权限设计，保障分析工作与业务执行隔离，避免分析岗位误触发业务写操作。</p>
+    <ul>
+      <li>核心功能：绩效报表、自定义报表、运单只读查询</li>
+      <li>核心目标：支持运营复盘与管理决策，提供可视化数据依据</li>
+    </ul>
+    <div class="usecase-wrap" id="uc-analyst"></div>
+    <div class="caption">图3-5 运营分析主管用例图</div>
+  </div>
+
+  <div class="card">
+    <h3>（6）IAM权限管理员（iam_admin）</h3>
+    <p>IAM 权限管理员负责系统身份与访问控制，主要包括：用户管理、角色管理、权限管理、日志审计、用户角色分配、权限概览。该角色是系统安全治理核心，确保“谁能看什么、谁能做什么”可配置、可审计、可追溯。</p>
+    <p>系统在权限治理上采用“用户—角色—资源”三层模型：先配置资源权限，再通过角色聚合授权，最终赋予用户角色。日志审计记录关键操作轨迹，可用于问题追踪与合规核查。</p>
+    <ul>
+      <li>核心功能：用户/角色/权限治理、日志审计、用户角色分配</li>
+      <li>核心目标：建立统一访问控制体系，保障系统安全与权限一致性</li>
+    </ul>
+    <div class="usecase-wrap" id="uc-iam"></div>
+    <div class="caption">图3-6 IAM权限管理员用例图</div>
+  </div>
+
+  <div class="card">
+    <h3>（7）启动入口操作员（start-role-launcher）</h3>
+    <p>启动入口脚本不是业务角色，但在演示、联调和教学场景中承担“环境编排”职责。其主要功能是通过菜单选择角色脚本，快速启动认证服务与前端管理台，并打开登录页进入对应角色的一键填充流程。该能力提升了角色切换效率，便于逐角色验收功能边界。</p>
+    <ul>
+      <li>核心功能：选择角色启动脚本、启动服务、打开登录页</li>
+      <li>核心目标：降低测试与演示成本，保障角色场景快速切换</li>
+    </ul>
+    <div class="usecase-wrap" id="uc-launcher"></div>
+    <div class="caption">图3-7 启动入口操作员用例图</div>
+  </div>
+
+  <script>
+    function drawActor(svg, x, y, name) {
+      const ns = "http://www.w3.org/2000/svg";
+      const head = document.createElementNS(ns, "circle");
+      head.setAttribute("cx", x); head.setAttribute("cy", y - 55); head.setAttribute("r", 14);
+      head.setAttribute("fill", "#fff"); head.setAttribute("stroke", "#111"); head.setAttribute("stroke-width", "2");
+      svg.appendChild(head);
+
+      const body = document.createElementNS(ns, "line");
+      body.setAttribute("x1", x); body.setAttribute("y1", y - 40); body.setAttribute("x2", x); body.setAttribute("y2", y + 10);
+      body.setAttribute("stroke", "#111"); body.setAttribute("stroke-width", "2");
+      svg.appendChild(body);
+
+      const arms = document.createElementNS(ns, "line");
+      arms.setAttribute("x1", x - 22); arms.setAttribute("y1", y - 20); arms.setAttribute("x2", x + 22); arms.setAttribute("y2", y - 20);
+      arms.setAttribute("stroke", "#111"); arms.setAttribute("stroke-width", "2");
+      svg.appendChild(arms);
+
+      const leg1 = document.createElementNS(ns, "line");
+      leg1.setAttribute("x1", x); leg1.setAttribute("y1", y + 10); leg1.setAttribute("x2", x - 18); leg1.setAttribute("y2", y + 42);
+      leg1.setAttribute("stroke", "#111"); leg1.setAttribute("stroke-width", "2");
+      svg.appendChild(leg1);
+
+      const leg2 = document.createElementNS(ns, "line");
+      leg2.setAttribute("x1", x); leg2.setAttribute("y1", y + 10); leg2.setAttribute("x2", x + 18); leg2.setAttribute("y2", y + 42);
+      leg2.setAttribute("stroke", "#111"); leg2.setAttribute("stroke-width", "2");
+      svg.appendChild(leg2);
+
+      const txt = document.createElementNS(ns, "text");
+      txt.setAttribute("x", x); txt.setAttribute("y", y + 68);
+      txt.setAttribute("text-anchor", "middle"); txt.setAttribute("font-size", "14");
+      txt.textContent = name;
+      svg.appendChild(txt);
+    }
+
+    function drawUseCase(containerId, actorName, useCases) {
+      const ns = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("viewBox", "0 0 980 360");
+      svg.style.width = "100%";
+      svg.style.height = "auto";
+
+      drawActor(svg, 100, 170, actorName);
+
+      const rect = document.createElementNS(ns, "rect");
+      rect.setAttribute("x", "200");
+      rect.setAttribute("y", "30");
+      rect.setAttribute("width", "740");
+      rect.setAttribute("height", "300");
+      rect.setAttribute("fill", "#fff");
+      rect.setAttribute("stroke", "#999");
+      rect.setAttribute("stroke-width", "1.5");
+      svg.appendChild(rect);
+
+      const sysTitle = document.createElementNS(ns, "text");
+      sysTitle.setAttribute("x", "220");
+      sysTitle.setAttribute("y", "54");
+      sysTitle.setAttribute("font-size", "14");
+      sysTitle.textContent = "TMS系统";
+      svg.appendChild(sysTitle);
+
+      useCases.forEach((uc, idx) => {
+        const y = 78 + idx * 44;
+        const oval = document.createElementNS(ns, "ellipse");
+        oval.setAttribute("cx", "540");
+        oval.setAttribute("cy", String(y));
+        oval.setAttribute("rx", "220");
+        oval.setAttribute("ry", "18");
+        oval.setAttribute("fill", "#fff");
+        oval.setAttribute("stroke", "#111");
+        oval.setAttribute("stroke-width", "1.8");
+        svg.appendChild(oval);
+
+        const txt = document.createElementNS(ns, "text");
+        txt.setAttribute("x", "540");
+        txt.setAttribute("y", String(y + 5));
+        txt.setAttribute("text-anchor", "middle");
+        txt.setAttribute("font-size", "14");
+        txt.textContent = uc;
+        svg.appendChild(txt);
+
+        const line = document.createElementNS(ns, "line");
+        line.setAttribute("x1", "130");
+        line.setAttribute("y1", "170");
+        line.setAttribute("x2", "320");
+        line.setAttribute("y2", String(y));
+        line.setAttribute("stroke", "#111");
+        line.setAttribute("stroke-width", "1.4");
+        svg.appendChild(line);
+      });
+
+      document.getElementById(containerId).appendChild(svg);
+    }
+
+    drawUseCase("uc-fleet", "运力调度专员", [
+      "查看/创建订单",
+      "司机管理",
+      "车辆管理",
+      "调度管理",
+      "在途跟踪与地理围栏",
+      "运单查询与面单打印"
+    ]);
+
+    drawUseCase("uc-recon", "对账结算专员", [
+      "费用计算",
+      "对账管理",
+      "应付账款管理",
+      "付款审批",
+      "运单只读核对"
+    ]);
+
+    drawUseCase("uc-customer-partner", "客户与伙伴专员", [
+      "客户列表查询",
+      "新增/编辑客户",
+      "合作伙伴列表查询",
+      "新增/编辑合作伙伴",
+      "客户/伙伴详情查看"
+    ]);
+
+    drawUseCase("uc-masterdata", "主数据管理员", [
+      "货物列表维护",
+      "货物分类维护",
+      "新增货物",
+      "编辑货物",
+      "货物详情查看"
+    ]);
+
+    drawUseCase("uc-analyst", "运营分析主管", [
+      "绩效报表查看",
+      "自定义报表查看",
+      "运单信息只读查询"
+    ]);
+
+    drawUseCase("uc-iam", "IAM权限管理员", [
+      "用户管理",
+      "角色管理",
+      "权限管理",
+      "用户角色分配",
+      "权限概览",
+      "日志审计"
+    ]);
+
+    drawUseCase("uc-launcher", "启动入口操作员", [
+      "选择角色启动脚本",
+      "启动认证服务",
+      "启动前端管理台",
+      "打开登录页并角色切换验证"
+    ]);
+  </script>
+</body>
+</html>

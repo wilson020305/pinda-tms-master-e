@@ -1,0 +1,268 @@
+<!--pages/dispatch/dashboard.wxml-->
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <text class="page-title">智能调度中心</text>
+    <view class="header-actions">
+      <view class="refresh-btn" bindtap="refreshDashboard">
+        <text class="iconfont icon-refresh {{refreshing ? 'rotating' : ''}}"></text>
+      </view>
+      <view class="create-btn" bindtap="createNewTask">
+        <text class="iconfont icon-plus"></text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 统计卡片 -->
+  <view class="statistics-section">
+    <view class="stats-grid">
+      <view class="stat-card primary">
+        <view class="stat-icon">
+          <text class="iconfont icon-task"></text>
+        </view>
+        <view class="stat-content">
+          <text class="stat-number">{{statistics.totalTasks}}</text>
+          <text class="stat-label">总任务数</text>
+        </view>
+      </view>
+      
+      <view class="stat-card processing">
+        <view class="stat-icon">
+          <text class="iconfont icon-loading"></text>
+        </view>
+        <view class="stat-content">
+          <text class="stat-number">{{statistics.runningTasks}}</text>
+          <text class="stat-label">执行中</text>
+        </view>
+      </view>
+      
+      <view class="stat-card success">
+        <view class="stat-icon">
+          <text class="iconfont icon-check"></text>
+        </view>
+        <view class="stat-content">
+          <text class="stat-number">{{statistics.completedTasks}}</text>
+          <text class="stat-label">已完成</text>
+        </view>
+      </view>
+      
+      <view class="stat-card danger">
+        <view class="stat-icon">
+          <text class="iconfont icon-error"></text>
+        </view>
+        <view class="stat-content">
+          <text class="stat-number">{{statistics.failedTasks}}</text>
+          <text class="stat-label">失败</text>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 效益统计 -->
+    <view class="benefit-stats">
+      <view class="benefit-item">
+        <text class="benefit-label">平均优化评分</text>
+        <text class="benefit-value">{{statistics.avgOptimizationScore}}分</text>
+      </view>
+      <view class="benefit-item">
+        <text class="benefit-label">成本节约</text>
+        <text class="benefit-value">¥{{formatNumber(statistics.totalCostSaved)}}</text>
+      </view>
+      <view class="benefit-item">
+        <text class="benefit-label">距离节约</text>
+        <text class="benefit-value">{{formatNumber(statistics.totalDistanceSaved)}}km</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 实时任务状态 -->
+  <view class="realtime-section">
+    <view class="section-header">
+      <text class="section-title">实时任务状态</text>
+      <view class="section-action" bindtap="viewTaskList">
+        <text class="action-text">查看全部</text>
+        <text class="iconfont icon-arrow-right"></text>
+      </view>
+    </view>
+    
+    <view class="task-list">
+      <view 
+        class="task-item" 
+        wx:for="{{realtimeTasks}}" 
+        wx:key="id"
+        bindtap="viewTaskDetail"
+        data-id="{{item.id}}"
+      >
+        <view class="task-header">
+          <view class="task-info">
+            <text class="task-name">{{item.taskName}}</text>
+            <text class="task-code">{{item.taskCode}}</text>
+          </view>
+          <view class="task-status {{item.status}}">
+            {{item.statusText}}
+          </view>
+        </view>
+        
+        <view class="task-details">
+          <view class="detail-item">
+            <text class="detail-label">订单数量:</text>
+            <text class="detail-value">{{item.orderCount}}</text>
+          </view>
+          <view class="detail-item">
+            <text class="detail-label">车辆数量:</text>
+            <text class="detail-value">{{item.vehicleCount}}</text>
+          </view>
+          <view class="detail-item">
+            <text class="detail-label">算法类型:</text>
+            <text class="detail-value">{{item.algorithmType}}</text>
+          </view>
+        </view>
+        
+        <!-- 进度条 -->
+        <view class="progress-section" wx:if="{{item.status === 'PROCESSING'}}">
+          <view class="progress-bar">
+            <view class="progress-fill" style="width: {{item.progress}}%"></view>
+          </view>
+          <text class="progress-text">{{item.progress}}%</text>
+        </view>
+        
+        <!-- 优化评分 -->
+        <view class="score-section" wx:if="{{item.status === 'COMPLETED'}}">
+          <text class="score-label">优化评分:</text>
+          <text class="score-value">{{item.optimizationScore}}分</text>
+        </view>
+        
+        <view class="task-actions">
+          <text class="task-time">{{item.startTime}}</text>
+          <view class="action-buttons">
+            <button 
+              class="action-btn stop-btn" 
+              wx:if="{{item.status === 'PROCESSING'}}"
+              bindtap="stopTask"
+              data-id="{{item.id}}"
+              data-name="{{item.taskName}}"
+              catchtap="true"
+            >
+              停止
+            </button>
+            <button 
+              class="action-btn retry-btn" 
+              wx:if="{{item.status === 'FAILED'}}"
+              bindtap="retryTask"
+              data-id="{{item.id}}"
+              data-name="{{item.taskName}}"
+              catchtap="true"
+            >
+              重试
+            </button>
+          </view>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{realtimeTasks.length === 0 && !isLoading}}">
+      <view class="empty-icon">
+        <text class="iconfont icon-empty"></text>
+      </view>
+      <text class="empty-text">暂无运行中的调度任务</text>
+      <button class="empty-btn" bindtap="createNewTask">创建新任务</button>
+    </view>
+  </view>
+
+  <!-- 算法性能分析 -->
+  <view class="performance-section">
+    <view class="section-header">
+      <text class="section-title">算法性能分析</text>
+      <picker 
+        range="{{timeRangeOptions}}" 
+        range-key="text" 
+        bindchange="onTimeRangeChange"
+        value="{{selectedTimeRange}}"
+      >
+        <view class="time-range-picker">
+          <text>{{timeRangeOptions[selectedTimeRange].text}}</text>
+          <text class="iconfont icon-arrow-down"></text>
+        </view>
+      </picker>
+    </view>
+    
+    <view class="algorithm-list">
+      <view 
+        class="algorithm-item" 
+        wx:for="{{algorithmPerformance}}" 
+        wx:key="algorithm"
+      >
+        <view class="algorithm-header">
+          <view class="algorithm-name">{{item.algorithm}}</view>
+          <view class="algorithm-score">{{item.avgScore}}分</view>
+        </view>
+        
+        <view class="algorithm-metrics">
+          <view class="metric-item">
+            <text class="metric-label">使用次数</text>
+            <text class="metric-value">{{item.usageCount}}</text>
+          </view>
+          <view class="metric-item">
+            <text class="metric-label">平均耗时</text>
+            <text class="metric-value">{{formatDuration(item.avgTime)}}</text>
+          </view>
+        </view>
+        
+        <view class="algorithm-progress">
+          <view class="progress-bar">
+            <view 
+              class="progress-fill" 
+              style="width: {{item.avgScore}}%; background-color: {{getAlgorithmColor(item.algorithm)}}"
+            ></view>
+          </view>
+        </view>
+      </view>
+    </view>
+    
+    <view class="performance-action">
+      <button class="analysis-btn" bindtap="viewPerformanceAnalysis">
+        查看详细分析
+      </button>
+    </view>
+  </view>
+
+  <!-- 快捷操作 -->
+  <view class="quick-actions">
+    <view class="action-grid">
+      <view class="quick-action-item" bindtap="viewTaskList">
+        <view class="action-icon tasks">
+          <text class="iconfont icon-list"></text>
+        </view>
+        <text class="action-text">任务管理</text>
+      </view>
+      
+      <view class="quick-action-item" bindtap="viewAlgorithmManagement">
+        <view class="action-icon algorithms">
+          <text class="iconfont icon-settings"></text>
+        </view>
+        <text class="action-text">算法配置</text>
+      </view>
+      
+      <view class="quick-action-item" bindtap="viewPerformanceAnalysis">
+        <view class="action-icon performance">
+          <text class="iconfont icon-chart"></text>
+        </view>
+        <text class="action-text">性能分析</text>
+      </view>
+      
+      <view class="quick-action-item" bindtap="createNewTask">
+        <view class="action-icon create">
+          <text class="iconfont icon-plus"></text>
+        </view>
+        <text class="action-text">创建任务</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-wrapper" wx:if="{{isLoading}}">
+    <view class="loading">
+      <text class="loading-text">加载中...</text>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,150 @@
+<!--pages/partner/list.wxml-->
+<view class="container">
+  <!-- 搜索栏 -->
+  <view class="search-bar">
+    <view class="search-input-wrapper">
+      <input 
+        class="search-input" 
+        placeholder="搜索合作伙伴名称、联系人、电话"
+        value="{{searchKeyword}}"
+        bindinput="onSearchInput"
+      />
+      <view class="search-clear" wx:if="{{searchKeyword}}" bindtap="clearSearch">
+        <text class="iconfont icon-close"></text>
+      </view>
+    </view>
+    <view class="filter-btn" bindtap="toggleFilter">
+      <text class="iconfont icon-filter"></text>
+      <text>筛选</text>
+    </view>
+  </view>
+
+  <!-- 筛选面板 -->
+  <view class="filter-panel" wx:if="{{showFilter}}">
+    <view class="filter-row">
+      <text class="filter-label">类型:</text>
+      <picker 
+        range="{{typeOptions}}" 
+        range-key="text" 
+        bindchange="onTypeChange"
+        value="{{selectedType}}"
+      >
+        <view class="filter-picker">
+          {{typeOptions[selectedType] ? typeOptions[selectedType].text : '全部类型'}}
+          <text class="iconfont icon-arrow-down"></text>
+        </view>
+      </picker>
+    </view>
+    
+    <view class="filter-row">
+      <text class="filter-label">状态:</text>
+      <picker 
+        range="{{statusOptions}}" 
+        range-key="text" 
+        bindchange="onStatusChange"
+        value="{{selectedStatus}}"
+      >
+        <view class="filter-picker">
+          {{statusOptions[selectedStatus] ? statusOptions[selectedStatus].text : '全部状态'}}
+          <text class="iconfont icon-arrow-down"></text>
+        </view>
+      </picker>
+    </view>
+    
+    <view class="filter-actions">
+      <button class="reset-btn" bindtap="resetFilter">重置</button>
+      <button class="apply-btn" bindtap="applyFilter">应用</button>
+    </view>
+  </view>
+
+  <!-- 新增按钮 -->
+  <view class="add-btn" bindtap="addPartner">
+    <text class="iconfont icon-plus"></text>
+  </view>
+
+  <!-- 合作伙伴列表 -->
+  <view class="partner-list">
+    <view 
+      class="partner-item" 
+      wx:for="{{filteredPartners}}" 
+      wx:key="id"
+      bindtap="viewDetail"
+      data-id="{{item.id}}"
+    >
+      <view class="partner-header">
+        <view class="partner-info">
+          <text class="partner-name">{{item.partnerName}}</text>
+          <text class="partner-code">{{item.partnerCode}}</text>
+        </view>
+        <view class="partner-type {{item.partnerType}}">
+          {{item.partnerTypeText}}
+        </view>
+      </view>
+      
+      <view class="partner-contact">
+        <view class="contact-item">
+          <text class="iconfont icon-user"></text>
+          <text class="contact-text">{{item.contactPerson}}</text>
+        </view>
+        <view class="contact-item" bindtap="makeCall" data-phone="{{item.contactPhone}}" catchtap="true">
+          <text class="iconfont icon-phone"></text>
+          <text class="contact-text">{{item.contactPhone}}</text>
+        </view>
+      </view>
+      
+      <view class="partner-address">
+        <text class="iconfont icon-location"></text>
+        <text class="address-text">{{item.fullAddress}}</text>
+      </view>
+      
+      <view class="partner-footer">
+        <view class="partner-status {{item.status}}">
+          {{item.statusText}}
+        </view>
+        <view class="partner-time">
+          {{item.createTime}}
+        </view>
+        <view class="partner-actions">
+          <button 
+            class="action-btn edit-btn" 
+            bindtap="editPartner" 
+            data-id="{{item.id}}"
+            catchtap="true"
+          >
+            编辑
+          </button>
+          <button 
+            class="action-btn status-btn" 
+            bindtap="updateStatus" 
+            data-id="{{item.id}}" 
+            data-status="{{item.status}}"
+            catchtap="true"
+          >
+            状态
+          </button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-wrapper" wx:if="{{isLoading}}">
+    <view class="loading">
+      <text class="loading-text">加载中...</text>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{!isLoading && filteredPartners.length === 0}}">
+    <view class="empty-icon">
+      <text class="iconfont icon-empty"></text>
+    </view>
+    <text class="empty-text">暂无合作伙伴数据</text>
+    <button class="empty-btn" bindtap="addPartner">新增合作伙伴</button>
+  </view>
+
+  <!-- 没有更多数据 -->
+  <view class="no-more" wx:if="{{!hasMore && filteredPartners.length > 0}}">
+    <text class="no-more-text">没有更多数据了</text>
+  </view>
+</view>

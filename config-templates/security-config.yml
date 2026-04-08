@@ -1,0 +1,221 @@
+# TMS系统安全配置模板
+# 包含认证、授权、跨域、文件上传等安全相关配置
+
+# Spring Security配置
+spring:
+  security:
+    # 用户认证配置
+    user:
+      name: ${SECURITY_USER_NAME:admin}
+      password: ${SECURITY_USER_PASSWORD:admin123}
+      roles: ${SECURITY_USER_ROLES:ADMIN}
+    
+    # OAuth2配置（可选）
+    oauth2:
+      client:
+        registration:
+          wechat:
+            client-id: ${WECHAT_CLIENT_ID:your-wechat-client-id}
+            client-secret: ${WECHAT_CLIENT_SECRET:your-wechat-client-secret}
+            scope: snsapi_userinfo
+            authorization-grant-type: authorization_code
+            redirect-uri: ${WECHAT_REDIRECT_URI:http://localhost:8080/login/oauth2/code/wechat}
+        provider:
+          wechat:
+            authorization-uri: https://open.weixin.qq.com/connect/oauth2/authorize
+            token-uri: https://api.weixin.qq.com/sns/oauth2/access_token
+            user-info-uri: https://api.weixin.qq.com/sns/userinfo
+
+# JWT配置
+jwt:
+  # JWT密钥配置
+  secret: ${JWT_SECRET:tms-jwt-secret-key-2024-very-long-and-secure}
+  # Token过期时间（秒）
+  expiration: ${JWT_EXPIRATION:86400}  # 24小时
+  # Token刷新时间（秒）
+  refresh-expiration: ${JWT_REFRESH_EXPIRATION:604800}  # 7天
+  # Token请求头名称
+  header: ${JWT_HEADER:Authorization}
+  # Token前缀
+  token-prefix: ${JWT_TOKEN_PREFIX:Bearer }
+  # 签发者
+  issuer: ${JWT_ISSUER:TMS-System}
+  # 受众
+  audience: ${JWT_AUDIENCE:TMS-Users}
+
+# 密码策略配置
+password:
+  # 最小长度
+  min-length: ${PASSWORD_MIN_LENGTH:6}
+  # 最大长度
+  max-length: ${PASSWORD_MAX_LENGTH:20}
+  # 是否需要特殊字符
+  require-special-char: ${PASSWORD_REQUIRE_SPECIAL:false}
+  # 是否需要数字
+  require-number: ${PASSWORD_REQUIRE_NUMBER:true}
+  # 是否需要大写字母
+  require-uppercase: ${PASSWORD_REQUIRE_UPPERCASE:false}
+  # 是否需要小写字母
+  require-lowercase: ${PASSWORD_REQUIRE_LOWERCASE:true}
+  # 密码历史记录数量
+  history-count: ${PASSWORD_HISTORY_COUNT:5}
+  # 密码过期天数
+  expire-days: ${PASSWORD_EXPIRE_DAYS:90}
+
+# 跨域配置
+cors:
+  # 允许的源
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:8080,http://localhost:9000}
+  # 允许的方法
+  allowed-methods: ${CORS_ALLOWED_METHODS:GET,POST,PUT,DELETE,OPTIONS,PATCH}
+  # 允许的头部
+  allowed-headers: ${CORS_ALLOWED_HEADERS:*}
+  # 是否允许凭证
+  allow-credentials: ${CORS_ALLOW_CREDENTIALS:true}
+  # 预检请求缓存时间
+  max-age: ${CORS_MAX_AGE:3600}
+  # 暴露的头部
+  exposed-headers: ${CORS_EXPOSED_HEADERS:Authorization,Content-Disposition}
+
+# 文件上传安全配置
+file:
+  upload:
+    # 上传路径
+    path: ${FILE_UPLOAD_PATH:/uploads/}
+    # 最大文件大小（字节）
+    max-size: ${FILE_MAX_SIZE:10485760}  # 10MB
+    # 允许的文件类型
+    allowed-types: ${FILE_ALLOWED_TYPES:jpg,jpeg,png,gif,pdf,doc,docx,xls,xlsx,txt}
+    # 禁止的文件类型
+    forbidden-types: ${FILE_FORBIDDEN_TYPES:exe,bat,sh,jsp,php,asp}
+    # 是否检查文件内容
+    check-content: ${FILE_CHECK_CONTENT:true}
+    # 病毒扫描
+    virus-scan:
+      enabled: ${VIRUS_SCAN_ENABLED:false}
+      engine: ${VIRUS_SCAN_ENGINE:clamav}
+    # 文件存储策略
+    storage:
+      type: ${FILE_STORAGE_TYPE:local}  # local, oss, s3
+      # 阿里云OSS配置
+      oss:
+        endpoint: ${OSS_ENDPOINT:}
+        access-key-id: ${OSS_ACCESS_KEY_ID:}
+        access-key-secret: ${OSS_ACCESS_KEY_SECRET:}
+        bucket-name: ${OSS_BUCKET_NAME:}
+
+# 接口限流配置
+rate-limit:
+  # 是否启用限流
+  enabled: ${RATE_LIMIT_ENABLED:true}
+  # 默认限流规则（每分钟请求次数）
+  default-limit: ${RATE_LIMIT_DEFAULT:100}
+  # 登录接口限流
+  login-limit: ${RATE_LIMIT_LOGIN:5}
+  # API接口限流
+  api-limit: ${RATE_LIMIT_API:1000}
+  # 限流时间窗口（秒）
+  window-size: ${RATE_LIMIT_WINDOW:60}
+  # 限流存储类型
+  storage-type: ${RATE_LIMIT_STORAGE:redis}  # memory, redis
+
+# 防护配置
+protection:
+  # XSS防护
+  xss:
+    enabled: ${XSS_PROTECTION_ENABLED:true}
+    # 过滤模式
+    mode: ${XSS_PROTECTION_MODE:block}  # block, sanitize
+  
+  # CSRF防护
+  csrf:
+    enabled: ${CSRF_PROTECTION_ENABLED:true}
+    # 忽略的路径
+    ignore-paths: ${CSRF_IGNORE_PATHS:/api/public/**,/actuator/**}
+  
+  # SQL注入防护
+  sql-injection:
+    enabled: ${SQL_INJECTION_PROTECTION_ENABLED:true}
+    # 检查参数
+    check-parameters: ${SQL_INJECTION_CHECK_PARAMS:true}
+    # 检查请求体
+    check-body: ${SQL_INJECTION_CHECK_BODY:true}
+  
+  # 点击劫持防护
+  clickjacking:
+    enabled: ${CLICKJACKING_PROTECTION_ENABLED:true}
+    # X-Frame-Options值
+    frame-options: ${CLICKJACKING_FRAME_OPTIONS:DENY}  # DENY, SAMEORIGIN
+
+# 会话管理配置
+session:
+  # 会话超时时间（秒）
+  timeout: ${SESSION_TIMEOUT:1800}  # 30分钟
+  # 最大并发会话数
+  max-sessions: ${SESSION_MAX_SESSIONS:1}
+  # 会话固化保护
+  fixation-protection: ${SESSION_FIXATION_PROTECTION:true}
+  # 会话存储类型
+  storage-type: ${SESSION_STORAGE_TYPE:redis}  # memory, redis, jdbc
+
+# 审计日志配置
+audit:
+  # 是否启用审计
+  enabled: ${AUDIT_ENABLED:true}
+  # 审计日志存储类型
+  storage-type: ${AUDIT_STORAGE_TYPE:database}  # database, file, elasticsearch
+  # 审计事件类型
+  events:
+    - LOGIN_SUCCESS
+    - LOGIN_FAILURE
+    - LOGOUT
+    - PASSWORD_CHANGE
+    - PERMISSION_DENIED
+    - DATA_ACCESS
+    - DATA_MODIFICATION
+    - SYSTEM_ERROR
+  # 审计日志保留天数
+  retention-days: ${AUDIT_RETENTION_DAYS:90}
+
+# 加密配置
+encryption:
+  # 数据库字段加密
+  database:
+    enabled: ${DB_ENCRYPTION_ENABLED:false}
+    algorithm: ${DB_ENCRYPTION_ALGORITHM:AES}
+    key: ${DB_ENCRYPTION_KEY:}
+  
+  # 传输加密
+  transport:
+    # 是否强制HTTPS
+    force-https: ${FORCE_HTTPS:false}
+    # SSL配置
+    ssl:
+      enabled: ${SSL_ENABLED:false}
+      key-store: ${SSL_KEY_STORE:}
+      key-store-password: ${SSL_KEY_STORE_PASSWORD:}
+      key-store-type: ${SSL_KEY_STORE_TYPE:PKCS12}
+
+# 权限配置
+permission:
+  # 权限检查模式
+  check-mode: ${PERMISSION_CHECK_MODE:annotation}  # annotation, url, both
+  # 默认权限
+  default-permissions: ${DEFAULT_PERMISSIONS:USER}
+  # 超级管理员角色
+  super-admin-role: ${SUPER_ADMIN_ROLE:SUPER_ADMIN}
+  # 权限缓存时间（秒）
+  cache-timeout: ${PERMISSION_CACHE_TIMEOUT:300}
+
+# 验证码配置
+captcha:
+  # 是否启用验证码
+  enabled: ${CAPTCHA_ENABLED:true}
+  # 验证码类型
+  type: ${CAPTCHA_TYPE:image}  # image, sms, email
+  # 验证码长度
+  length: ${CAPTCHA_LENGTH:4}
+  # 验证码过期时间（秒）
+  expire-time: ${CAPTCHA_EXPIRE_TIME:300}
+  # 验证码存储类型
+  storage-type: ${CAPTCHA_STORAGE_TYPE:redis}  # memory, redis

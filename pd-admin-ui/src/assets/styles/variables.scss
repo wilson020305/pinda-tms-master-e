@@ -1,0 +1,77 @@
+// 主题色
+$--color-primary: #409EFF;
+$--color-success: #67C23A;
+$--color-warning: #E6A23C;
+$--color-danger: #F56C6C;
+$--color-info: #909399;
+
+// 文字颜色
+$--color-text-primary: #303133;
+$--color-text-regular: #606266;
+$--color-text-secondary: #909399;
+$--color-text-placeholder: #C0C4CC;
+
+// 边框颜色
+$--border-color-base: #DCDFE6;
+$--border-color-light: #E4E7ED;
+$--border-color-lighter: #EBEEF5;
+$--border-color-extra-light: #F2F6FC;
+
+// 背景颜色
+$--background-color-base: #F5F7FA;
+$--background-color-light: #FAFAFA;
+
+// 侧边栏
+$sideBarWidth: 210px;
+$hideSideBarWidth: 54px;
+$sideBarDuration: 0.28s;
+
+// 导航栏
+$navbarHeight: 50px;
+
+// 标签页
+$tagsViewHeight: 34px;
+
+// 主要内容区域
+$appMainPadding: 20px;
+
+// 断点
+$--sm: 768px;
+$--md: 992px;
+$--lg: 1200px;
+$--xl: 1920px;
+
+// 阴影
+$--box-shadow-base: 0 2px 4px rgba(0, 0, 0, .12), 0 0 6px rgba(0, 0, 0, .04);
+$--box-shadow-dark: 0 2px 4px rgba(0, 0, 0, .12), 0 0 6px rgba(0, 0, 0, .12);
+$--box-shadow-light: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+
+// 圆角
+$--border-radius-base: 4px;
+$--border-radius-small: 2px;
+$--border-radius-round: 20px;
+$--border-radius-circle: 100%;
+
+// 字体大小
+$--font-size-extra-large: 20px;
+$--font-size-large: 18px;
+$--font-size-medium: 16px;
+$--font-size-base: 14px;
+$--font-size-small: 13px;
+$--font-size-extra-small: 12px;
+
+// 行高
+$--line-height-base: 1.5;
+$--line-height-small: 1.2;
+$--line-height-large: 1.8;
+
+// 间距
+$--spacing-base: 8px;
+$--spacing-small: 4px;
+$--spacing-large: 16px;
+$--spacing-extra-large: 24px;
+
+// 动画时长
+$--transition-duration: 0.3s;
+$--transition-duration-fast: 0.15s;
+$--transition-duration-slow: 0.4s;

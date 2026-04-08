@@ -1,0 +1,106 @@
+<!--pages/order/detail.wxml-->
+<view class="container" wx:if="{{order}}">
+  <!-- 订单状态 -->
+  <view class="status-section">
+    <view class="status-icon {{order.status}}">
+      <text wx:if="{{order.status === 'PENDING'}}">⏳</text>
+      <text wx:elif="{{order.status === 'CONFIRMED'}}">✅</text>
+      <text wx:elif="{{order.status === 'SHIPPED'}}">🚛</text>
+      <text wx:elif="{{order.status === 'DELIVERED'}}">📦</text>
+    </view>
+    <view class="status-text">{{order.statusText}}</view>
+    <view class="order-no" bindtap="copyOrderNo">
+      订单号：{{order.orderNo}}
+    </view>
+  </view>
+
+  <!-- 物流信息 -->
+  <view class="section" wx:if="{{order.trackingNo}}">
+    <view class="section-title">物流信息</view>
+    <view class="tracking-info" bindtap="copyTrackingNo">
+      <text class="tracking-label">快递单号：</text>
+      <text class="tracking-no">{{order.trackingNo}}</text>
+    </view>
+    <button class="track-btn" bindtap="viewTracking">查看物流轨迹</button>
+  </view>
+
+  <!-- 发货人信息 -->
+  <view class="section">
+    <view class="section-title">发货人信息</view>
+    <view class="contact-info">
+      <view class="contact-item">
+        <text class="contact-label">姓名：</text>
+        <text class="contact-value">{{order.senderName}}</text>
+      </view>
+      <view class="contact-item">
+        <text class="contact-label">电话：</text>
+        <text class="contact-value" bindtap="callSender">{{order.senderPhone}}</text>
+      </view>
+      <view class="contact-item">
+        <text class="contact-label">地址：</text>
+        <text class="contact-value">{{order.senderAddress}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 收货人信息 -->
+  <view class="section">
+    <view class="section-title">收货人信息</view>
+    <view class="contact-info">
+      <view class="contact-item">
+        <text class="contact-label">姓名：</text>
+        <text class="contact-value">{{order.receiverName}}</text>
+      </view>
+      <view class="contact-item">
+        <text class="contact-label">电话：</text>
+        <text class="contact-value" bindtap="callReceiver">{{order.receiverPhone}}</text>
+      </view>
+      <view class="contact-item">
+        <text class="contact-label">地址：</text>
+        <text class="contact-value">{{order.receiverAddress}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 货物信息 -->
+  <view class="section">
+    <view class="section-title">货物信息</view>
+    <view class="cargo-list">
+      <view class="cargo-item" wx:for="{{order.cargoList}}" wx:key="index">
+        <view class="cargo-name">{{item.name}}</view>
+        <view class="cargo-details">
+          <text>重量：{{item.weight}}kg</text>
+          <text>体积：{{item.volume}}m³</text>
+          <text>数量：{{item.quantity}}件</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 费用信息 -->
+  <view class="section">
+    <view class="section-title">费用信息</view>
+    <view class="price-info">
+      <view class="price-item total">
+        <text class="price-label">运费总计</text>
+        <text class="price-value">¥{{order.totalPrice}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 订单信息 -->
+  <view class="section">
+    <view class="section-title">订单信息</view>
+    <view class="order-info">
+      <view class="info-item">
+        <text class="info-label">创建时间：</text>
+        <text class="info-value">{{order.createTime}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="action-section" wx:if="{{userRole === 'CUSTOMER_MANAGER' && (order.status === 'PENDING' || order.status === 'CONFIRMED')}}">
+    <button class="action-btn primary" bindtap="updateStatus">管理订单</button>
+  </view>
+</view>

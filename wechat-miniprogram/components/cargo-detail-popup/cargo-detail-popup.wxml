@@ -1,0 +1,154 @@
+<!--components/cargo-detail-popup/cargo-detail-popup.wxml-->
+<view wx:if="{{show}}" class="popup-overlay" bindtap="cancel">
+  <view class="popup-content" catchtap="stopPropagation">
+    <view class="popup-header">
+      <text class="popup-title">货物详情</text>
+      <text class="close-btn" bindtap="cancel">✕</text>
+    </view>
+    
+    <scroll-view class="popup-body" scroll-y>
+      <view class="form-section">
+        <view class="form-item">
+          <text class="label required">货物名称</text>
+          <input 
+            class="input" 
+            placeholder="请输入货物名称"
+            value="{{formData.name}}"
+            data-field="name"
+            bindinput="onInput"
+          />
+        </view>
+        
+        <view class="form-item">
+          <text class="label">货物类型</text>
+          <picker 
+            range="{{cargoTypes}}" 
+            range-key="label"
+            value="{{selectedTypeIndex}}"
+            bindchange="onTypeChange"
+          >
+            <view class="picker-display">
+              <text>{{cargoTypes[selectedTypeIndex].icon}} {{cargoTypes[selectedTypeIndex].label}}</text>
+              <text class="arrow">▼</text>
+            </view>
+          </picker>
+        </view>
+        
+        <view class="form-row">
+          <view class="form-item half">
+            <text class="label required">重量(kg)</text>
+            <input 
+              class="input" 
+              type="digit"
+              placeholder="0.0"
+              value="{{formData.weight}}"
+              data-field="weight"
+              bindinput="onInput"
+            />
+          </view>
+          
+          <view class="form-item half">
+            <text class="label required">数量</text>
+            <input 
+              class="input" 
+              type="number"
+              placeholder="1"
+              value="{{formData.quantity}}"
+              data-field="quantity"
+              bindinput="onInput"
+            />
+          </view>
+        </view>
+        
+        <view class="form-section-title">
+          <text>尺寸信息</text>
+          <text class="section-desc">（用于计算体积）</text>
+        </view>
+        
+        <view class="form-row">
+          <view class="form-item third">
+            <text class="label">长(cm)</text>
+            <input 
+              class="input" 
+              type="digit"
+              placeholder="0"
+              value="{{formData.length}}"
+              data-field="length"
+              bindinput="onInput"
+            />
+          </view>
+          
+          <view class="form-item third">
+            <text class="label">宽(cm)</text>
+            <input 
+              class="input" 
+              type="digit"
+              placeholder="0"
+              value="{{formData.width}}"
+              data-field="width"
+              bindinput="onInput"
+            />
+          </view>
+          
+          <view class="form-item third">
+            <text class="label">高(cm)</text>
+            <input 
+              class="input" 
+              type="digit"
+              placeholder="0"
+              value="{{formData.height}}"
+              data-field="height"
+              bindinput="onInput"
+            />
+          </view>
+        </view>
+        
+        <view class="volume-display">
+          <text class="volume-label">计算体积：</text>
+          <text class="volume-value">{{formData.volume || 0}} m³</text>
+        </view>
+        
+        <view class="form-item">
+          <text class="label">货物价值(元)</text>
+          <input 
+            class="input" 
+            type="digit"
+            placeholder="请输入货物价值"
+            value="{{formData.value}}"
+            data-field="value"
+            bindinput="onInput"
+          />
+        </view>
+        
+        <view class="form-item">
+          <text class="label">特殊要求</text>
+          <textarea 
+            class="textarea" 
+            placeholder="如：易碎、防潮、轻拿轻放等"
+            value="{{formData.specialRequirements}}"
+            data-field="specialRequirements"
+            bindinput="onInput"
+            maxlength="200"
+          />
+        </view>
+        
+        <view class="form-item">
+          <text class="label">货物描述</text>
+          <textarea 
+            class="textarea" 
+            placeholder="请详细描述货物信息"
+            value="{{formData.description}}"
+            data-field="description"
+            bindinput="onInput"
+            maxlength="500"
+          />
+        </view>
+      </view>
+    </scroll-view>
+    
+    <view class="popup-footer">
+      <button class="btn btn-cancel" bindtap="cancel">取消</button>
+      <button class="btn btn-confirm" bindtap="save">保存</button>
+    </view>
+  </view>
+</view>

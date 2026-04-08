@@ -1,0 +1,1386 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>品达TMS（管理端）PRD</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card:#0f1733;
+      --card2:#0c1430;
+      --text:#e7eaf3;
+      --muted:#a9b1c7;
+      --line:rgba(255,255,255,.10);
+      --brand:#7c5cff;
+      --brand2:#22c55e;
+      --warn:#f59e0b;
+      --danger:#ef4444;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+      --radius:14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif;
+    }
+
+    html,body{height:100%;}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--text);
+      background: radial-gradient(1200px 700px at 20% 10%, rgba(124,92,255,.25), transparent 50%),
+                  radial-gradient(900px 600px at 85% 20%, rgba(34,197,94,.18), transparent 55%),
+                  radial-gradient(1000px 800px at 50% 95%, rgba(59,130,246,.12), transparent 55%),
+                  var(--bg);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    a{color:inherit; text-decoration:none;}
+    code, pre{font-family:var(--mono);}
+
+    .app{
+      display:grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      min-height:100vh;
+    }
+
+    .sidebar{
+      position:sticky;
+      top:0;
+      height:100vh;
+      padding:18px 16px;
+      border-right:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,0));
+      backdrop-filter: blur(10px);
+      overflow:auto;
+    }
+
+    .brand{
+      display:flex;
+      align-items:flex-start;
+      gap:12px;
+      padding:12px 12px;
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(124,92,255,.18), rgba(255,255,255,.03));
+      box-shadow: var(--shadow);
+    }
+    .brand .logo{
+      width:36px;
+      height:36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--brand), #3b82f6);
+      box-shadow: 0 8px 22px rgba(124,92,255,.35);
+      flex:0 0 auto;
+    }
+    .brand h1{
+      font-size:14px;
+      margin:0;
+      letter-spacing:.2px;
+      line-height:1.25;
+    }
+    .brand p{
+      margin:4px 0 0;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.35;
+    }
+
+    .toolbar{
+      display:flex;
+      gap:10px;
+      margin-top:12px;
+    }
+    .btn{
+      cursor:pointer;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color:var(--text);
+      padding:9px 10px;
+      border-radius: 12px;
+      font-size:12px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+      user-select:none;
+    }
+    .btn:hover{transform: translateY(-1px); background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.18)}
+    .btn.primary{background: rgba(124,92,255,.20); border-color: rgba(124,92,255,.35)}
+    .btn.primary:hover{background: rgba(124,92,255,.26)}
+    .btn.green{background: rgba(34,197,94,.18); border-color: rgba(34,197,94,.32)}
+
+    .toc{
+      margin-top:14px;
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.03);
+      overflow:hidden;
+    }
+    .toc .toc-title{
+      padding:12px 12px;
+      font-size:12px;
+      color:var(--muted);
+      border-bottom:1px solid var(--line);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .toc ul{
+      list-style:none;
+      margin:0;
+      padding:8px 6px 10px;
+    }
+    .toc li{margin:2px 0;}
+    .toc a{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:8px 10px;
+      border-radius: 10px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.2;
+    }
+    .toc a:hover{background: rgba(255,255,255,.05); color:var(--text)}
+    .toc a.active{background: rgba(124,92,255,.22); color:var(--text); border:1px solid rgba(124,92,255,.28)}
+    .dot{width:7px;height:7px;border-radius:99px;background: rgba(255,255,255,.25); flex:0 0 auto;}
+    .toc a.active .dot{background: var(--brand)}
+
+    .content{
+      padding:28px 26px 80px;
+      max-width: 1100px;
+    }
+
+    .hero{
+      border:1px solid var(--line);
+      border-radius: 18px;
+      padding:18px 18px;
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      box-shadow: var(--shadow);
+    }
+    .hero h2{margin:0 0 8px; font-size:22px; letter-spacing:.2px;}
+    .hero .meta{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:10px;
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:7px 10px;
+      border-radius: 999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      color:var(--muted);
+      font-size:12px;
+    }
+    .pill strong{color:var(--text); font-weight:600;}
+
+    section{
+      margin-top:18px;
+      padding:16px 16px;
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.03);
+    }
+    section h3{
+      margin:0 0 10px;
+      font-size:16px;
+      letter-spacing:.2px;
+    }
+    .muted{color:var(--muted)}
+    .grid{display:grid; grid-template-columns: 1fr 1fr; gap:12px;}
+    .card{
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(0,0,0,.12);
+      padding:12px 12px;
+    }
+    .card h4{margin:0 0 8px; font-size:13px;}
+    .kv{display:grid; grid-template-columns: 130px 1fr; gap:8px 10px; font-size:12px; color:var(--muted)}
+    .kv div:nth-child(odd){color: rgba(255,255,255,.65)}
+
+    .table{
+      width:100%;
+      border-collapse: collapse;
+      overflow:hidden;
+      border-radius: 14px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.14);
+    }
+    .table th, .table td{
+      padding:10px 10px;
+      border-bottom:1px solid var(--line);
+      vertical-align: top;
+      font-size:12px;
+      line-height:1.35;
+    }
+    .table th{color: rgba(255,255,255,.78); background: rgba(255,255,255,.04); text-align:left; font-weight:600}
+    .table tr:last-child td{border-bottom:none;}
+    .badge{display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; border:1px solid var(--line); color: var(--muted)}
+    .badge.p0{border-color: rgba(239,68,68,.35); background: rgba(239,68,68,.12); color:#ffd5d5}
+    .badge.p1{border-color: rgba(245,158,11,.35); background: rgba(245,158,11,.12); color:#ffe8c0}
+    .badge.p2{border-color: rgba(59,130,246,.35); background: rgba(59,130,246,.12); color:#d6e8ff}
+    .badge.ok{border-color: rgba(34,197,94,.35); background: rgba(34,197,94,.12); color:#c7ffe0}
+
+    .callout{
+      border:1px solid rgba(124,92,255,.30);
+      background: rgba(124,92,255,.12);
+      border-radius: var(--radius);
+      padding:12px;
+      color: rgba(255,255,255,.85);
+      font-size:12px;
+      line-height:1.4;
+    }
+    .callout strong{color: var(--text)}
+
+    .list{margin:0; padding-left:18px; color: var(--muted); font-size:12px; line-height:1.5}
+    .list li{margin:6px 0;}
+
+    .split{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:12px;
+      align-items:start;
+    }
+
+    .footer{
+      margin-top:16px;
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    @media (max-width: 980px){
+      .app{grid-template-columns: 1fr;}
+      .sidebar{position:relative; height:auto;}
+      .content{padding:18px 14px 60px;}
+      .grid{grid-template-columns: 1fr;}
+      .split{grid-template-columns: 1fr;}
+    }
+
+    @media print{
+      :root{
+        --bg:#ffffff;
+        --text:#111827;
+        --muted:#4b5563;
+        --line: rgba(17,24,39,.15);
+      }
+      body{background:#fff;}
+      .sidebar{display:none !important;}
+      .content{padding:0 !important; max-width:none;}
+      .hero, section, .card, .table{box-shadow:none !important;}
+      .hero{border-radius: 0;}
+      section{break-inside: avoid;}
+      a{color:inherit; text-decoration:none;}
+      .btn{display:none !important;}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>品达TMS 管理端 PRD</h1>
+          <p>基于仓库路由/页面/API封装与 docs 模块说明整理</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn primary" id="btnPrint" type="button">导出 PDF</button>
+        <button class="btn" id="btnTop" type="button">回到顶部</button>
+      </div>
+
+      <nav class="toc" aria-label="目录">
+        <div class="toc-title">
+          <span>目录</span>
+          <span class="muted" style="font-size:11px">可打印</span>
+        </div>
+        <ul id="tocList">
+          <li><a href="#s0"><span class="dot"></span>0. 封面与概览</a></li>
+          <li><a href="#s1"><span class="dot"></span>1. 文档信息</a></li>
+          <li><a href="#s2"><span class="dot"></span>2. 修订记录</a></li>
+          <li><a href="#s3"><span class="dot"></span>3. 术语与缩写</a></li>
+          <li><a href="#s4"><span class="dot"></span>4. 背景与目标</a></li>
+          <li><a href="#s5"><span class="dot"></span>5. 用户与角色</a></li>
+          <li><a href="#s6"><span class="dot"></span>6. 范围与边界</a></li>
+          <li><a href="#s7"><span class="dot"></span>7. 信息架构与导航</a></li>
+          <li><a href="#s8"><span class="dot"></span>8. 业务流程与状态机</a></li>
+          <li><a href="#s9"><span class="dot"></span>9. 功能需求（编号化）</a></li>
+          <li><a href="#s10"><span class="dot"></span>10. 接口与数据口径</a></li>
+          <li><a href="#s11"><span class="dot"></span>11. 权限与安全</a></li>
+          <li><a href="#s12"><span class="dot"></span>12. 非功能需求</a></li>
+          <li><a href="#s13"><span class="dot"></span>13. 测试策略与验收</a></li>
+          <li><a href="#s14"><span class="dot"></span>14. 里程碑、风险与待确认</a></li>
+          <li><a href="#s15"><span class="dot"></span>15. 埋点与日志</a></li>
+          <li><a href="#s16"><span class="dot"></span>16. 发布与回滚计划</a></li>
+        </ul>
+      </nav>
+
+      <div class="footer">
+        <div>建议：浏览器打开后点击“导出 PDF”，选择 A4 纵向。</div>
+      </div>
+    </aside>
+
+    <main class="content" id="top">
+      <div class="hero" id="s0">
+        <h2>品达TMS（后台管理端）产品需求文档（PRD）</h2>
+        <div class="muted" style="font-size:13px;line-height:1.5">
+          本 PRD 聚焦 <strong>pd-admin-ui</strong>（Vue2 + Element UI）提供的管理端能力，并结合仓库内 <strong>docs/*</strong> 的模块说明与 <strong>src/api、src/utils/request</strong> 的接口约定，形成可投递/可评审的需求文档。
+        </div>
+        <div class="meta">
+          <span class="pill"><strong>前端</strong>Vue 2.6 + Element UI</span>
+          <span class="pill"><strong>默认后端</strong>http://localhost:8191/tms-api</span>
+          <span class="pill"><strong>鉴权</strong>Authorization: Bearer &lt;token&gt;</span>
+          <span class="pill"><strong>导出</strong>支持浏览器打印为 PDF</span>
+        </div>
+      </div>
+
+      <section id="s1">
+        <h3>1. 文档信息</h3>
+        <div class="grid">
+          <div class="card">
+            <h4>1.1 基本信息</h4>
+            <div class="kv">
+              <div>文档名称</div><div>品达TMS（管理端）PRD</div>
+              <div>产品范围</div><div>Web 管理端（pd-admin-ui）</div>
+              <div>面向对象</div><div>产品/研发/测试/运营/面试评审</div>
+              <div>文档状态</div><div><span class="badge p1">草案</span>（可按需要改为：评审中 / 已确认 / 已归档）</div>
+              <div>版本号</div><div>V1.0</div>
+              <div>作者</div><div>（填写你的姓名）</div>
+              <div>创建日期</div><div>2026-01-07</div>
+              <div>评审人</div><div>（可填：产品负责人/研发负责人/测试负责人）</div>
+            </div>
+          </div>
+          <div class="card">
+            <h4>1.2 相关资料与入口</h4>
+            <ul class="list">
+              <li>前端：<span style="font-family:var(--mono)">pd-admin-ui/</span>（Vue2 + Element UI）</li>
+              <li>接口清单：<span style="font-family:var(--mono)">docs/接口清单_v1.md</span></li>
+              <li>模块说明：<span style="font-family:var(--mono)">docs/pd-admin-ui-views-*.md</span></li>
+              <li>默认后端聚合入口：<span style="font-family:var(--mono)">http://localhost:8191/tms-api</span></li>
+              <li>网关（参考）：<span style="font-family:var(--mono)">http://localhost:8760/api/gate</span></li>
+            </ul>
+            <div class="callout" style="margin-top:12px">
+              <strong>说明：</strong>本 PRD 属于“可交付的工作型文档”，强调：目标、范围、详细需求、验收标准、接口口径、权限矩阵、风险与发布。
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="s2">
+        <h3>2. 修订记录</h3>
+        <div style="overflow:auto">
+          <table class="table" aria-label="修订记录">
+            <thead>
+              <tr>
+                <th style="width:110px">版本</th>
+                <th style="width:120px">日期</th>
+                <th style="width:140px">作者</th>
+                <th>变更内容</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>V1.0</td>
+                <td>2026-01-07</td>
+                <td>（填写）</td>
+                <td>初版：基于代码与 docs 文档梳理模块、路由、接口约定，并补齐标准 PRD 章节结构。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="s3">
+        <h3>3. 术语与缩写</h3>
+        <div style="overflow:auto">
+          <table class="table" aria-label="术语表">
+            <thead>
+              <tr>
+                <th style="width:160px">术语</th>
+                <th style="width:180px">英文/缩写</th>
+                <th>说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>运输管理系统</td><td>TMS</td><td>Transportation Management System，用于管理订单、运输、运单、费用等。</td></tr>
+              <tr><td>订单</td><td>Order</td><td>客户发货需求的业务单据；后续可生成调度/运单。</td></tr>
+              <tr><td>调度</td><td>Dispatch</td><td>为订单分配司机/车辆/线路等资源并形成执行计划。</td></tr>
+              <tr><td>运单</td><td>Waybill</td><td>承运执行单据，可用于打印面单、跟踪运输状态。</td></tr>
+              <tr><td>应付账款</td><td>Payable</td><td>面向合作伙伴/承运方的待付款记录。</td></tr>
+              <tr><td>审批</td><td>Approval</td><td>付款/业务操作需要的审批流转，含通过/拒绝/撤回等。</td></tr>
+              <tr><td>权限点</td><td>Permission</td><td>按钮/接口级别授权，例如：order:create、payable:approve。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="s4">
+        <h3>4. 背景与目标</h3>
+        <div class="split">
+          <div>
+            <div class="card">
+              <h4>4.1 背景</h4>
+              <div class="muted" style="font-size:12px;line-height:1.55">
+                品达TMS 是物流运输管理系统。管理端（pd-admin-ui）承担订单、客户、合作伙伴、货物主数据、调度、运单打印、计费/对账/应付、报表、系统/权限等日常运营工作。
+              </div>
+            </div>
+            <div class="card" style="margin-top:12px">
+              <h4>4.2 本期目标（MVP）</h4>
+              <ul class="list">
+                <li>提供可用的管理端工作台：模块可进入、列表可查询、关键动作可闭环（新增/编辑/删除/导出/审批等）。</li>
+                <li>统一接口口径与鉴权方式，减少前端“多格式兼容”的负担。</li>
+                <li>提供可打印的运单面单、并支持订单到运单/调度的关联跳转。</li>
+                <li>对“已实现/未实现/占位”能力明确标注，给出迭代计划。</li>
+              </ul>
+            </div>
+          </div>
+          <div>
+            <div class="card">
+              <h4>4.3 成功指标（建议）</h4>
+              <ul class="list">
+                <li>核心任务成功率：创建订单/调度分配/运单打印的成功率 ≥ 99%。</li>
+                <li>关键页面 P95 响应时间：列表查询 P95 ≤ 1.5s（本地/测试环境除外）。</li>
+                <li>业务数据一致性：订单状态与调度/运单状态映射一致，前端无需多套兜底。</li>
+              </ul>
+            </div>
+            <div class="callout" style="margin-top:12px">
+              <strong>范围说明：</strong>本 PRD 以实际代码为依据。
+              已发现部分页面存在“静态示例数据/空文件/仅本地更新未调 API”等现象，会在各模块中以“现状 & 缺口”方式标注。
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="s5">
+        <h3>5. 用户与角色</h3>
+        <div class="grid">
+          <div class="card">
+            <h4>5.1 典型用户</h4>
+            <div class="kv">
+              <div>运营/客服</div><div>录入与维护订单、客户信息，查询状态，打印面单。</div>
+              <div>调度员</div><div>分配司机/车辆，跟踪在途状态，处理异常。</div>
+              <div>财务</div><div>对账、应付账款、付款审批，查看费用与结算数据。</div>
+              <div>管理员</div><div>用户/角色/权限、菜单配置、系统参数。</div>
+            </div>
+          </div>
+          <div class="card">
+            <h4>5.2 角色权限（代码现状）</h4>
+            <div class="muted" style="font-size:12px;line-height:1.55">
+              代码中存在两条路径：
+              <ul class="list">
+                <li>Authority 服务提供菜单路由：<span style="font-family:var(--mono)">GET /authority/menu/router</span></li>
+                <li>当前管理端为了保证菜单展示，Vuex（account 模块）内置了 <span style="font-family:var(--mono)">tempRoutes</span> 与默认权限 <span style="font-family:var(--mono)">DEFAULT_PERMISSIONS</span></li>
+              </ul>
+              建议在可联调环境中切回后端路由与权限，前端仅做展示与按钮级别的 <span style="font-family:var(--mono)">v-hasPermission</span> 控制。
+            </div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <h4>5.3 核心使用场景</h4>
+          <ul class="list">
+            <li><strong>运营</strong>：创建订单 → 修改订单信息 → 导出订单数据 → 查询订单状态。</li>
+            <li><strong>调度</strong>：查看可调度订单 → 分配司机/车辆 → 更新调度状态 → 查看运单/打印面单。</li>
+            <li><strong>财务</strong>：查询应付记录 → 发起付款审批 → 审批通过/拒绝 → 对账查询。</li>
+            <li><strong>管理员</strong>：配置角色与权限 → 分配用户角色 → 维护组织/菜单（以 Authority 服务为准）。</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="s6">
+        <h3>6. 范围与边界</h3>
+        <div class="grid">
+          <div class="card">
+            <h4>6.1 本期包含</h4>
+            <ul class="list">
+              <li>订单管理：列表/创建/详情/分配/导出/状态流转（以现有页面为基准）。</li>
+              <li>客户管理：列表/新增/编辑/详情（部分接口为模拟/部分字段未完全提交）。</li>
+              <li>运输管理：调度管理（已接入接口）、在途跟踪与地理围栏（存在静态数据/占位）。</li>
+              <li>运单管理：列表查询与打印面单（Print 页面使用 window.print）。</li>
+              <li>合作伙伴：列表/新增/编辑/详情，详情含合同/KPI/资质申请等扩展。</li>
+              <li>货物主数据：CRUD + 分类树 + 导入导出（导入 URL 存在硬编码需要统一）。</li>
+              <li>地点管理：列表 + 地图/选点 + CRUD + 附近地点（导入导出为占位）。</li>
+              <li>计费/结算：应付与审批、对账查询、费用计算演示（演示为纯前端）。</li>
+              <li>报表：绩效报表、自定义报表入口。</li>
+              <li>系统管理：用户/角色/权限基础 CRUD（部分编辑/删除未落地）。</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h4>6.2 本期不包含（边界）</h4>
+            <ul class="list">
+              <li>小程序端体验与接口（仓库虽含 wechat-miniprogram，但本 PRD 不覆盖）。</li>
+              <li>地图 SDK 的正式引入与轨迹实时渲染（当前多为占位/静态数据）。</li>
+              <li>复杂多租户 SaaS 全链路（虽有 tenant 相关存储，但本期只描述管理端表现）。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <h4>6.3 假设与依赖</h4>
+          <ul class="list">
+            <li>后端统一鉴权：JWT Bearer Token；权限点与菜单路由由 Authority 服务提供。</li>
+            <li>分页参数遵循 current/size（多数服务）；返回结构需逐步统一（减少前端兼容分支）。</li>
+            <li>开发环境通过 vue.config.js proxy 访问各微服务；生产环境通过 Nginx/网关统一转发。</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="s7">
+        <h3>7. 信息架构与导航</h3>
+        <div class="muted" style="font-size:12px;line-height:1.55">
+          管理端路由在 <span style="font-family:var(--mono)">pd-admin-ui/src/router/index.js</span> 中为静态 constRouter（并带登录拦截）。以下为核心菜单结构（节选，按模块对齐 PRD）。
+        </div>
+        <div style="margin-top:10px; overflow:auto">
+          <table class="table" aria-label="路由表">
+            <thead>
+              <tr>
+                <th style="width:160px">模块</th>
+                <th style="width:220px">路由</th>
+                <th>页面（views）</th>
+                <th style="width:180px">备注</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>订单管理</td>
+                <td><span style="font-family:var(--mono)">/order/*</span></td>
+                <td>order/index, CreateOrder, OrderDetail, OrderTracking</td>
+                <td><span class="badge p1">部分页面含静态/占位</span></td>
+              </tr>
+              <tr>
+                <td>客户管理</td>
+                <td><span style="font-family:var(--mono)">/customer/*</span></td>
+                <td>CustomerList, CustomerAdd, CustomerEdit, CustomerView</td>
+                <td><span class="badge p1">存在空文件</span></td>
+              </tr>
+              <tr>
+                <td>运输管理</td>
+                <td><span style="font-family:var(--mono)">/transport/*</span></td>
+                <td>Dispatch, Tracking, Geofence</td>
+                <td><span class="badge p1">跟踪/围栏缺接口闭环</span></td>
+              </tr>
+              <tr>
+                <td>运单管理</td>
+                <td><span style="font-family:var(--mono)">/waybill/*</span></td>
+                <td>waybill/Index, waybill/Print</td>
+                <td><span class="badge ok">打印已实现</span></td>
+              </tr>
+              <tr>
+                <td>合作伙伴</td>
+                <td><span style="font-family:var(--mono)">/partner/*</span></td>
+                <td>PartnerList, PartnerAdd, PartnerEdit, PartnerView</td>
+                <td><span class="badge ok">功能最完整</span></td>
+              </tr>
+              <tr>
+                <td>货物主数据</td>
+                <td><span style="font-family:var(--mono)">/cargo/*</span></td>
+                <td>CargoList, CargoCategoryList, CargoAdd, CargoEdit, CargoView</td>
+                <td><span class="badge ok">含导入导出</span></td>
+              </tr>
+              <tr>
+                <td>计费管理</td>
+                <td><span style="font-family:var(--mono)">/billing/*</span></td>
+                <td>PayableList, PayableApprovalList, Reconciliation, Calculation</td>
+                <td><span class="badge p2">Calculation 为演示</span></td>
+              </tr>
+              <tr>
+                <td>报表管理</td>
+                <td><span style="font-family:var(--mono)">/report/*</span></td>
+                <td>Performance, Custom</td>
+                <td><span class="badge p2">建议补指标口径</span></td>
+              </tr>
+              <tr>
+                <td>系统管理</td>
+                <td><span style="font-family:var(--mono)">/system/*</span></td>
+                <td>UserManagement, RoleManagement, PermissionManagement</td>
+                <td><span class="badge p1">编辑/删除未完整</span></td>
+              </tr>
+              <tr>
+                <td>权限管理（pinda）</td>
+                <td><span style="font-family:var(--mono)">/auth/*</span></td>
+                <td>pinda/auth/*</td>
+                <td><span class="badge p2">用于权限概览/分配</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="s8">
+        <h3>8. 业务流程与状态机</h3>
+        <div class="grid">
+          <div class="card">
+            <h4>8.1 订单 → 调度 → 运单打印</h4>
+            <ol class="list">
+              <li>运营创建订单（/order/create 或订单页弹窗创建）。</li>
+              <li>调度在“调度管理”选择可调度订单与可用司机/车辆，创建调度记录。</li>
+              <li>运单列表中查询订单对应运单（或从调度页跳转），进入打印页打印面单。</li>
+            </ol>
+          </div>
+          <div class="card">
+            <h4>8.2 应付账款 → 发起审批 → 审批通过/拒绝</h4>
+            <ol class="list">
+              <li>财务在应付列表筛选记录，多选后发起审批，填写标题/备注/期望付款日。</li>
+              <li>审批列表中审批人查看详情，在满足“待审批 & 审批人匹配”条件下可通过/拒绝。</li>
+              <li>审批结果回写后刷新列表；后端需校验越权。</li>
+            </ol>
+          </div>
+        </div>
+        <div class="callout" style="margin-top:12px">
+          <strong>流程图建议：</strong>若用于正式评审，可用 BPMN/泳道图补齐：角色（运营/调度/司机/财务）与状态机（订单状态、调度状态、运单状态、审批状态）的映射关系。
+        </div>
+        <div class="card" style="margin-top:12px">
+          <h4>8.3 状态机（口径占位，需与后端枚举对齐）</h4>
+          <div style="overflow:auto">
+            <table class="table" aria-label="状态机">
+              <thead>
+                <tr>
+                  <th style="width:160px">对象</th>
+                  <th style="width:260px">状态（示例）</th>
+                  <th>说明</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>订单 Order</td>
+                  <td>待确认 → 待调度 → 运输中 → 已签收 / 已取消</td>
+                  <td>前端存在状态字段展示与按钮可用性判断，需统一后端枚举与流转规则。</td>
+                </tr>
+                <tr>
+                  <td>调度 Dispatch</td>
+                  <td>待分配 → 已分配 → 执行中 → 已完成 / 异常</td>
+                  <td>调度状态决定在途跟踪与运单生成时机。</td>
+                </tr>
+                <tr>
+                  <td>运单 Waybill</td>
+                  <td>已创建 → 已打印 → 运输中 → 已签收</td>
+                  <td>Print 页面依赖运单详情；建议补充独立详情页与异常处理。</td>
+                </tr>
+                <tr>
+                  <td>审批 Approval</td>
+                  <td>PENDING/APPROVED/REJECTED（或 1/2/3）</td>
+                  <td>前端兼容字符串与数值状态；后端需明确单一口径并提供字典。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="s9">
+        <h3>9. 功能需求（编号化）</h3>
+        <div class="muted" style="font-size:12px;line-height:1.55">
+          按实际工作 PRD 要求，本章以“需求编号 + 说明 + 验收标准”的方式输出。
+          编号规则建议：<span style="font-family:var(--mono)">TMS-ADM-{模块}-{序号}</span>；优先级：P0=必须可用，P1=重要增强，P2=体验与扩展。
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4>9.1 需求清单总览（建议用于评审追踪）</h4>
+          <div style="overflow:auto">
+            <table class="table" aria-label="需求清单总览">
+              <thead>
+                <tr>
+                  <th style="width:170px">需求编号</th>
+                  <th style="width:180px">模块</th>
+                  <th>需求标题</th>
+                  <th style="width:120px">优先级</th>
+                  <th style="width:160px">验收口径（摘要）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><span style="font-family:var(--mono)">TMS-ADM-AUTH-001</span></td><td>登录/权限</td><td>登录与 Token 鉴权</td><td><span class="badge p0">P0</span></td><td>登录成功后所有请求携带 Bearer token</td></tr>
+                <tr><td><span style="font-family:var(--mono)">TMS-ADM-ORD-001</span></td><td>订单</td><td>订单列表查询与分页</td><td><span class="badge p0">P0</span></td><td>可筛选/分页/查看详情</td></tr>
+                <tr><td><span style="font-family:var(--mono)">TMS-ADM-DSP-001</span></td><td>调度</td><td>创建调度（分配司机/车辆）</td><td><span class="badge p0">P0</span></td><td>创建成功且列表可刷新验证</td></tr>
+                <tr><td><span style="font-family:var(--mono)">TMS-ADM-WBL-001</span></td><td>运单</td><td>运单打印面单</td><td><span class="badge p0">P0</span></td><td>能获取详情并打印输出</td></tr>
+                <tr><td><span style="font-family:var(--mono)">TMS-ADM-PAY-001</span></td><td>应付</td><td>发起付款审批</td><td><span class="badge p0">P0</span></td><td>提交成功，审批列表可见</td></tr>
+                <tr><td><span style="font-family:var(--mono)">TMS-ADM-PAY-002</span></td><td>审批</td><td>审批通过/拒绝</td><td><span class="badge p0">P0</span></td><td>状态回写并刷新</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4>9.2 核心链路需求明细（可直接用于评审/排期/联调）</h4>
+          <div class="muted" style="font-size:12px;line-height:1.55">
+            说明：以下需求以“管理端可闭环”为标准撰写；接口路径以当前前端与开发代理配置为依据，实际以后端 Swagger/网关为准。
+          </div>
+          <div style="overflow:auto; margin-top:10px">
+            <table class="table" aria-label="核心链路需求明细">
+              <thead>
+                <tr>
+                  <th style="width:170px">需求编号</th>
+                  <th style="width:150px">模块</th>
+                  <th style="width:220px">用户故事</th>
+                  <th>规则/交互要点</th>
+                  <th style="width:260px">验收标准（DoD）</th>
+                  <th style="width:110px">优先级</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span style="font-family:var(--mono)">TMS-ADM-AUTH-001</span></td>
+                  <td>登录/权限</td>
+                  <td>作为任意角色，我希望登录后进入系统并看到我有权限的菜单。</td>
+                  <td>
+                    1) 登录页提交账号/密码；
+                    2) 登录成功后保存 token；
+                    3) 路由守卫拦截未登录访问；
+                    4) 菜单优先使用后端 router（不可用时使用临时 routes）。
+                  </td>
+                  <td>
+                    1) 登录成功后请求头携带 <span style="font-family:var(--mono)">Authorization: Bearer &lt;token&gt;</span>；
+                    2) 未登录访问非白名单路由会跳转 /login；
+                    3) 刷新页面后登录态仍有效；
+                    4) 401 时出现重新登录提示。
+                  </td>
+                  <td><span class="badge p0">P0</span></td>
+                </tr>
+                <tr>
+                  <td><span style="font-family:var(--mono)">TMS-ADM-ORD-001</span></td>
+                  <td>订单</td>
+                  <td>作为运营，我希望按条件查询订单并查看详情。</td>
+                  <td>
+                    1) 支持订单号/客户/状态/日期等筛选；
+                    2) 支持分页 current/size；
+                    3) 列表行支持进入详情；
+                    4) 空结果展示空态。
+                  </td>
+                  <td>
+                    1) 输入筛选条件点击查询，列表正确刷新；
+                    2) 切换页码/页大小后返回正确数据；
+                    3) 点击“订单详情”可进入详情页并展示关键信息；
+                    4) 接口失败显示错误提示，不展示假数据。
+                  </td>
+                  <td><span class="badge p0">P0</span></td>
+                </tr>
+                <tr>
+                  <td><span style="font-family:var(--mono)">TMS-ADM-DSP-001</span></td>
+                  <td>调度</td>
+                  <td>作为调度员，我希望为订单分配司机/车辆并生成调度记录。</td>
+                  <td>
+                    1) 选择可调度订单；
+                    2) 选择司机与车辆；
+                    3) 提交创建调度；
+                    4) 创建成功后刷新调度列表。
+                  </td>
+                  <td>
+                    1) 缺少必选项时不可提交或提示缺失；
+                    2) 创建成功后列表出现新调度记录；
+                    3) 调度记录至少展示：订单、司机、车辆、状态（4项）。
+                  </td>
+                  <td><span class="badge p0">P0</span></td>
+                </tr>
+                <tr>
+                  <td><span style="font-family:var(--mono)">TMS-ADM-WBL-001</span></td>
+                  <td>运单</td>
+                  <td>作为运营/调度，我希望打印运单面单用于交付。</td>
+                  <td>
+                    1) 运单列表可筛选；
+                    2) 打印页基于运单ID拉取详情；
+                    3) 点击打印触发浏览器打印；
+                    4) 模板包含发/收货信息、货物摘要、运单/订单标识。
+                  </td>
+                  <td>
+                    1) 进入 <span style="font-family:var(--mono)">/waybill/print/:id</span> 可展示详情；
+                    2) 点击“打印”打开浏览器打印对话框；
+                    3) 打印输出不溢出/错位；
+                    4) 详情接口失败时页面提示错误。
+                  </td>
+                  <td><span class="badge p0">P0</span></td>
+                </tr>
+                <tr>
+                  <td><span style="font-family:var(--mono)">TMS-ADM-PAY-001</span></td>
+                  <td>应付/审批</td>
+                  <td>作为财务，我希望对选中的应付记录发起付款审批。</td>
+                  <td>
+                    1) 列表多选应付记录；
+                    2) 发起审批填写标题/备注/期望付款日；
+                    3) 提交后审批列表可见。
+                  </td>
+                  <td>
+                    1) 未选择记录时按钮禁用或提示；
+                    2) 提交成功提示；
+                    3) 刷新审批列表可看到新审批单。
+                  </td>
+                  <td><span class="badge p0">P0</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4>9.3 模块需求概览（补充说明）</h4>
+          <div class="muted" style="font-size:12px;line-height:1.55">
+            为避免文档过长，除核心链路外，其余模块以“概览 + 缺口 + 建议”表达。
+            若面试需要更强的“落地感”，建议将客户/货物/合作伙伴也补充为 3-5 条编号需求并配验收标准。
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4>9.4 订单管理（/order）</h4>
+          <table class="table">
+            <thead>
+              <tr>
+                <th style="width:140px">条目</th>
+                <th>内容</th>
+                <th style="width:120px">优先级</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>目标</td><td>支撑订单从创建到分配/跟踪的管理端闭环。</td><td><span class="badge p0">P0</span></td></tr>
+              <tr><td>关键页面</td><td>订单列表（index.vue）、创建订单（CreateOrder.vue）、订单详情（OrderDetail.vue）、订单轨迹（OrderTracking.vue）。</td><td><span class="badge p0">P0</span></td></tr>
+              <tr><td>关键能力</td><td>查询/筛选/分页；批量操作（分配/删除/导出）；状态流转；查看详情；进入轨迹。</td><td><span class="badge p0">P0</span></td></tr>
+              <tr><td>现状&缺口</td><td>存在 index.vue 与 OrderList.vue 功能重叠；OrderTracking 目前为静态示例；OrderAnalytics 为空文件（需清理或实现）。</td><td><span class="badge p1">P1</span></td></tr>
+              <tr><td>建议</td><td>抽出统一 OrderApi 响应规范；将巨型页面拆分组件；轨迹页面对接位置服务后端接口。</td><td><span class="badge p1">P1</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4>9.5 客户管理（/customer）</h4>
+          <table class="table">
+            <thead><tr><th style="width:140px">条目</th><th>内容</th><th style="width:120px">优先级</th></tr></thead>
+            <tbody>
+              <tr><td>目标</td><td>维护客户档案，支撑订单创建时选择/查询客户。</td><td><span class="badge p0">P0</span></td></tr>
+              <tr><td>关键能力</td><td>列表查询/分页；新增/编辑/详情；导出（可选）；删除（需接口）。</td><td><span class="badge p0">P0</span></td></tr>
+              <tr><td>现状&缺口</td><td>CustomerView.vue 为空；部分删除/导出为模拟；新增提交字段与表单字段不一致，需与后端 DTO 对齐。</td><td><span class="badge p1">P1</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4>9.6 运输管理（/transport）</h4>
+          <table class="table">
+            <thead><tr><th style="width:140px">条目</th><th>内容</th><th style="width:120px">优先级</th></tr></thead>
+            <tbody>
+              <tr><td>调度管理</td><td>查询调度列表；分配司机/车辆；查看调度详情；编辑调度（需走 updateDispatch）。</td><td><span class="badge p0">P0</span></td></tr>
+              <tr><td>在途跟踪</td><td>展示在途订单/车辆位置；查看轨迹；通知/提醒（可接短信/消息）。</td><td><span class="badge p1">P1</span></td></tr>
+              <tr><td>地理围栏</td><td>围栏列表；新增围栏（已有）；编辑/删除围栏；地图展示。</td><td><span class="badge p1">P1</span></td></tr>
+              <tr><td>现状&缺口</td><td>Tracking 页面静态；Geofence 除 create 外多为占位；Dispatch 编辑仅更新本地数组。</td><td><span class="badge p1">P1</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4>9.7 运单管理（/waybill）</h4>
+          <table class="table">
+            <thead><tr><th style="width:140px">条目</th><th>内容</th><th style="width:120px">优先级</th></tr></thead>
+            <tbody>
+              <tr><td>列表查询</td><td>按运单ID/订单ID/状态/调度状态筛选，分页展示。</td><td><span class="badge p0">P0</span></td></tr>
+              <tr><td>打印面单</td><td>根据运单ID获取详情并打印；打印排版适配标签尺寸（Print.vue 使用 window.print）。</td><td><span class="badge p0">P0</span></td></tr>
+              <tr><td>缺口</td><td>缺少独立运单详情页；接口失败时缺少明确错误提示；可扩展二维码/条码。</td><td><span class="badge p1">P1</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4>9.8 合作伙伴（/partner）</h4>
+          <table class="table">
+            <thead><tr><th style="width:140px">条目</th><th>内容</th><th style="width:120px">优先级</th></tr></thead>
+            <tbody>
+              <tr><td>列表</td><td>查询、分页、查看/编辑/删除、导出 Excel。</td><td><span class="badge p0">P0</span></td></tr>
+              <tr><td>详情扩展</td><td>合同/KPI/资质申请等 Tab，支持新增/编辑/删除/审批（视接口而定）。</td><td><span class="badge p1">P1</span></td></tr>
+              <tr><td>缺口</td><td>扩展 Tab 的分页与查询条件不完整；接口解析逻辑分散建议统一封装。</td><td><span class="badge p1">P1</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4>9.9 货物主数据（/cargo）</h4>
+          <table class="table">
+            <thead><tr><th style="width:140px">条目</th><th>内容</th><th style="width:120px">优先级</th></tr></thead>
+            <tbody>
+              <tr><td>主数据 CRUD</td><td>列表筛选分页；新增/编辑/详情；删除。</td><td><span class="badge p0">P0</span></td></tr>
+              <tr><td>导入/导出</td><td>导出 Excel；导入文件校验与上传。</td><td><span class="badge p0">P0</span></td></tr>
+              <tr><td>分类管理</td><td>分类树新增/编辑/删除，支撑级联选择。</td><td><span class="badge p1">P1</span></td></tr>
+              <tr><td>缺口</td><td>导入接口 URL 存在硬编码；大量响应兼容与调试日志应下沉到 api 层。</td><td><span class="badge p1">P1</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4>9.10 地点管理（/location）</h4>
+          <table class="table">
+            <thead><tr><th style="width:140px">条目</th><th>内容</th><th style="width:120px">优先级</th></tr></thead>
+            <tbody>
+              <tr><td>列表与筛选</td><td>名称/类型/省市/状态过滤；分页展示；查看/编辑/删除。</td><td><span class="badge p0">P0</span></td></tr>
+              <tr><td>地图能力</td><td>地图视图展示地点；地图选点回填经纬度；附近地点检索。</td><td><span class="badge p1">P1</span></td></tr>
+              <tr><td>缺口</td><td>批量导入/导出按钮为占位；省市筛选为文本输入，建议改级联。</td><td><span class="badge p2">P2</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4>9.11 计费/结算（/billing）</h4>
+          <table class="table">
+            <thead><tr><th style="width:140px">条目</th><th>内容</th><th style="width:120px">优先级</th></tr></thead>
+            <tbody>
+              <tr><td>应付管理</td><td>查询、发起审批、金额展示与状态流转。</td><td><span class="badge p0">P0</span></td></tr>
+              <tr><td>付款审批</td><td>列表+详情抽屉；通过/拒绝；按钮启用条件（待审批&审批人匹配）。</td><td><span class="badge p0">P0</span></td></tr>
+              <tr><td>对账管理</td><td>查询、展示对账记录；后续补详情/差异/导出。</td><td><span class="badge p1">P1</span></td></tr>
+              <tr><td>费用计算</td><td>报价演示页面（纯前端公式），后续对接费率/计费服务。</td><td><span class="badge p2">P2</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4>9.12 报表（/report）</h4>
+          <ul class="list">
+            <li><span class="badge p1">P1</span> 绩效报表：至少提供查询条件、指标口径说明、导出能力。</li>
+            <li><span class="badge p2">P2</span> 自定义报表：可作为二期能力，需定义字段字典、权限、保存/共享等。</li>
+          </ul>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4>9.13 系统管理（/system）与 权限管理（/auth）</h4>
+          <table class="table">
+            <thead><tr><th style="width:140px">模块</th><th>需求要点</th><th style="width:120px">优先级</th></tr></thead>
+            <tbody>
+              <tr><td>用户管理</td><td>列表分页/搜索；新增/编辑/禁用；默认密码与组织机构不应硬编码。</td><td><span class="badge p0">P0</span></td></tr>
+              <tr><td>角色管理</td><td>角色 CRUD；角色-权限分配；权限树应来自真实菜单/权限点。</td><td><span class="badge p0">P0</span></td></tr>
+              <tr><td>权限管理</td><td>权限点 CRUD；与路由/菜单联动；支持类型/模块字典化。</td><td><span class="badge p1">P1</span></td></tr>
+              <tr><td>现状&缺口</td><td>多个页面在接口失败时 fallback 到前端假数据；编辑/删除部分仅提示未对接。</td><td><span class="badge p1">P1</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="s10">
+        <h3>10. 接口与数据口径</h3>
+        <div class="grid">
+          <div class="card">
+            <h4>10.1 基础请求约定（来自 request.js）</h4>
+            <ul class="list">
+              <li>默认 baseURL：<span style="font-family:var(--mono)">http://localhost:8191/tms-api</span>（可通过环境变量覆盖）。</li>
+              <li>鉴权：请求头 <span style="font-family:var(--mono)">Authorization: Bearer &lt;token&gt;</span></li>
+              <li>成功判定兼容：<span style="font-family:var(--mono)">code===200</span>、<span style="font-family:var(--mono)">code===0</span>、或 <span style="font-family:var(--mono)">success===true</span></li>
+              <li>对 431（请求头过大）有自动清理存储策略；建议从根因治理 token 与 localStorage 膨胀。</li>
+              <li>GET 参数会被序列化到 url query；请求体会过滤 null/undefined 字段。</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h4>10.2 开发代理（来自 vue.config.js）</h4>
+            <div class="muted" style="font-size:12px;line-height:1.55">
+              开发环境将 <span style="font-family:var(--mono)">/api</span> 代理到聚合服务（8191），并对部分业务域做精确代理：
+              <ul class="list">
+                <li>/api/order → 8187 /oms-api/order</li>
+                <li>/api/cargo → 8201 /cargo-api/cargo</li>
+                <li>/api/partner → 8095 /partner-api/partner</li>
+                <li>/api/reconciliation → 8208 /reconciliation-api/reconciliation</li>
+                <li>/api/payable → 8213 /payable-api/payable</li>
+                <li>/api/gate → 8760 /api/gate（网关辅助接口）</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4>10.3 关键接口（示例清单）</h4>
+          <div class="muted" style="font-size:12px;line-height:1.55">
+            以下为管理端显式引用的部分接口（以 src/api/*.js 与 docs/接口清单_v1.md 为依据）。实际后端接口以 Swagger 为准。
+          </div>
+          <div style="margin-top:10px; overflow:auto">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th style="width:150px">领域</th>
+                  <th style="width:300px">接口</th>
+                  <th>用途</th>
+                  <th style="width:120px">备注</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>登录/菜单</td>
+                  <td><span style="font-family:var(--mono)">POST /authority/anno/login</span><br/><span style="font-family:var(--mono)">GET /authority/menu/router</span></td>
+                  <td>获取 token、获取菜单路由树</td>
+                  <td><span class="badge p0">P0</span></td>
+                </tr>
+                <tr>
+                  <td>订单</td>
+                  <td><span style="font-family:var(--mono)">/api/order/**</span></td>
+                  <td>订单列表/创建/更新/分配/导出（由 Order 页面调用）</td>
+                  <td><span class="badge p0">P0</span></td>
+                </tr>
+                <tr>
+                  <td>运单</td>
+                  <td><span style="font-family:var(--mono)">GET /waybill/page</span><br/><span style="font-family:var(--mono)">GET /waybill/{id}</span></td>
+                  <td>运单分页与详情（Print 页面依赖详情）</td>
+                  <td><span class="badge p0">P0</span></td>
+                </tr>
+                <tr>
+                  <td>合作伙伴</td>
+                  <td><span style="font-family:var(--mono)">/api/partner/**</span></td>
+                  <td>合作伙伴 CRUD、导出及扩展能力</td>
+                  <td><span class="badge p0">P0</span></td>
+                </tr>
+                <tr>
+                  <td>货物主数据</td>
+                  <td><span style="font-family:var(--mono)">/api/cargo/**</span></td>
+                  <td>货物 CRUD、分类、导入导出</td>
+                  <td><span class="badge p0">P0</span></td>
+                </tr>
+                <tr>
+                  <td>应付/审批</td>
+                  <td><span style="font-family:var(--mono)">/api/payable/**</span></td>
+                  <td>应付记录查询、发起审批、审批通过/拒绝</td>
+                  <td><span class="badge p0">P0</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4>10.4 核心数据字典（字段口径示例）</h4>
+          <div class="muted" style="font-size:12px;line-height:1.55">
+            说明：以下字段用于“产品+研发+测试”对齐口径；最终字段名以各服务 DTO 为准。建议在 Swagger 模型或专用数据字典中沉淀。
+          </div>
+          <div style="overflow:auto; margin-top:10px">
+            <table class="table" aria-label="核心数据字典">
+              <thead>
+                <tr>
+                  <th style="width:140px">实体</th>
+                  <th style="width:160px">字段</th>
+                  <th style="width:160px">类型</th>
+                  <th>说明</th>
+                  <th style="width:160px">样例</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Order</td><td>id</td><td>Long/String</td><td>订单主键</td><td>10001</td></tr>
+                <tr><td>Order</td><td>orderNo</td><td>String</td><td>订单号（展示/检索）</td><td>ORD202601070001</td></tr>
+                <tr><td>Order</td><td>status</td><td>Enum/String/Int</td><td>订单状态（需统一码表）</td><td>PENDING</td></tr>
+                <tr><td>Waybill</td><td>id</td><td>Long/String</td><td>运单主键</td><td>WB90001</td></tr>
+                <tr><td>Waybill</td><td>orderId</td><td>Long/String</td><td>关联订单</td><td>10001</td></tr>
+                <tr><td>Dispatch</td><td>id</td><td>Long/String</td><td>调度主键</td><td>DSP70001</td></tr>
+                <tr><td>Dispatch</td><td>driverId</td><td>Long/String</td><td>司机ID</td><td>3001</td></tr>
+                <tr><td>Dispatch</td><td>vehicleId</td><td>Long/String</td><td>车辆ID</td><td>5001</td></tr>
+                <tr><td>Payable</td><td>id</td><td>Long/String</td><td>应付记录ID</td><td>PAY1001</td></tr>
+                <tr><td>Payable</td><td>amount</td><td>Decimal</td><td>金额（元）</td><td>1280.50</td></tr>
+                <tr><td>Approval</td><td>status</td><td>Enum/String/Int</td><td>审批状态（需统一码表）</td><td>APPROVED</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="s11">
+        <h3>11. 权限与安全</h3>
+        <div class="grid">
+          <div class="card">
+            <h4>11.1 鉴权</h4>
+            <ul class="list">
+              <li>统一使用 JWT：请求头 Authorization Bearer。</li>
+              <li>前端路由守卫基于 localStorage TOKEN 判断登录态，并将未登录用户重定向到 /login。</li>
+              <li>建议将“菜单路由树”与“按钮权限点”统一由后端下发，前端仅渲染。</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h4>11.2 风险操作的防护</h4>
+            <ul class="list">
+              <li>删除、审批、导入导出：需要按钮级权限点 + 二次确认 + 操作日志。</li>
+              <li>审批通过/拒绝：后端必须校验当前用户是否为审批人，前端判断只能用于减少误触。</li>
+              <li>默认密码、机构ID等不应前端硬编码；应由后端策略生成或提供初始化流程。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4>11.3 权限点命名规范（建议）</h4>
+          <div class="muted" style="font-size:12px;line-height:1.55">
+            建议采用 <span style="font-family:var(--mono)">{domain}:{action}</span> 命名，例如：<span style="font-family:var(--mono)">order:view</span>、<span style="font-family:var(--mono)">payable:approve</span>。
+            前端按钮通过指令（如 <span style="font-family:var(--mono)">v-hasPermission</span>）控制显示；后端在接口层做最终鉴权。
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4>11.4 示例权限点清单（用于对齐前后端）</h4>
+          <div style="overflow:auto">
+            <table class="table" aria-label="权限点清单">
+              <thead>
+                <tr>
+                  <th style="width:220px">权限点</th>
+                  <th style="width:220px">含义</th>
+                  <th>影响页面/操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><span style="font-family:var(--mono)">order:view</span></td><td>查看订单</td><td>订单列表/详情</td></tr>
+                <tr><td><span style="font-family:var(--mono)">order:create</span></td><td>创建订单</td><td>创建订单按钮/弹窗</td></tr>
+                <tr><td><span style="font-family:var(--mono)">order:update</span></td><td>编辑订单</td><td>订单编辑/状态流转</td></tr>
+                <tr><td><span style="font-family:var(--mono)">order:delete</span></td><td>删除订单</td><td>订单删除/批量删除</td></tr>
+                <tr><td><span style="font-family:var(--mono)">order:export</span></td><td>导出订单</td><td>订单导出</td></tr>
+                <tr><td><span style="font-family:var(--mono)">dispatch:view</span></td><td>查看调度</td><td>调度列表/详情</td></tr>
+                <tr><td><span style="font-family:var(--mono)">dispatch:create</span></td><td>创建调度</td><td>分配司机/车辆</td></tr>
+                <tr><td><span style="font-family:var(--mono)">waybill:view</span></td><td>查看运单</td><td>运单列表</td></tr>
+                <tr><td><span style="font-family:var(--mono)">waybill:print</span></td><td>打印面单</td><td>运单打印</td></tr>
+                <tr><td><span style="font-family:var(--mono)">payable:view</span></td><td>查看应付</td><td>应付列表</td></tr>
+                <tr><td><span style="font-family:var(--mono)">payable:apply</span></td><td>发起审批</td><td>应付发起审批</td></tr>
+                <tr><td><span style="font-family:var(--mono)">payable:approve</span></td><td>审批通过/拒绝</td><td>审批列表操作</td></tr>
+                <tr><td><span style="font-family:var(--mono)">system:user</span></td><td>用户管理</td><td>用户/角色/权限模块</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4>11.5 权限矩阵（示例，需与 permissionsList 对齐）</h4>
+          <div style="overflow:auto">
+            <table class="table" aria-label="权限矩阵">
+              <thead>
+                <tr>
+                  <th style="width:220px">功能/操作</th>
+                  <th style="width:110px">管理员</th>
+                  <th style="width:110px">运营</th>
+                  <th style="width:110px">调度</th>
+                  <th style="width:110px">财务</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>登录 / 查看仪表盘</td><td><span class="badge ok">允许</span></td><td><span class="badge ok">允许</span></td><td><span class="badge ok">允许</span></td><td><span class="badge ok">允许</span></td></tr>
+                <tr><td>订单：创建/编辑/删除/导出</td><td><span class="badge ok">允许</span></td><td><span class="badge ok">允许</span></td><td><span class="badge">只读</span></td><td><span class="badge">只读</span></td></tr>
+                <tr><td>调度：创建调度/更新状态</td><td><span class="badge ok">允许</span></td><td><span class="badge">只读</span></td><td><span class="badge ok">允许</span></td><td><span class="badge">只读</span></td></tr>
+                <tr><td>运单：打印面单</td><td><span class="badge ok">允许</span></td><td><span class="badge ok">允许</span></td><td><span class="badge ok">允许</span></td><td><span class="badge">只读</span></td></tr>
+                <tr><td>应付/审批：发起/通过/拒绝</td><td><span class="badge ok">允许</span></td><td><span class="badge">无</span></td><td><span class="badge">无</span></td><td><span class="badge ok">允许</span></td></tr>
+                <tr><td>系统管理：用户/角色/权限配置</td><td><span class="badge ok">允许</span></td><td><span class="badge">无</span></td><td><span class="badge">无</span></td><td><span class="badge">无</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="s12">
+        <h3>12. 非功能需求</h3>
+        <div class="grid">
+          <div class="card">
+            <h4>12.1 性能与稳定性</h4>
+            <ul class="list">
+              <li>列表分页必须使用后端分页，避免前端生成大量 mock 数据导致卡顿。</li>
+              <li>统一接口响应结构，减少前端多分支解析与 console 调试输出。</li>
+              <li>网络异常需有空态/错误提示，不应 fallback 到“看起来真实”的假数据。</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h4>12.2 可维护性</h4>
+            <ul class="list">
+              <li>大型页面（如订单 index.vue）建议拆分：搜索区、表格区、弹窗组件、图表组件。</li>
+              <li>响应兼容逻辑集中在 api 层（normalize），视图层只消费标准结构。</li>
+              <li>字典项（状态、类型、等级）尽量来自后端枚举/字典接口，避免散落硬编码。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="s13">
+        <h3>13. 测试策略与验收</h3>
+        <div class="grid">
+          <div class="card">
+            <h4>13.1 测试范围</h4>
+            <ul class="list">
+              <li>功能：登录/鉴权、订单、调度、运单打印、应付与审批、对账、主数据管理。</li>
+              <li>兼容：Chrome/Edge（Windows）至少覆盖。</li>
+              <li>异常：接口失败/超时/401/431 等需覆盖提示与降级策略。</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h4>13.2 测试环境与数据</h4>
+            <ul class="list">
+              <li>环境：开发/测试/预发/生产（至少确保测试环境可完整联调）。</li>
+              <li>测试账号：管理员/运营/调度/财务各 1 个，并配置对应权限点。</li>
+              <li>测试数据：订单/运单/应付记录需覆盖：空数据、边界值、异常状态。</li>
+            </ul>
+          </div>
+        </div>
+        <div style="overflow:auto; margin-top:12px">
+          <table class="table">
+            <thead>
+              <tr>
+                <th style="width:220px">验收项</th>
+                <th>标准</th>
+                <th style="width:140px">优先级</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>登录与菜单</td>
+                <td>未登录访问任意受限路由会跳转登录；登录成功后可进入 dashboard 与各模块；token 头正确携带。</td>
+                <td><span class="badge p0">P0</span></td>
+              </tr>
+              <tr>
+                <td>订单管理</td>
+                <td>订单列表可查询与分页；创建订单可成功提交；可查看详情；批量操作与导出可用（如后端支持）。</td>
+                <td><span class="badge p0">P0</span></td>
+              </tr>
+              <tr>
+                <td>调度管理</td>
+                <td>可加载调度列表；可选择订单+司机+车辆创建调度；编辑调度必须落到后端并可刷新验证。</td>
+                <td><span class="badge p0">P0</span></td>
+              </tr>
+              <tr>
+                <td>运单打印</td>
+                <td>运单列表可筛选；打印页可拉取详情；点击打印可生成适配的 PDF/纸质输出。</td>
+                <td><span class="badge p0">P0</span></td>
+              </tr>
+              <tr>
+                <td>应付与审批</td>
+                <td>应付列表可筛选；可发起审批；审批人可在审批列表通过/拒绝并刷新状态。</td>
+                <td><span class="badge p0">P0</span></td>
+              </tr>
+              <tr>
+                <td>异常与空态</td>
+                <td>接口失败时提示明确原因；空数据展示空态；不使用“假数据伪装成功”。</td>
+                <td><span class="badge p1">P1</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="s14">
+        <h3>14. 里程碑、风险与待确认</h3>
+        <div class="grid">
+          <div class="card">
+            <h4>14.1 里程碑（建议排期）</h4>
+            <ul class="list">
+              <li><span class="badge p0">第1周</span> 统一接口响应结构与鉴权；修复空页面（CustomerView/OrderAnalytics/DispatchView）。</li>
+              <li><span class="badge p0">第2周</span> 订单/调度/运单打印闭环验收，补齐编辑保存真实 API。</li>
+              <li><span class="badge p1">第3周</span> 应付/审批与对账完善：分页口径、详情、导出；系统管理补齐编辑/删除。</li>
+              <li><span class="badge p2">第4周</span> 跟踪/围栏地图接入、报表口径与看板优化。</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h4>14.2 主要风险与对策</h4>
+            <ul class="list">
+              <li><strong>接口返回不统一</strong>：前端被迫写大量兜底。对策：后端统一 R&lt;T&gt; 结构，前端提供 normalize 层过渡。</li>
+              <li><strong>权限链路未闭环</strong>：菜单与按钮权限可能不一致。对策：以 Authority 的 router + permissionsList 为单一事实源。</li>
+              <li><strong>静态/占位页面误导验收</strong>：Tracking/Geofence 等。对策：在 UI 明示“示例数据”，或默认隐藏未完成入口。</li>
+              <li><strong>打印与排版差异</strong>：不同浏览器/打印机。对策：固定纸张尺寸与边距，提供预览与多模板。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <h4>14.3 待确认（Open Questions）</h4>
+          <ul class="list">
+            <li>订单/调度/运单的<strong>状态枚举</strong>与<strong>流转规则</strong>以哪个服务为准？是否需要统一字典接口下发？</li>
+            <li>是否要求管理端菜单为<strong>后端动态路由</strong>（Authority/menu/router），还是继续使用静态路由 + 按钮权限？</li>
+            <li>导入/导出（货物、地点等）是否有统一模板与失败明细返回格式？</li>
+            <li>运单打印是否需要二维码/条码、客户 Logo、签收联等模板扩展？</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="s15">
+        <h3>15. 埋点与日志</h3>
+        <div class="grid">
+          <div class="card">
+            <h4>15.1 埋点目标</h4>
+            <ul class="list">
+              <li>衡量核心流程转化：创建订单 → 创建调度 → 打印运单 → 审批完成。</li>
+              <li>定位高频失败点：401/431/超时/接口异常、导入失败原因、审批失败原因。</li>
+              <li>支撑运营分析：各状态订单量、运单打印量、审批通过率与时效。</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h4>15.2 事件清单（示例）</h4>
+            <div style="overflow:auto">
+              <table class="table" aria-label="埋点事件">
+                <thead>
+                  <tr>
+                    <th style="width:220px">事件名</th>
+                    <th style="width:220px">触发时机</th>
+                    <th>关键属性</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><span style="font-family:var(--mono)">tms_login_success</span></td><td>登录成功</td><td>userId, role, tenant, costMs</td></tr>
+                  <tr><td><span style="font-family:var(--mono)">order_create_submit</span></td><td>提交创建订单</td><td>orderId(若有), customerId, cargoType, amount</td></tr>
+                  <tr><td><span style="font-family:var(--mono)">dispatch_create_success</span></td><td>创建调度成功</td><td>dispatchId, orderId, driverId, vehicleId</td></tr>
+                  <tr><td><span style="font-family:var(--mono)">waybill_print</span></td><td>点击打印</td><td>waybillId, orderId, template, printer</td></tr>
+                  <tr><td><span style="font-family:var(--mono)">payable_approval_action</span></td><td>通过/拒绝</td><td>approvalId, action, operatorId</td></tr>
+                  <tr><td><span style="font-family:var(--mono)">api_error</span></td><td>接口失败</td><td>url, status, code, message, traceId</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="s16">
+        <h3>16. 发布与回滚计划</h3>
+        <div class="grid">
+          <div class="card">
+            <h4>16.1 发布步骤（建议）</h4>
+            <ol class="list">
+              <li>发布前：确认接口清单/权限点/字典口径冻结；测试通过；准备回滚包。</li>
+              <li>灰度：先开放给内部账号（管理员/运营/调度/财务），观察错误率与关键链路。</li>
+              <li>全量：切换流量，监控 401/431/5xx、页面 P95、关键埋点成功率。</li>
+            </ol>
+          </div>
+          <div class="card">
+            <h4>16.2 回滚策略</h4>
+            <ul class="list">
+              <li>前端回滚：保留上一版本静态资源，出现严重故障时快速切换。</li>
+              <li>后端回滚：按服务维度回滚（order/dispatch/payable 等），确保数据库变更可逆或提供降级脚本。</li>
+              <li>配置回滚：代理与网关路由变更需可快速撤回（Nginx/网关配置版本化）。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <div class="footer">
+        <div>文件：docs/pd-admin-ui-prd.html（单文件，可直接打开；打印即导出 PDF）</div>
+        <div>依据：pd-admin-ui 路由/页面/API封装 + docs 模块说明 + 接口清单_v1.md</div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function(){
+      var btnPrint = document.getElementById('btnPrint');
+      var btnTop = document.getElementById('btnTop');
+      if (btnPrint) btnPrint.addEventListener('click', function(){ window.print(); });
+      if (btnTop) btnTop.addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
+
+      var links = Array.prototype.slice.call(document.querySelectorAll('#tocList a'));
+      var sections = links.map(function(a){
+        var id = (a.getAttribute('href') || '').replace('#','');
+        return document.getElementById(id);
+      }).filter(Boolean);
+
+      function setActive(){
+        var y = window.scrollY || document.documentElement.scrollTop;
+        var bestIndex = 0;
+        for (var i=0;i<sections.length;i++){
+          var top = sections[i].getBoundingClientRect().top + y;
+          if (y + 120 >= top) bestIndex = i;
+        }
+        links.forEach(function(a){ a.classList.remove('active'); });
+        if (links[bestIndex]) links[bestIndex].classList.add('active');
+      }
+
+      function smoothAnchor(e){
+        var href = this.getAttribute('href') || '';
+        if (!href.startsWith('#')) return;
+        var id = href.slice(1);
+        var el = document.getElementById(id);
+        if (!el) return;
+        e.preventDefault();
+        var y = el.getBoundingClientRect().top + (window.scrollY||document.documentElement.scrollTop) - 16;
+        window.scrollTo({top:y, behavior:'smooth'});
+        history.replaceState(null, '', href);
+      }
+
+      links.forEach(function(a){ a.addEventListener('click', smoothAnchor); });
+      window.addEventListener('scroll', setActive, {passive:true});
+      setActive();
+    })();
+  </script>
+</body>
+</html>

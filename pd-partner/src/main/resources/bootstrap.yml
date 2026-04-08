@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: pd-partner
+  profiles:
+    active: local
+  cloud:
+    nacos:
+      config:
+        enabled: false
+        server-addr: ${NACOS_HOST:localhost}:${NACOS_PORT:8848}
+        file-extension: yml
+        shared-configs:
+          - data-id: common-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+            group: DEFAULT_GROUP
+            refresh: true
+      discovery:
+        enabled: false
+        server-addr: ${NACOS_HOST:localhost}:${NACOS_PORT:8848}
+        namespace: ${NACOS_NAMESPACE:}
+        group: DEFAULT_GROUP

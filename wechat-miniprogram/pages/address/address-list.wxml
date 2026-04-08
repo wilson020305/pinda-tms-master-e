@@ -1,0 +1,127 @@
+<!--pages/address/address-list.wxml-->
+<view class="container">
+  <!-- 搜索和筛选区域 -->
+  <view class="search-section">
+    <!-- 搜索框 -->
+    <view class="search-box">
+      <view class="search-input-wrapper">
+        <text class="search-icon">🔍</text>
+        <input 
+          class="search-input" 
+          placeholder="搜索联系人、电话或地址"
+          value="{{searchKeyword}}"
+          bindinput="onSearchInput"
+        />
+        <text 
+          class="clear-icon" 
+          wx:if="{{searchKeyword}}"
+          bindtap="clearSearch"
+        >✕</text>
+      </view>
+    </view>
+    
+    <!-- 类型筛选 -->
+    <view class="filter-section">
+      <picker
+        class="type-picker"
+        range="{{typeOptions}}"
+        range-key="text"
+        value="{{selectedTypeIndex}}"
+        bindchange="onTypeChange"
+      >
+        <view class="picker-display">
+          <text class="picker-text">{{selectedTypeText}}</text>
+          <text class="picker-arrow">▼</text>
+        </view>
+      </picker>
+    </view>
+  </view>
+
+  <!-- 地址列表 -->
+  <view class="address-list" wx:if="{{!isLoading && addressList.length > 0}}">
+    <view 
+      class="address-item" 
+      wx:for="{{addressList}}" 
+      wx:key="id"
+    >
+      <!-- 地址信息 -->
+      <view class="address-info" bindtap="selectAddress" data-id="{{item.id}}">
+        <view class="address-header">
+          <view class="contact-info">
+            <text class="contact-name">{{item.contactName}}</text>
+            <text class="contact-phone" data-phone="{{item.contactPhone}}" bindtap="makePhoneCall">{{item.contactPhone}}</text>
+          </view>
+          <view class="address-type">
+            <text class="type-tag {{item.type}}">{{item.type === 'sender' ? '发货' : '收货'}}</text>
+            <text class="default-tag" wx:if="{{item.isDefault}}">默认</text>
+          </view>
+        </view>
+        
+        <view class="address-content">
+          <text class="full-address">{{item.fullAddress}}</text>
+          <text class="detail-address" wx:if="{{item.detailAddress}}">{{item.detailAddress}}</text>
+        </view>
+        
+        <view class="address-footer">
+          <view class="location-info">
+            <text class="location-icon">📍</text>
+            <text class="location-text">{{item.provinceName}} {{item.cityName}} {{item.countyName}}</text>
+          </view>
+          <view class="action-buttons">
+            <button 
+              class="action-btn map-btn" 
+              data-address="{{item.fullAddress}}"
+              bindtap="viewMap"
+            >地图</button>
+          </view>
+        </view>
+      </view>
+      
+      <!-- 操作按钮 -->
+      <view class="item-actions">
+        <button 
+          class="action-btn edit-btn" 
+          data-id="{{item.id}}"
+          bindtap="editAddress"
+        >编辑</button>
+        
+        <button 
+          class="action-btn default-btn {{item.isDefault ? 'active' : ''}}" 
+          data-id="{{item.id}}"
+          data-type="{{item.type}}"
+          bindtap="setDefaultAddress"
+          wx:if="{{!item.isDefault}}"
+        >设为默认</button>
+        
+        <button 
+          class="action-btn delete-btn" 
+          data-id="{{item.id}}"
+          bindtap="deleteAddress"
+        >删除</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{!isLoading && showEmpty}}">
+    <view class="empty-icon">📍</view>
+    <text class="empty-text">暂无地址信息</text>
+    <text class="empty-subtitle">点击下方按钮添加新地址</text>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-overlay" wx:if="{{isLoading}}">
+    <view class="loading-content">
+      <view class="loading-spinner"></view>
+      <text class="loading-text">正在加载地址列表...</text>
+    </view>
+  </view>
+
+  <!-- 底部操作按钮 -->
+  <view class="bottom-actions">
+    <button class="add-btn" bindtap="addAddress">
+      <text class="add-icon">+</text>
+      <text class="add-text">添加新地址</text>
+    </button>
+  </view>
+</view>

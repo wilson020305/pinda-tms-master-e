@@ -1,0 +1,94 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://pinda.example/schema/tms-analytics-event-v1.json",
+  "title": "Pinda TMS Analytics Event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "event_time",
+    "event_name",
+    "page_path",
+    "route_name",
+    "device_type",
+    "success",
+    "props"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128
+    },
+    "event_time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "event_name": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(_[a-z0-9]+)+$"
+    },
+    "app_version": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "session_id": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "user_id": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "user_role": {
+      "type": "string",
+      "maxLength": 32
+    },
+    "org_id": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "tenant_id": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "page_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "route_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "referrer_path": {
+      "type": "string",
+      "maxLength": 256
+    },
+    "device_type": {
+      "type": "string",
+      "enum": ["pc", "mobile", "miniapp", "unknown"]
+    },
+    "success": {
+      "type": "boolean"
+    },
+    "latency_ms": {
+      "type": "number",
+      "minimum": 0
+    },
+    "error_code": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "error_msg": {
+      "type": "string",
+      "maxLength": 512
+    },
+    "props": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  }
+}
+

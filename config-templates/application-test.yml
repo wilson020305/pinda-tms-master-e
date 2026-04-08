@@ -1,0 +1,169 @@
+# 测试环境配置
+spring:
+  profiles:
+    active: test
+    
+  # 测试环境数据库配置
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://test-mysql:3306/pinda_tms_test?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=Asia/Shanghai&allowMultiQueries=true&allowPublicKeyRetrieval=true
+    username: test_user
+    password: zxcvbnm2710
+    
+    # 测试环境连接池配置
+    druid:
+      initial-size: 5
+      max-active: 15
+      min-idle: 5
+      max-wait: 60000
+      test-while-idle: true
+      test-on-borrow: true
+      test-on-return: false
+      validation-query: SELECT 1 FROM DUAL
+      
+      # 测试环境监控配置
+      stat-view-servlet:
+        enabled: true
+        url-pattern: /druid/*
+        login-username: test_admin
+        login-password: test123
+        
+      filter:
+        stat:
+          enabled: true
+          log-slow-sql: true
+          slow-sql-millis: 1000
+          merge-sql: true
+        wall:
+          enabled: true
+          config:
+            multi-statement-allow: true
+
+  # 测试环境Redis配置
+  redis:
+    host: test-redis
+    port: 6379
+    password: test123
+    database: 1  # 使用不同的数据库
+    timeout: 5000ms
+    lettuce:
+      pool:
+        max-active: 10
+        max-wait: -1ms
+        max-idle: 8
+        min-idle: 2
+
+  # 测试环境缓存配置
+  cache:
+    type: redis
+    redis:
+      time-to-live: 1800  # 30分钟缓存
+
+# 测试环境日志配置
+logging:
+  level:
+    com.itheima.pinda: info
+    org.springframework.web: info
+    org.springframework.security: info
+    org.springframework.transaction: info
+    org.mybatis: info
+    com.alibaba.druid: warn
+    root: warn
+  pattern:
+    console: '%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n'
+    file: '%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n'
+  file:
+    name: logs/test/${spring.application.name}.log
+    max-size: 50MB
+    max-history: 7
+
+# MyBatis Plus测试环境配置
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl  # 测试环境使用SLF4J
+    cache-enabled: true  # 测试环境启用缓存
+
+# 测试环境Swagger配置
+swagger:
+  enabled: true
+  title: TMS物流管理系统API文档 - 测试环境
+  description: 品达物流管理系统接口文档（测试环境）
+  version: 1.0.0-TEST
+
+# 测试环境跨域配置
+cors:
+  allowed-origins: "http://test-frontend:8080,http://localhost:8080"
+  allowed-methods: "GET,POST,PUT,DELETE,OPTIONS"
+  allowed-headers: "*"
+  allow-credentials: true
+  max-age: 3600
+
+# 测试环境管理端点配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+
+# 测试环境业务配置
+business:
+  # 测试环境文件存储
+  file:
+    upload-path: /app/uploads/test/
+    max-size: 10485760
+    
+  # 测试环境短信配置
+  sms:
+    enabled: true
+    mock: true  # 测试环境使用模拟短信
+    provider: mock
+    
+  # 测试环境地图配置
+  map:
+    provider: mock  # 使用模拟地图服务
+    
+# 测试环境安全配置
+security:
+  jwt:
+    secret: tms-test-jwt-secret-key-2024
+    expiration: 43200  # 12小时
+    
+# 测试环境限流配置
+rate-limit:
+  enabled: true
+  default-limit: 200  # 每分钟请求次数
+  login-limit: 10
+
+# 测试环境性能配置
+performance:
+  slow-request-threshold: 2000  # 慢请求阈值（毫秒）
+  enable-request-logging: false
+  
+# 测试环境特殊配置
+test:
+  auto-rollback: true           # 自动回滚测试数据
+  mock-external-services: true  # 模拟外部服务
+  enable-test-data: true        # 启用测试数据
+  data-cleanup: true            # 测试后清理数据
+
+# 测试环境监控配置
+monitoring:
+  enabled: true
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+        step: 30s
+  tracing:
+    enabled: true
+    sampling-rate: 0.1  # 10%采样率
+
+# 测试环境数据库迁移配置
+flyway:
+  enabled: true
+  locations: classpath:db/migration/test
+  baseline-on-migrate: true
+  validate-on-migrate: true

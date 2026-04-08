@@ -1,0 +1,45 @@
+spring:
+  cloud:
+    nacos:
+      username: pinda
+      password: pinda
+      discovery:
+        server-addr: 192.168.1.80:8848
+        group: pinda-tms
+        namespace: 1cb93ce4-dc0e-4730-b759-d35fd7ed93c3
+      config:
+        server-addr: 192.168.1.80:8848
+        file-extension: yml
+        group: pinda-tms
+        namespace: 1cb93ce4-dc0e-4730-b759-d35fd7ed93c3
+
+  # jackson时间格式化
+  jackson:
+    time-zone: ${spring.jackson.time-zone}
+    date-format: ${spring.jackson.date-format}
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+      enabled: true
+
+  # 数据源配置
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/pinda_tms?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+    username: root
+    password: zxcvbnm2710
+    druid:
+      initial-size: 5
+      min-idle: 5
+      max-active: 20
+      max-wait: 60000
+      time-between-eviction-runs-millis: 60000
+      min-evictable-idle-time-millis: 300000
+      validation-query: SELECT 1 FROM DUAL
+      test-while-idle: true
+      test-on-borrow: false
+      test-on-return: false
+      pool-prepared-statements: true
+      max-pool-prepared-statement-per-connection-size: 20
+      filters: stat,wall,slf4j

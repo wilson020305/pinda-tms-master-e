@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TMS网络连接测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .test-button {
+            background: #409EFF;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-button:hover {
+            background: #337ECC;
+        }
+        .test-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        .success {
+            background: #f0f9ff;
+            border: 1px solid #91d5ff;
+            color: #1890ff;
+        }
+        .error {
+            background: #fff2f0;
+            border: 1px solid #ffccc7;
+            color: #ff4d4f;
+        }
+        .info {
+            background: #f6ffed;
+            border: 1px solid #b7eb8f;
+            color: #52c41a;
+        }
+        .config-info {
+            background: #fafafa;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .log {
+            background: #000;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 4px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 TMS网络连接诊断工具</h1>
+        
+        <div class="config-info">
+            <h3>📋 当前配置信息</h3>
+            <p><strong>前端端口:</strong> 8081</p>
+            <p><strong>后端端口:</strong> 8191</p>
+            <p><strong>代理配置:</strong> /api → http://localhost:8191/tms-api</p>
+            <p><strong>当前时间:</strong> <span id="currentTime"></span></p>
+        </div>
+
+        <div class="test-section">
+            <h3>🌐 基础网络测试</h3>
+            <button class="test-button" onclick="testLocalhost()">测试本地连接</button>
+            <button class="test-button" onclick="testBackendPort()">测试后端端口</button>
+            <button class="test-button" onclick="testFrontendPort()">测试前端端口</button>
+            <div id="basicResults"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🔌 API接口测试</h3>
+            <button class="test-button" onclick="testApiProxy()">测试API代理</button>
+            <button class="test-button" onclick="testDirectBackend()">直接测试后端</button>
+            <button class="test-button" onclick="testLoginApi()">测试登录接口</button>
+            <div id="apiResults"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>📊 环境变量测试</h3>
+            <button class="test-button" onclick="checkEnvironment()">检查环境配置</button>
+            <button class="test-button" onclick="checkVueConfig()">检查Vue配置</button>
+            <div id="envResults"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🔧 诊断工具</h3>
+            <button class="test-button" onclick="clearResults()">清空结果</button>
+            <button class="test-button" onclick="exportResults()">导出结果</button>
+            <button class="test-button" onclick="runAllTests()">运行所有测试</button>
+        </div>
+
+        <div class="test-section">
+            <h3>📝 测试日志</h3>
+            <div id="log" class="log"></div>
+        </div>
+    </div>
+
+    <script>
+        let testResults = [];
+        
+        // 更新时间
+        function updateTime() {
+            document.getElementById('currentTime').textContent = new Date().toLocaleString();
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        // 日志记录
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = `[${timestamp}] ${message}\n`;
+            logDiv.textContent += logEntry;
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(message);
+        }
+
+        // 显示结果
+        function showResult(containerId, message, type = 'info') {
+            const container = document.getElementById(containerId);
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `result ${type}`;
+            resultDiv.textContent = message;
+            container.appendChild(resultDiv);
+            
+            const result = {
+                timestamp: new Date().toISOString(),
+                type: type,
+                message: message
+            };
+            testResults.push(result);
+        }
+
+        // 测试本地连接
+        async function testLocalhost() {
+            log('开始测试本地连接...');
+            try {
+                const response = await fetch('http://localhost:8081');
+                if (response.ok) {
+                    showResult('basicResults', '✅ 前端服务(8081)连接成功', 'success');
+                    log('前端服务连接成功');
+                } else {
+                    showResult('basicResults', '❌ 前端服务(8081)连接失败: ' + response.status, 'error');
+                    log('前端服务连接失败: ' + response.status);
+                }
+            } catch (error) {
+                showResult('basicResults', '❌ 前端服务(8081)无法连接: ' + error.message, 'error');
+                log('前端服务无法连接: ' + error.message);
+            }
+        }
+
+        // 测试后端端口
+        async function testBackendPort() {
+            log('开始测试后端端口...');
+            try {
+                const response = await fetch('http://localhost:8191');
+                if (response.ok) {
+                    showResult('basicResults', '✅ 后端服务(8191)连接成功', 'success');
+                    log('后端服务连接成功');
+                } else {
+                    showResult('basicResults', '❌ 后端服务(8191)连接失败: ' + response.status, 'error');
+                    log('后端服务连接失败: ' + response.status);
+                }
+            } catch (error) {
+                showResult('basicResults', '❌ 后端服务(8191)无法连接: ' + error.message, 'error');
+                log('后端服务无法连接: ' + error.message);
+            }
+        }
+
+        // 测试前端端口
+        async function testFrontendPort() {
+            log('开始测试前端端口...');
+            try {
+                const response = await fetch('http://localhost:8081');
+                if (response.ok) {
+                    showResult('basicResults', '✅ 前端端口(8081)可访问', 'success');
+                    log('前端端口可访问');
+                } else {
+                    showResult('basicResults', '❌ 前端端口(8081)访问失败: ' + response.status, 'error');
+                    log('前端端口访问失败: ' + response.status);
+                }
+            } catch (error) {
+                showResult('basicResults', '❌ 前端端口(8081)无法访问: ' + error.message, 'error');
+                log('前端端口无法访问: ' + error.message);
+            }
+        }
+
+        // 测试API代理
+        async function testApiProxy() {
+            log('开始测试API代理...');
+            try {
+                const response = await fetch('/api/authority/anno/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: 'test',
+                        password: 'test',
+                        tenant: 'test'
+                    })
+                });
+                
+                if (response.ok) {
+                    showResult('apiResults', '✅ API代理工作正常', 'success');
+                    log('API代理工作正常');
+                } else {
+                    showResult('apiResults', '❌ API代理返回错误: ' + response.status, 'error');
+                    log('API代理返回错误: ' + response.status);
+                }
+            } catch (error) {
+                showResult('apiResults', '❌ API代理测试失败: ' + error.message, 'error');
+                log('API代理测试失败: ' + error.message);
+            }
+        }
+
+        // 直接测试后端
+        async function testDirectBackend() {
+            log('开始直接测试后端...');
+            try {
+                const response = await fetch('http://localhost:8191/tms-api/authority/anno/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: 'test',
+                        password: 'test',
+                        tenant: 'test'
+                    })
+                });
+                
+                if (response.ok) {
+                    showResult('apiResults', '✅ 直接后端连接成功', 'success');
+                    log('直接后端连接成功');
+                } else {
+                    showResult('apiResults', '❌ 直接后端连接失败: ' + response.status, 'error');
+                    log('直接后端连接失败: ' + response.status);
+                }
+            } catch (error) {
+                showResult('apiResults', '❌ 直接后端连接异常: ' + error.message, 'error');
+                log('直接后端连接异常: ' + error.message);
+            }
+        }
+
+        // 测试登录接口
+        async function testLoginApi() {
+            log('开始测试登录接口...');
+            try {
+                const response = await fetch('/api/authority/anno/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: 'admin',
+                        password: '123456',
+                        tenant: '0000'
+                    })
+                });
+                
+                const data = await response.json();
+                if (response.ok) {
+                    showResult('apiResults', '✅ 登录接口测试成功: ' + JSON.stringify(data), 'success');
+                    log('登录接口测试成功');
+                } else {
+                    showResult('apiResults', '❌ 登录接口返回错误: ' + response.status + ' - ' + JSON.stringify(data), 'error');
+                    log('登录接口返回错误: ' + response.status);
+                }
+            } catch (error) {
+                showResult('apiResults', '❌ 登录接口测试异常: ' + error.message, 'error');
+                log('登录接口测试异常: ' + error.message);
+            }
+        }
+
+        // 检查环境配置
+        function checkEnvironment() {
+            log('开始检查环境配置...');
+            const env = {
+                'NODE_ENV': process.env.NODE_ENV || 'undefined',
+                'VUE_APP_BASE_API': process.env.VUE_APP_BASE_API || 'undefined',
+                'Location': window.location.href,
+                'User Agent': navigator.userAgent
+            };
+            
+            let envInfo = '📋 环境配置信息:\n';
+            for (const [key, value] of Object.entries(env)) {
+                envInfo += `${key}: ${value}\n`;
+            }
+            
+            showResult('envResults', envInfo, 'info');
+            log('环境配置检查完成');
+        }
+
+        // 检查Vue配置
+        function checkVueConfig() {
+            log('开始检查Vue配置...');
+            const config = {
+                '当前URL': window.location.href,
+                '协议': window.location.protocol,
+                '主机': window.location.host,
+                '端口': window.location.port,
+                '路径': window.location.pathname,
+                '查询参数': window.location.search
+            };
+            
+            let configInfo = '⚙️ Vue配置信息:\n';
+            for (const [key, value] of Object.entries(config)) {
+                configInfo += `${key}: ${value}\n`;
+            }
+            
+            showResult('envResults', configInfo, 'info');
+            log('Vue配置检查完成');
+        }
+
+        // 清空结果
+        function clearResults() {
+            document.getElementById('basicResults').innerHTML = '';
+            document.getElementById('apiResults').innerHTML = '';
+            document.getElementById('envResults').innerHTML = '';
+            document.getElementById('log').textContent = '';
+            testResults = [];
+            log('结果已清空');
+        }
+
+        // 导出结果
+        function exportResults() {
+            const dataStr = JSON.stringify(testResults, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'tms-network-test-results.json';
+            link.click();
+            URL.revokeObjectURL(url);
+            log('结果已导出');
+        }
+
+        // 运行所有测试
+        async function runAllTests() {
+            log('开始运行所有测试...');
+            clearResults();
+            
+            await testLocalhost();
+            await testBackendPort();
+            await testFrontendPort();
+            await testApiProxy();
+            await testDirectBackend();
+            await testLoginApi();
+            checkEnvironment();
+            checkVueConfig();
+            
+            log('所有测试完成');
+        }
+
+        // 页面加载完成后自动运行基础测试
+        window.addEventListener('load', () => {
+            log('页面加载完成，开始基础测试...');
+            setTimeout(() => {
+                testLocalhost();
+                testBackendPort();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

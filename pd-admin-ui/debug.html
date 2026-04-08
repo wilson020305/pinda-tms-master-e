@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>前端问题诊断页面</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .section { margin-bottom: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .success { background: #d4edda; border-color: #c3e6cb; color: #155724; }
+        .error { background: #f8d7da; border-color: #f5c6cb; color: #721c24; }
+        .warning { background: #fff3cd; border-color: #ffeaa7; color: #856404; }
+        .info { background: #d1ecf1; border-color: #bee5eb; color: #0c5460; }
+        .test-button { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin: 5px; }
+        .test-button:hover { background: #0056b3; }
+        .log { background: #f8f9fa; border: 1px solid #dee2e6; padding: 10px; border-radius: 5px; font-family: monospace; max-height: 200px; overflow-y: auto; }
+        .status { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; }
+        .status.success { background: #28a745; }
+        .status.error { background: #dc3545; }
+        .status.warning { background: #ffc107; }
+        .status.info { background: #17a2b8; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 前端问题诊断页面</h1>
+        <p>这个页面帮助诊断前端加载问题。请查看下方各项测试结果。</p>
+
+        <div class="section info">
+            <h3><span class="status info"></span>基本信息</h3>
+            <p><strong>当前时间:</strong> <span id="current-time"></span></p>
+            <p><strong>用户代理:</strong> <span id="user-agent"></span></p>
+            <p><strong>页面URL:</strong> <span id="page-url"></span></p>
+        </div>
+
+        <div class="section">
+            <h3><span class="status info"></span>JavaScript环境测试</h3>
+            <button class="test-button" onclick="testJavaScript()">测试JavaScript</button>
+            <button class="test-button" onclick="testConsole()">测试控制台</button>
+            <div id="js-test-result"></div>
+        </div>
+
+        <div class="section">
+            <h3><span class="status info"></span>CDN资源测试</h3>
+            <button class="test-button" onclick="testVueCDN()">测试Vue.js CDN</button>
+            <button class="test-button" onclick="testElementUICDN()">测试Element UI CDN</button>
+            <button class="test-button" onclick="testAxiosCDN()">测试Axios CDN</button>
+            <div id="cdn-test-result"></div>
+        </div>
+
+        <div class="section">
+            <h3><span class="status info"></span>后端连接测试</h3>
+            <button class="test-button" onclick="testBackendConnection()">测试后端连接</button>
+            <div id="backend-test-result"></div>
+        </div>
+
+        <div class="section">
+            <h3><span class="status info"></span>Vue应用测试</h3>
+            <button class="test-button" onclick="testVueApp()">测试Vue应用</button>
+            <div id="vue-test-result"></div>
+        </div>
+
+        <div class="section">
+            <h3><span class="status info"></span>诊断日志</h3>
+            <div id="diagnostic-log" class="log"></div>
+            <button class="test-button" onclick="clearLog()">清空日志</button>
+        </div>
+
+        <div class="section">
+            <h3><span class="status info"></span>问题排查建议</h3>
+            <div id="suggestions"></div>
+        </div>
+    </div>
+
+    <script>
+        // 诊断日志功能
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('diagnostic-log');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.innerHTML = `<strong>[${timestamp}]</strong> ${message}`;
+            logEntry.style.color = type === 'error' ? '#dc3545' : type === 'warning' ? '#ffc107' : '#17a2b8';
+            logDiv.appendChild(logEntry);
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        function clearLog() {
+            document.getElementById('diagnostic-log').innerHTML = '';
+        }
+
+        // 基本信息
+        document.getElementById('current-time').textContent = new Date().toLocaleString();
+        document.getElementById('user-agent').textContent = navigator.userAgent;
+        document.getElementById('page-url').textContent = window.location.href;
+
+        // JavaScript环境测试
+        function testJavaScript() {
+            const resultDiv = document.getElementById('js-test-result');
+            try {
+                // 测试基本JavaScript功能
+                const testArray = [1, 2, 3];
+                const doubled = testArray.map(x => x * 2);
+                const sum = testArray.reduce((a, b) => a + b, 0);
+                
+                if (doubled.join(',') === '2,4,6' && sum === 6) {
+                    resultDiv.innerHTML = '<div class="section success"><span class="status success"></span>JavaScript环境正常，支持ES6特性</div>';
+                    log('JavaScript环境测试通过', 'success');
+                } else {
+                    throw new Error('基本运算测试失败');
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="section error"><span class="status error"></span>JavaScript环境异常: ${error.message}</div>`;
+                log(`JavaScript环境测试失败: ${error.message}`, 'error');
+            }
+        }
+
+        // 控制台测试
+        function testConsole() {
+            const resultDiv = document.getElementById('js-test-result');
+            try {
+                console.log('控制台测试消息');
+                console.warn('控制台警告消息');
+                console.error('控制台错误消息');
+                resultDiv.innerHTML = '<div class="section success"><span class="status success"></span>控制台功能正常，请查看浏览器控制台</div>';
+                log('控制台测试通过', 'success');
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="section error"><span class="status error"></span>控制台测试失败: ${error.message}</div>`;
+                log(`控制台测试失败: ${error.message}`, 'error');
+            }
+        }
+
+        // CDN资源测试
+        function testVueCDN() {
+            const resultDiv = document.getElementById('cdn-test-result');
+            const script = document.createElement('script');
+            script.src = 'https://unpkg.com/vue@2.6.10/dist/vue.js';
+            script.onload = function() {
+                if (typeof Vue !== 'undefined') {
+                    resultDiv.innerHTML = '<div class="section success"><span class="status success"></span>Vue.js CDN加载成功</div>';
+                    log('Vue.js CDN加载成功', 'success');
+                } else {
+                    resultDiv.innerHTML = '<div class="section error"><span class="status error"></span>Vue.js加载失败</div>';
+                    log('Vue.js加载失败', 'error');
+                }
+            };
+            script.onerror = function() {
+                resultDiv.innerHTML = '<div class="section error"><span class="status error"></span>Vue.js CDN无法访问</div>';
+                log('Vue.js CDN无法访问', 'error');
+            };
+            document.head.appendChild(script);
+        }
+
+        function testElementUICDN() {
+            const resultDiv = document.getElementById('cdn-test-result');
+            const script = document.createElement('script');
+            script.src = 'https://unpkg.com/element-ui@2.12.0/lib/index.js';
+            script.onload = function() {
+                if (typeof ELEMENT !== 'undefined') {
+                    resultDiv.innerHTML = '<div class="section success"><span class="status success"></span>Element UI CDN加载成功</div>';
+                    log('Element UI CDN加载成功', 'success');
+                } else {
+                    resultDiv.innerHTML = '<div class="section error"><span class="status error"></span>Element UI加载失败</div>';
+                    log('Element UI加载失败', 'error');
+                }
+            };
+            script.onerror = function() {
+                resultDiv.innerHTML = '<div class="section error"><span class="status error"></span>Element UI CDN无法访问</div>';
+                log('Element UI CDN无法访问', 'error');
+            };
+            document.head.appendChild(script);
+        }
+
+        function testAxiosCDN() {
+            const resultDiv = document.getElementById('cdn-test-result');
+            const script = document.createElement('script');
+            script.src = 'https://unpkg.com/axios@0.19.2/dist/axios.min.js';
+            script.onload = function() {
+                if (typeof axios !== 'undefined') {
+                    resultDiv.innerHTML = '<div class="section success"><span class="status success"></span>Axios CDN加载成功</div>';
+                    log('Axios CDN加载成功', 'success');
+                } else {
+                    resultDiv.innerHTML = '<div class="section error"><span class="status error"></span>Axios加载失败</div>';
+                    log('Axios加载失败', 'error');
+                }
+            };
+            script.onerror = function() {
+                resultDiv.innerHTML = '<div class="section error"><span class="status error"></span>Axios CDN无法访问</div>';
+                log('Axios CDN无法访问', 'error');
+            };
+            document.head.appendChild(script);
+        }
+
+        // 后端连接测试
+        function testBackendConnection() {
+            const resultDiv = document.getElementById('backend-test-result');
+            resultDiv.innerHTML = '<div class="section info"><span class="status info"></span>正在测试后端连接...</div>';
+            
+            // 使用fetch API测试后端连接
+            fetch('http://localhost:8191/test/ping')
+                .then(response => {
+                    if (response.ok) {
+                        return response.json();
+                    } else {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                })
+                .then(data => {
+                    resultDiv.innerHTML = `<div class="section success"><span class="status success"></span>后端连接成功: ${JSON.stringify(data)}</div>`;
+                    log('后端连接测试成功', 'success');
+                })
+                .catch(error => {
+                    resultDiv.innerHTML = `<div class="section error"><span class="status error"></span>后端连接失败: ${error.message}</div>`;
+                    log(`后端连接测试失败: ${error.message}`, 'error');
+                });
+        }
+
+        // Vue应用测试
+        function testVueApp() {
+            const resultDiv = document.getElementById('vue-test-result');
+            
+            // 检查Vue是否可用
+            if (typeof Vue === 'undefined') {
+                resultDiv.innerHTML = '<div class="section error"><span class="status error"></span>Vue未加载，无法测试Vue应用</div>';
+                log('Vue未加载，无法测试Vue应用', 'error');
+                return;
+            }
+
+            try {
+                // 创建简单的Vue应用进行测试
+                const testApp = new Vue({
+                    el: '#vue-test-result',
+                    data: {
+                        message: 'Vue应用测试成功！'
+                    },
+                    template: '<div class="section success"><span class="status success"></span>{{ message }}</div>'
+                });
+                
+                log('Vue应用测试成功', 'success');
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="section error"><span class="status error"></span>Vue应用测试失败: ${error.message}</div>`;
+                log(`Vue应用测试失败: ${error.message}`, 'error');
+            }
+        }
+
+        // 页面加载完成后自动运行基本测试
+        window.addEventListener('load', function() {
+            log('页面加载完成，开始基本测试', 'info');
+            setTimeout(() => {
+                testJavaScript();
+                testConsole();
+            }, 1000);
+        });
+
+        // 生成问题排查建议
+        function generateSuggestions() {
+            const suggestionsDiv = document.getElementById('suggestions');
+            let suggestions = '<ul>';
+            
+            suggestions += '<li><strong>如果JavaScript测试失败:</strong> 检查浏览器是否禁用了JavaScript</li>';
+            suggestions += '<li><strong>如果CDN测试失败:</strong> 检查网络连接，可能需要使用代理或VPN</li>';
+            suggestions += '<li><strong>如果后端连接失败:</strong> 确保后端服务在localhost:8191运行</li>';
+            suggestions += '<li><strong>如果Vue应用测试失败:</strong> 检查Vue.js是否正确加载</li>';
+            suggestions += '<li><strong>查看浏览器控制台:</strong> 按F12打开开发者工具，查看Console标签页的错误信息</li>';
+            suggestions += '<li><strong>检查网络请求:</strong> 在Network标签页中查看资源加载状态</li>';
+            
+            suggestions += '</ul>';
+            suggestionsDiv.innerHTML = suggestions;
+        }
+
+        // 页面加载完成后生成建议
+        window.addEventListener('load', function() {
+            setTimeout(generateSuggestions, 2000);
+        });
+    </script>
+</body>
+</html>

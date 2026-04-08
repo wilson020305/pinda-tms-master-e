@@ -1,0 +1,184 @@
+2025-08-18 12:01:08.179 INFO  [main] com.itheima.pinda.NettyApplication[55] - Starting NettyApplication v1.0.0-SNAPSHOT on shen with PID 37452 (C:\Users\weisen\OneDrive\xwechat_files\wxid_fqy1obr7zfj432_15d9\msg\file\2025-08\tms\pinda-tms-master(1)\pinda-tms-master\pd-netty\target\pd-netty-1.0.0-SNAPSHOT.jar started by weisen in C:\Users\weisen\OneDrive\xwechat_files\wxid_fqy1obr7zfj432_15d9\msg\file\2025-08\tms\pinda-tms-master(1)\pinda-tms-master\pd-netty)
+2025-08-18 12:01:08.183 DEBUG [main] com.itheima.pinda.NettyApplication[56] - Running with Spring Boot v2.2.5.RELEASE, Spring v5.2.4.RELEASE
+2025-08-18 12:01:08.184 INFO  [main] com.itheima.pinda.NettyApplication[655] - The following profiles are active: local
+2025-08-18 12:01:09.140 INFO  [main] o.s.cloud.context.scope.GenericScope[295] - BeanFactory id=c8af6383-2b35-34b3-982f-eae15279db31
+2025-08-18 12:01:09.254 INFO  [main] o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker[330] - Bean 'io.seata.spring.boot.autoconfigure.SeataAutoConfiguration' of type [io.seata.spring.boot.autoconfigure.SeataAutoConfiguration$$EnhancerBySpringCGLIB$$a1c250f2] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+2025-08-18 12:01:09.274 INFO  [main] o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker[330] - Bean 'springApplicationContextProvider' of type [io.seata.spring.boot.autoconfigure.provider.SpringApplicationContextProvider] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+2025-08-18 12:01:09.356 INFO  [main] o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker[330] - Bean 'failureHandler' of type [io.seata.tm.api.DefaultFailureHandlerImpl] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+2025-08-18 12:01:09.384 INFO  [main] o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker[330] - Bean 'spring.cloud.alibaba.seata-io.seata.spring.boot.autoconfigure.properties.SpringCloudAlibabaConfiguration' of type [io.seata.spring.boot.autoconfigure.properties.SpringCloudAlibabaConfiguration] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+2025-08-18 12:01:09.393 INFO  [main] o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker[330] - Bean 'seata-io.seata.spring.boot.autoconfigure.properties.SeataProperties' of type [io.seata.spring.boot.autoconfigure.properties.SeataProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+2025-08-18 12:01:09.396 INFO  [main] i.s.s.b.a.SeataAutoConfiguration[65] - Automatically configure Seata
+2025-08-18 12:01:09.469 INFO  [main] io.seata.config.ConfigurationFactory[65] - load Configuration:FileConfiguration$$EnhancerByCGLIB$$862af1eb
+2025-08-18 12:01:09.481 INFO  [main] o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker[330] - Bean 'configProperties' of type [io.seata.spring.boot.autoconfigure.properties.registry.ConfigProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+2025-08-18 12:01:09.484 INFO  [main] o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker[330] - Bean 'configFileProperties' of type [io.seata.spring.boot.autoconfigure.properties.registry.ConfigFileProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+2025-08-18 12:01:09.486 INFO  [main] io.seata.config.ConfigurationFactory[116] - load Configuration:FileConfiguration$$EnhancerByCGLIB$$862af1eb
+2025-08-18 12:01:09.489 INFO  [main] o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker[330] - Bean 'serviceProperties' of type [io.seata.spring.boot.autoconfigure.properties.file.ServiceProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+2025-08-18 12:01:09.494 INFO  [main] i.s.s.a.GlobalTransactionScanner[162] - Initializing Global Transaction Clients ... 
+2025-08-18 12:01:09.505 INFO  [main] o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker[330] - Bean 'threadFactoryProperties' of type [io.seata.spring.boot.autoconfigure.properties.file.ThreadFactoryProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+2025-08-18 12:01:09.509 INFO  [main] o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker[330] - Bean 'transportProperties' of type [io.seata.spring.boot.autoconfigure.properties.file.TransportProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+2025-08-18 12:01:09.676 INFO  [main] i.s.c.r.n.AbstractRpcRemotingClient[147] - RpcClientBootstrap has started
+2025-08-18 12:01:09.679 INFO  [main] i.s.s.a.GlobalTransactionScanner[170] - Transaction Manager Client is initialized. applicationId[pd-netty] txServiceGroup[pd-netty-seata-service-group]
+2025-08-18 12:01:09.696 INFO  [main] o.s.c.s.PostProcessorRegistrationDelegate$BeanPostProcessorChecker[330] - Bean 'rmProperties' of type [io.seata.spring.boot.autoconfigure.properties.file.RmProperties] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying)
+2025-08-18 12:01:09.696 INFO  [main] io.seata.rm.datasource.AsyncWorker[125] - Async Commit Buffer Limit: 10000
+2025-08-18 12:01:09.697 INFO  [main] i.s.r.d.xa.ResourceManagerXA[40] - ResourceManagerXA init ...
+2025-08-18 12:01:09.703 INFO  [main] i.s.c.r.n.AbstractRpcRemotingClient[147] - RpcClientBootstrap has started
+2025-08-18 12:01:09.705 INFO  [main] i.s.s.a.GlobalTransactionScanner[175] - Resource Manager is initialized. applicationId[pd-netty] txServiceGroup[pd-netty-seata-service-group]
+2025-08-18 12:01:09.705 INFO  [main] i.s.s.a.GlobalTransactionScanner[179] - Global Transaction Clients are initialized. 
+2025-08-18 12:01:10.132 INFO  [main] o.s.b.w.e.tomcat.TomcatWebServer[92] - Tomcat initialized with port(s): 8188 (http)
+2025-08-18 12:01:10.143 INFO  [main] o.a.catalina.core.StandardService[173] - Starting service [Tomcat]
+2025-08-18 12:01:10.144 INFO  [main] o.a.catalina.core.StandardEngine[173] - Starting Servlet engine: [Apache Tomcat/9.0.31]
+2025-08-18 12:01:10.226 INFO  [main] o.a.c.c.C.[.[localhost].[/netty-api][173] - Initializing Spring embedded WebApplicationContext
+2025-08-18 12:01:10.227 INFO  [main] o.s.web.context.ContextLoader[284] - Root WebApplicationContext: initialization completed in 1980 ms
+2025-08-18 12:01:10.347 WARN  [main] c.n.c.sources.URLConfigurationSource[121] - No URLs will be polled as dynamic configuration sources.
+2025-08-18 12:01:10.349 INFO  [main] c.n.c.sources.URLConfigurationSource[122] - To enable URLs as dynamic configuration sources, define System property archaius.configurationSource.additionalUrls or make config.properties available on classpath.
+2025-08-18 12:01:10.362 WARN  [main] c.n.c.sources.URLConfigurationSource[121] - No URLs will be polled as dynamic configuration sources.
+2025-08-18 12:01:10.363 INFO  [main] c.n.c.sources.URLConfigurationSource[122] - To enable URLs as dynamic configuration sources, define System property archaius.configurationSource.additionalUrls or make config.properties available on classpath.
+2025-08-18 12:01:10.591 INFO  [main] o.s.s.c.ThreadPoolTaskExecutor[181] - Initializing ExecutorService 'applicationTaskExecutor'
+2025-08-18 12:01:11.056 INFO  [main] o.s.s.c.ThreadPoolTaskScheduler[181] - Initializing ExecutorService 'Nacso-Watch-Task-Scheduler'
+2025-08-18 12:01:11.412 INFO  [main] o.s.b.w.e.tomcat.TomcatWebServer[204] - Tomcat started on port(s): 8188 (http) with context path '/netty-api'
+2025-08-18 12:01:11.586 ERROR [main] c.a.c.n.r.NacosServiceRegistry[69] - nacos registry, pd-netty register failed...NacosRegistration{nacosDiscoveryProperties=NacosDiscoveryProperties{serverAddr='localhost:8848', endpoint='', namespace='', watchDelay=30000, logName='', service='pd-netty', weight=1.0, clusterName='DEFAULT', group='DEFAULT_GROUP', namingLoadCacheAtStart='false', metadata={preserved.register.source=SPRING_CLOUD}, registerEnabled=true, ip='192.168.121.1', networkInterface='', port=8188, secure=false, accessKey='', secretKey='', heartBeatInterval=null, heartBeatTimeout=null, ipDeleteTimeout=null}},
+com.alibaba.nacos.api.exception.NacosException: failed to req API:/api//nacos/v1/ns/instance after all servers([localhost:8848]) tried: java.net.ConnectException: Connection refused: getsockopt
+	at com.alibaba.nacos.client.naming.net.NamingProxy.reqAPI(NamingProxy.java:496)
+	at com.alibaba.nacos.client.naming.net.NamingProxy.reqAPI(NamingProxy.java:401)
+	at com.alibaba.nacos.client.naming.net.NamingProxy.reqAPI(NamingProxy.java:397)
+	at com.alibaba.nacos.client.naming.net.NamingProxy.registerService(NamingProxy.java:212)
+	at com.alibaba.nacos.client.naming.NacosNamingService.registerInstance(NacosNamingService.java:207)
+	at com.alibaba.cloud.nacos.registry.NacosServiceRegistry.register(NacosServiceRegistry.java:64)
+	at org.springframework.cloud.client.serviceregistry.AbstractAutoServiceRegistration.register(AbstractAutoServiceRegistration.java:239)
+	at com.alibaba.cloud.nacos.registry.NacosAutoServiceRegistration.register(NacosAutoServiceRegistration.java:76)
+	at org.springframework.cloud.client.serviceregistry.AbstractAutoServiceRegistration.start(AbstractAutoServiceRegistration.java:138)
+	at org.springframework.cloud.client.serviceregistry.AbstractAutoServiceRegistration.bind(AbstractAutoServiceRegistration.java:101)
+	at org.springframework.cloud.client.serviceregistry.AbstractAutoServiceRegistration.onApplicationEvent(AbstractAutoServiceRegistration.java:88)
+	at org.springframework.cloud.client.serviceregistry.AbstractAutoServiceRegistration.onApplicationEvent(AbstractAutoServiceRegistration.java:47)
+	at org.springframework.context.event.SimpleApplicationEventMulticaster.doInvokeListener(SimpleApplicationEventMulticaster.java:172)
+	at org.springframework.context.event.SimpleApplicationEventMulticaster.invokeListener(SimpleApplicationEventMulticaster.java:165)
+	at org.springframework.context.event.SimpleApplicationEventMulticaster.multicastEvent(SimpleApplicationEventMulticaster.java:139)
+	at org.springframework.context.support.AbstractApplicationContext.publishEvent(AbstractApplicationContext.java:403)
+	at org.springframework.context.support.AbstractApplicationContext.publishEvent(AbstractApplicationContext.java:360)
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.finishRefresh(ServletWebServerApplicationContext.java:165)
+	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:553)
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.refresh(ServletWebServerApplicationContext.java:141)
+	at org.springframework.boot.SpringApplication.refresh(SpringApplication.java:747)
+	at org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:397)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:315)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1226)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1215)
+	at com.itheima.pinda.NettyApplication.main(NettyApplication.java:15)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.boot.loader.MainMethodRunner.run(MainMethodRunner.java:48)
+	at org.springframework.boot.loader.Launcher.launch(Launcher.java:87)
+	at org.springframework.boot.loader.Launcher.launch(Launcher.java:51)
+	at org.springframework.boot.loader.JarLauncher.main(JarLauncher.java:52)
+2025-08-18 12:01:11.601 INFO  [main] o.a.catalina.core.StandardService[173] - Stopping service [Tomcat]
+2025-08-18 12:01:11.765 INFO  [main] o.s.b.a.l.ConditionEvaluationReportLoggingListener[136] - 
+
+Error starting ApplicationContext. To display the conditions report re-run your application with 'debug' enabled.
+2025-08-18 12:01:11.770 ERROR [main] o.s.boot.SpringApplication[826] - Application run failed
+java.lang.reflect.UndeclaredThrowableException: null
+	at org.springframework.util.ReflectionUtils.rethrowRuntimeException(ReflectionUtils.java:147)
+	at com.alibaba.cloud.nacos.registry.NacosServiceRegistry.register(NacosServiceRegistry.java:73)
+	at org.springframework.cloud.client.serviceregistry.AbstractAutoServiceRegistration.register(AbstractAutoServiceRegistration.java:239)
+	at com.alibaba.cloud.nacos.registry.NacosAutoServiceRegistration.register(NacosAutoServiceRegistration.java:76)
+	at org.springframework.cloud.client.serviceregistry.AbstractAutoServiceRegistration.start(AbstractAutoServiceRegistration.java:138)
+	at org.springframework.cloud.client.serviceregistry.AbstractAutoServiceRegistration.bind(AbstractAutoServiceRegistration.java:101)
+	at org.springframework.cloud.client.serviceregistry.AbstractAutoServiceRegistration.onApplicationEvent(AbstractAutoServiceRegistration.java:88)
+	at org.springframework.cloud.client.serviceregistry.AbstractAutoServiceRegistration.onApplicationEvent(AbstractAutoServiceRegistration.java:47)
+	at org.springframework.context.event.SimpleApplicationEventMulticaster.doInvokeListener(SimpleApplicationEventMulticaster.java:172)
+	at org.springframework.context.event.SimpleApplicationEventMulticaster.invokeListener(SimpleApplicationEventMulticaster.java:165)
+	at org.springframework.context.event.SimpleApplicationEventMulticaster.multicastEvent(SimpleApplicationEventMulticaster.java:139)
+	at org.springframework.context.support.AbstractApplicationContext.publishEvent(AbstractApplicationContext.java:403)
+	at org.springframework.context.support.AbstractApplicationContext.publishEvent(AbstractApplicationContext.java:360)
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.finishRefresh(ServletWebServerApplicationContext.java:165)
+	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:553)
+	at org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.refresh(ServletWebServerApplicationContext.java:141)
+	at org.springframework.boot.SpringApplication.refresh(SpringApplication.java:747)
+	at org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:397)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:315)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1226)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1215)
+	at com.itheima.pinda.NettyApplication.main(NettyApplication.java:15)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.boot.loader.MainMethodRunner.run(MainMethodRunner.java:48)
+	at org.springframework.boot.loader.Launcher.launch(Launcher.java:87)
+	at org.springframework.boot.loader.Launcher.launch(Launcher.java:51)
+	at org.springframework.boot.loader.JarLauncher.main(JarLauncher.java:52)
+Caused by: com.alibaba.nacos.api.exception.NacosException: failed to req API:/api//nacos/v1/ns/instance after all servers([localhost:8848]) tried: java.net.ConnectException: Connection refused: getsockopt
+	at com.alibaba.nacos.client.naming.net.NamingProxy.reqAPI(NamingProxy.java:496)
+	at com.alibaba.nacos.client.naming.net.NamingProxy.reqAPI(NamingProxy.java:401)
+	at com.alibaba.nacos.client.naming.net.NamingProxy.reqAPI(NamingProxy.java:397)
+	at com.alibaba.nacos.client.naming.net.NamingProxy.registerService(NamingProxy.java:212)
+	at com.alibaba.nacos.client.naming.NacosNamingService.registerInstance(NacosNamingService.java:207)
+	at com.alibaba.cloud.nacos.registry.NacosServiceRegistry.register(NacosServiceRegistry.java:64)
+	... 26 common frames omitted
+2025-08-18 12:01:11.774 INFO  [main] o.s.s.c.ThreadPoolTaskScheduler[218] - Shutting down ExecutorService 'Nacso-Watch-Task-Scheduler'
+2025-08-18 12:01:11.777 INFO  [main] o.s.s.c.ThreadPoolTaskExecutor[218] - Shutting down ExecutorService 'applicationTaskExecutor'
+2025-08-18 12:03:09.977 INFO  [main] com.itheima.pinda.NettyApplication[55] - Starting NettyApplication v1.0.0-SNAPSHOT on shen with PID 36004 (C:\Users\weisen\OneDrive\xwechat_files\wxid_fqy1obr7zfj432_15d9\msg\file\2025-08\tms\pinda-tms-master(1)\pinda-tms-master\pd-netty\target\pd-netty-1.0.0-SNAPSHOT.jar started by weisen in C:\Users\weisen\OneDrive\xwechat_files\wxid_fqy1obr7zfj432_15d9\msg\file\2025-08\tms\pinda-tms-master(1)\pinda-tms-master\pd-netty)
+2025-08-18 12:03:09.980 DEBUG [main] com.itheima.pinda.NettyApplication[56] - Running with Spring Boot v2.2.5.RELEASE, Spring v5.2.4.RELEASE
+2025-08-18 12:03:09.980 INFO  [main] com.itheima.pinda.NettyApplication[655] - The following profiles are active: local
+2025-08-18 12:03:10.889 INFO  [main] o.s.cloud.context.scope.GenericScope[295] - BeanFactory id=48bacda0-ba3c-3f0d-b9e1-c408709c23fc
+2025-08-18 12:03:11.416 INFO  [main] o.s.b.w.e.tomcat.TomcatWebServer[92] - Tomcat initialized with port(s): 8188 (http)
+2025-08-18 12:03:11.428 INFO  [main] o.a.catalina.core.StandardService[173] - Starting service [Tomcat]
+2025-08-18 12:03:11.428 INFO  [main] o.a.catalina.core.StandardEngine[173] - Starting Servlet engine: [Apache Tomcat/9.0.31]
+2025-08-18 12:03:11.477 INFO  [main] o.a.c.c.C.[.[localhost].[/netty-api][173] - Initializing Spring embedded WebApplicationContext
+2025-08-18 12:03:11.481 INFO  [main] o.s.web.context.ContextLoader[284] - Root WebApplicationContext: initialization completed in 1453 ms
+2025-08-18 12:03:11.604 WARN  [main] c.n.c.sources.URLConfigurationSource[121] - No URLs will be polled as dynamic configuration sources.
+2025-08-18 12:03:11.608 INFO  [main] c.n.c.sources.URLConfigurationSource[122] - To enable URLs as dynamic configuration sources, define System property archaius.configurationSource.additionalUrls or make config.properties available on classpath.
+2025-08-18 12:03:11.621 WARN  [main] c.n.c.sources.URLConfigurationSource[121] - No URLs will be polled as dynamic configuration sources.
+2025-08-18 12:03:11.622 INFO  [main] c.n.c.sources.URLConfigurationSource[122] - To enable URLs as dynamic configuration sources, define System property archaius.configurationSource.additionalUrls or make config.properties available on classpath.
+2025-08-18 12:03:11.949 INFO  [main] o.s.s.c.ThreadPoolTaskExecutor[181] - Initializing ExecutorService 'applicationTaskExecutor'
+2025-08-18 12:03:12.592 INFO  [main] o.s.b.w.e.tomcat.TomcatWebServer[204] - Tomcat started on port(s): 8188 (http) with context path '/netty-api'
+2025-08-18 12:03:12.601 INFO  [main] com.itheima.pinda.NettyApplication[61] - Started NettyApplication in 3.277 seconds (JVM running for 4.112)
+2025-08-18 12:04:20.889 INFO  [http-nio-8188-exec-1] o.a.c.c.C.[.[localhost].[/netty-api][173] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2025-08-18 12:04:20.889 INFO  [http-nio-8188-exec-1] o.s.web.servlet.DispatcherServlet[525] - Initializing Servlet 'dispatcherServlet'
+2025-08-18 12:04:20.898 INFO  [http-nio-8188-exec-1] o.s.web.servlet.DispatcherServlet[547] - Completed initialization in 8 ms
+2025-08-18 16:21:08.632 INFO  [main] com.itheima.pinda.NettyApplication[55] - Starting NettyApplication v1.0.0-SNAPSHOT on shen with PID 7868 (C:\Users\weisen\OneDrive\xwechat_files\wxid_fqy1obr7zfj432_15d9\msg\file\2025-08\tms\pinda-tms-master(1)\pinda-tms-master\pd-netty\target\pd-netty-1.0.0-SNAPSHOT.jar started by weisen in C:\Users\weisen\OneDrive\xwechat_files\wxid_fqy1obr7zfj432_15d9\msg\file\2025-08\tms\pinda-tms-master(1)\pinda-tms-master\pd-netty)
+2025-08-18 16:21:08.637 DEBUG [main] com.itheima.pinda.NettyApplication[56] - Running with Spring Boot v2.2.5.RELEASE, Spring v5.2.4.RELEASE
+2025-08-18 16:21:08.637 INFO  [main] com.itheima.pinda.NettyApplication[655] - The following profiles are active: local
+2025-08-18 16:21:09.493 INFO  [main] o.s.cloud.context.scope.GenericScope[295] - BeanFactory id=48bacda0-ba3c-3f0d-b9e1-c408709c23fc
+2025-08-18 16:21:10.003 INFO  [main] o.s.b.w.e.tomcat.TomcatWebServer[92] - Tomcat initialized with port(s): 8192 (http)
+2025-08-18 16:21:10.012 INFO  [main] o.a.catalina.core.StandardService[173] - Starting service [Tomcat]
+2025-08-18 16:21:10.012 INFO  [main] o.a.catalina.core.StandardEngine[173] - Starting Servlet engine: [Apache Tomcat/9.0.31]
+2025-08-18 16:21:10.078 INFO  [main] o.a.c.c.C.[.[localhost].[/netty-api][173] - Initializing Spring embedded WebApplicationContext
+2025-08-18 16:21:10.079 INFO  [main] o.s.web.context.ContextLoader[284] - Root WebApplicationContext: initialization completed in 1374 ms
+2025-08-18 16:21:10.164 WARN  [main] c.n.c.sources.URLConfigurationSource[121] - No URLs will be polled as dynamic configuration sources.
+2025-08-18 16:21:10.168 INFO  [main] c.n.c.sources.URLConfigurationSource[122] - To enable URLs as dynamic configuration sources, define System property archaius.configurationSource.additionalUrls or make config.properties available on classpath.
+2025-08-18 16:21:10.175 WARN  [main] c.n.c.sources.URLConfigurationSource[121] - No URLs will be polled as dynamic configuration sources.
+2025-08-18 16:21:10.175 INFO  [main] c.n.c.sources.URLConfigurationSource[122] - To enable URLs as dynamic configuration sources, define System property archaius.configurationSource.additionalUrls or make config.properties available on classpath.
+2025-08-18 16:21:10.457 INFO  [main] o.s.s.c.ThreadPoolTaskExecutor[181] - Initializing ExecutorService 'applicationTaskExecutor'
+2025-08-18 16:21:11.052 INFO  [main] o.s.b.w.e.tomcat.TomcatWebServer[204] - Tomcat started on port(s): 8192 (http) with context path '/netty-api'
+2025-08-18 16:21:11.055 INFO  [main] com.itheima.pinda.NettyApplication[61] - Started NettyApplication in 3.103 seconds (JVM running for 3.919)
+2025-08-18 16:24:36.718 INFO  [main] com.itheima.pinda.NettyApplication[55] - Starting NettyApplication v1.0.0-SNAPSHOT on shen with PID 39616 (C:\Users\weisen\OneDrive\xwechat_files\wxid_fqy1obr7zfj432_15d9\msg\file\2025-08\tms\pinda-tms-master(1)\pinda-tms-master\pd-netty\target\pd-netty-1.0.0-SNAPSHOT.jar started by weisen in C:\Users\weisen\OneDrive\xwechat_files\wxid_fqy1obr7zfj432_15d9\msg\file\2025-08\tms\pinda-tms-master(1)\pinda-tms-master\pd-netty)
+2025-08-18 16:24:36.721 DEBUG [main] com.itheima.pinda.NettyApplication[56] - Running with Spring Boot v2.2.5.RELEASE, Spring v5.2.4.RELEASE
+2025-08-18 16:24:36.722 INFO  [main] com.itheima.pinda.NettyApplication[655] - The following profiles are active: local
+2025-08-18 16:24:37.720 INFO  [main] o.s.cloud.context.scope.GenericScope[295] - BeanFactory id=48bacda0-ba3c-3f0d-b9e1-c408709c23fc
+2025-08-18 16:24:38.286 INFO  [main] o.s.b.w.e.tomcat.TomcatWebServer[92] - Tomcat initialized with port(s): 8192 (http)
+2025-08-18 16:24:38.297 INFO  [main] o.a.catalina.core.StandardService[173] - Starting service [Tomcat]
+2025-08-18 16:24:38.299 INFO  [main] o.a.catalina.core.StandardEngine[173] - Starting Servlet engine: [Apache Tomcat/9.0.31]
+2025-08-18 16:24:38.389 INFO  [main] o.a.c.c.C.[.[localhost].[/netty-api][173] - Initializing Spring embedded WebApplicationContext
+2025-08-18 16:24:38.390 INFO  [main] o.s.web.context.ContextLoader[284] - Root WebApplicationContext: initialization completed in 1613 ms
+2025-08-18 16:24:38.504 WARN  [main] c.n.c.sources.URLConfigurationSource[121] - No URLs will be polled as dynamic configuration sources.
+2025-08-18 16:24:38.505 INFO  [main] c.n.c.sources.URLConfigurationSource[122] - To enable URLs as dynamic configuration sources, define System property archaius.configurationSource.additionalUrls or make config.properties available on classpath.
+2025-08-18 16:24:38.516 WARN  [main] c.n.c.sources.URLConfigurationSource[121] - No URLs will be polled as dynamic configuration sources.
+2025-08-18 16:24:38.517 INFO  [main] c.n.c.sources.URLConfigurationSource[122] - To enable URLs as dynamic configuration sources, define System property archaius.configurationSource.additionalUrls or make config.properties available on classpath.
+2025-08-18 16:24:38.776 INFO  [main] o.s.s.c.ThreadPoolTaskExecutor[181] - Initializing ExecutorService 'applicationTaskExecutor'
+2025-08-18 16:24:39.544 INFO  [main] o.a.catalina.core.StandardService[173] - Stopping service [Tomcat]
+2025-08-18 16:24:39.702 INFO  [main] o.s.b.a.l.ConditionEvaluationReportLoggingListener[136] - 
+
+Error starting ApplicationContext. To display the conditions report re-run your application with 'debug' enabled.
+2025-08-18 16:24:39.704 ERROR [main] o.s.b.d.LoggingFailureAnalysisReporter[40] - 
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+Web server failed to start. Port 8192 was already in use.
+
+Action:
+
+Identify and stop the process that's listening on port 8192 or configure this application to listen on another port.
+
+2025-08-18 16:24:39.710 INFO  [main] o.s.s.c.ThreadPoolTaskExecutor[218] - Shutting down ExecutorService 'applicationTaskExecutor'

@@ -1,0 +1,230 @@
+# TMS微服务端口配置
+# 统一管理所有微服务的端口分配
+
+# 核心服务端口配置
+core-services:
+  # 聚合服务（API网关）
+  pd-aggregation:
+    port: 8191
+    context-path: /tms-api
+    description: 聚合服务，主要API入口
+    
+  # 用户服务
+  pd-user:
+    port: 8186
+    context-path: /user-api
+    description: 用户管理服务
+    
+  # 基础数据服务
+  pd-base:
+    port: 8185
+    context-path: /base-api
+    description: 基础数据管理服务
+    
+  # 订单管理服务
+  pd-oms:
+    port: 8187
+    context-path: /oms-api
+    description: 订单管理服务
+    
+  # 工作服务
+  pd-work:
+    port: 8188
+    context-path: /work-api
+    description: 工作流程管理服务
+    
+  # 调度服务
+  pd-dispatch:
+    port: 8189
+    context-path: /dispatch-api
+    description: 调度管理服务
+
+# 业务服务端口配置
+business-services:
+  # 货物管理服务
+  pd-cargo:
+    port: 8201
+    context-path: /cargo-api
+    description: 货物管理服务
+    
+  # 运输资源服务
+  pd-resource:
+    port: 8202
+    context-path: /resource-api
+    description: 运输资源管理服务
+    
+  # 提货服务
+  pd-pickup:
+    port: 8203
+    context-path: /pickup-api
+    description: 提货管理服务
+    
+  # 地理围栏服务
+  pd-geofence:
+    port: 8204
+    context-path: /geofence-api
+    description: 地理围栏服务
+    
+  # 电子签收服务
+  pd-signature:
+    port: 8205
+    context-path: /signature-api
+    description: 电子签收服务
+    
+  # 费率管理服务
+  pd-rate:
+    port: 8206
+    context-path: /rate-api
+    description: 费率管理服务
+    
+  # 计费服务
+  pd-billing:
+    port: 8207
+    context-path: /billing-api
+    description: 计费管理服务
+    
+  # 对账服务
+  pd-reconciliation:
+    port: 8208
+    context-path: /reconciliation-api
+    description: 对账管理服务
+    
+  # 绩效服务
+  pd-performance:
+    port: 8209
+    context-path: /performance-api
+    description: 绩效管理服务
+    
+  # 监控服务
+  pd-monitor:
+    port: 8210
+    context-path: /monitor-api
+    description: 系统监控服务
+    
+  # 合作伙伴服务
+  pd-partner:
+    port: 8211
+    context-path: /partner-api
+    description: 合作伙伴管理服务
+    
+  # 货物跟踪服务
+  pd-tracking:
+    port: 8212
+    context-path: /tracking-api
+    description: 货物跟踪服务
+    
+  # 应付账款服务
+  pd-payable:
+    port: 8213
+    context-path: /payable-api
+    description: 应付账款管理服务
+
+# 技术服务端口配置
+tech-services:
+  # Netty服务
+  pd-netty:
+    port: 8192
+    context-path: /netty-api
+    description: Netty通信服务
+    
+  # Druid监控服务
+  pd-druid:
+    port: 8193
+    context-path: /druid
+    description: Druid数据库监控服务
+
+# Web应用端口配置
+web-applications:
+  # 管理后台
+  pd-web-manager:
+    port: 8301
+    context-path: /manager
+    description: 管理员后台
+    
+  # 客户端
+  pd-web-customer:
+    port: 8302
+    context-path: /customer
+    description: 客户端应用
+    
+  # 司机端
+  pd-web-driver:
+    port: 8303
+    context-path: /driver
+    description: 司机端应用
+    
+  # 快递员端
+  pd-web-courier:
+    port: 8304
+    context-path: /courier
+    description: 快递员端应用
+
+# 前端应用端口配置
+frontend-applications:
+  # 管理后台前端
+  pd-admin-ui:
+    port: 9000
+    description: 管理后台前端
+    
+  # TMS前端
+  pd-tms-ui:
+    port: 9001
+    description: TMS系统前端
+
+# 中间件端口配置
+middleware:
+  # 数据库
+  mysql:
+    port: 3306
+    description: MySQL数据库
+    
+  # 缓存
+  redis:
+    port: 6379
+    description: Redis缓存
+    
+  # 消息队列
+  rabbitmq:
+    port: 5672
+    management-port: 15672
+    description: RabbitMQ消息队列
+    
+  # 配置中心
+  nacos:
+    port: 8848
+    description: Nacos配置中心
+    
+  # 链路追踪
+  zipkin:
+    port: 9411
+    description: Zipkin链路追踪
+    
+  # 监控
+  prometheus:
+    port: 9090
+    description: Prometheus监控
+    
+  grafana:
+    port: 3000
+    description: Grafana可视化
+
+# 负载均衡器端口配置
+load-balancer:
+  nginx:
+    http-port: 80
+    https-port: 443
+    description: Nginx负载均衡器
+
+# 端口范围说明
+port-ranges:
+  core-services: "8185-8199"
+  business-services: "8200-8299"
+  web-applications: "8300-8399"
+  frontend-applications: "9000-9099"
+  middleware: "3000-9999"
+  
+# 环境端口偏移
+environment-offset:
+  dev: 0      # 开发环境不偏移
+  test: 1000  # 测试环境端口+1000
+  prod: 2000  # 生产环境端口+2000

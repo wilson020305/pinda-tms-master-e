@@ -1,0 +1,11 @@
+server:
+  port: 8198
+spring:
+  application:
+    name: pd-rate
+  profiles:
+    active: local
+  cloud:
+    nacos:
+      config:
+        enabled: false

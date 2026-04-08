@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>代理连接测试 - 简化版</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-button:hover {
+            background: #45a049;
+        }
+        .result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+            background: #f9f9f9;
+            border-left: 4px solid #4CAF50;
+        }
+        .result.error {
+            border-left-color: #f44336;
+            background: #ffebee;
+        }
+        .result.success {
+            border-left-color: #4CAF50;
+            background: #e8f5e8;
+        }
+        .config {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔗 代理连接测试 - 简化版</h1>
+        
+        <div class="config">
+            <h3>📋 当前配置</h3>
+            <p><strong>前端端口:</strong> 8080</p>
+            <p><strong>后端端口:</strong> 8191</p>
+            <p><strong>代理路径:</strong> /api → /tms-api</p>
+        </div>
+
+        <h3>🧪 测试按钮</h3>
+        <button class="test-button" onclick="testDirectBackend()">直接测试后端</button>
+        <button class="test-button" onclick="testProxy()">测试代理</button>
+        <button class="test-button" onclick="testFrontend()">测试前端</button>
+        <button class="test-button" onclick="clearResults()">清除结果</button>
+
+        <div id="results"></div>
+    </div>
+
+    <script>
+        function addResult(title, content, type = 'success') {
+            const resultsDiv = document.getElementById('results');
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `result ${type}`;
+            resultDiv.innerHTML = `
+                <h4>${title}</h4>
+                <div>${content}</div>
+                <small>时间: ${new Date().toLocaleTimeString()}</small>
+            `;
+            resultsDiv.appendChild(resultDiv);
+        }
+
+        async function testDirectBackend() {
+            try {
+                const response = await fetch('http://localhost:8191/tms-api/actuator/health');
+                if (response.ok) {
+                    addResult('直接后端测试', '✅ 成功 - 后端服务正常运行', 'success');
+                } else {
+                    addResult('直接后端测试', `⚠️ 响应异常 - 状态码: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                addResult('直接后端测试', `❌ 连接失败 - ${error.message}`, 'error');
+            }
+        }
+
+        async function testProxy() {
+            try {
+                const response = await fetch('/api/actuator/health');
+                if (response.ok) {
+                    addResult('代理测试', '✅ 成功 - 代理工作正常', 'success');
+                } else {
+                    addResult('代理测试', `⚠️ 响应异常 - 状态码: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                addResult('代理测试', `❌ 代理失败 - ${error.message}`, 'error');
+            }
+        }
+
+        async function testFrontend() {
+            try {
+                const response = await fetch('/');
+                if (response.ok) {
+                    addResult('前端测试', '✅ 成功 - 前端服务正常运行', 'success');
+                } else {
+                    addResult('前端测试', `⚠️ 响应异常 - 状态码: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                addResult('前端测试', `❌ 连接失败 - ${error.message}`, 'error');
+            }
+        }
+
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+        }
+
+        // 页面加载完成后自动测试
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                testFrontend();
+                setTimeout(() => testDirectBackend(), 1000);
+                setTimeout(() => testProxy(), 2000);
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

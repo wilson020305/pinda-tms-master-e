@@ -1,0 +1,12 @@
+server:
+  port: 8195
+
+spring:
+  application:
+    name: pd-pickup
+  profiles:
+    active: local
+  cloud:
+    nacos:
+      config:
+        enabled: false

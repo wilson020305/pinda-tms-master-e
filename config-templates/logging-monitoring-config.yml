@@ -1,0 +1,287 @@
+# TMS系统日志和监控配置模板
+# 包含日志输出、性能监控、健康检查等运维相关配置
+
+# 日志配置
+logging:
+  # 日志级别配置
+  level:
+    # 应用日志级别
+    com.itheima.pinda: ${APP_LOG_LEVEL:info}
+    # Spring框架日志级别
+    org.springframework: ${SPRING_LOG_LEVEL:warn}
+    org.springframework.web: ${SPRING_WEB_LOG_LEVEL:info}
+    org.springframework.security: ${SPRING_SECURITY_LOG_LEVEL:warn}
+    org.springframework.transaction: ${SPRING_TRANSACTION_LOG_LEVEL:warn}
+    org.springframework.cloud: ${SPRING_CLOUD_LOG_LEVEL:warn}
+    # 数据库相关日志级别
+    org.mybatis: ${MYBATIS_LOG_LEVEL:warn}
+    com.alibaba.druid: ${DRUID_LOG_LEVEL:warn}
+    # 第三方库日志级别
+    org.apache.http: ${HTTP_LOG_LEVEL:warn}
+    com.netflix: ${NETFLIX_LOG_LEVEL:warn}
+    # 根日志级别
+    root: ${ROOT_LOG_LEVEL:warn}
+  
+  # 日志输出格式
+  pattern:
+    # 控制台输出格式
+    console: '%d{yyyy-MM-dd HH:mm:ss.SSS} [${spring.application.name:-app}] [%thread] %-5level [%X{traceId:-},%X{spanId:-}] %logger{50} - %msg%n'
+    # 文件输出格式
+    file: '%d{yyyy-MM-dd HH:mm:ss.SSS} [${spring.application.name:-app}] [%thread] %-5level [%X{traceId:-},%X{spanId:-}] %logger{50} - %msg%n'
+  
+  # 日志文件配置
+  file:
+    # 日志文件名
+    name: ${LOG_FILE_PATH:logs}/${spring.application.name}.log
+    # 单个日志文件最大大小
+    max-size: ${LOG_FILE_MAX_SIZE:100MB}
+    # 日志文件保留天数
+    max-history: ${LOG_FILE_MAX_HISTORY:30}
+    # 日志文件总大小限制
+    total-size-cap: ${LOG_FILE_TOTAL_SIZE:3GB}
+  
+  # Logback配置
+  logback:
+    rollingpolicy:
+      # 文件滚动策略
+      file-name-pattern: ${LOG_FILE_PATH:logs}/${spring.application.name}.%d{yyyy-MM-dd}.%i.log.gz
+      max-file-size: ${LOG_FILE_MAX_SIZE:100MB}
+      max-history: ${LOG_FILE_MAX_HISTORY:30}
+      total-size-cap: ${LOG_FILE_TOTAL_SIZE:3GB}
+
+# Spring Boot Actuator监控配置
+management:
+  # 监控端点配置
+  endpoints:
+    web:
+      # 暴露的端点
+      exposure:
+        include: ${ACTUATOR_ENDPOINTS:health,info,metrics,prometheus,loggers,env,configprops}
+      # 端点基础路径
+      base-path: ${ACTUATOR_BASE_PATH:/actuator}
+      # 跨域配置
+      cors:
+        allowed-origins: ${ACTUATOR_CORS_ORIGINS:*}
+        allowed-methods: GET,POST
+  
+  # 健康检查配置
+  endpoint:
+    health:
+      # 健康检查详情显示级别
+      show-details: ${HEALTH_SHOW_DETAILS:when-authorized}
+      # 健康检查组件显示
+      show-components: ${HEALTH_SHOW_COMPONENTS:always}
+      # 自定义健康检查
+      group:
+        custom:
+          include: db,redis,diskSpace
+          show-details: always
+    
+    # 信息端点配置
+    info:
+      enabled: true
+    
+    # 指标端点配置
+    metrics:
+      enabled: true
+    
+    # 日志级别端点配置
+    loggers:
+      enabled: ${LOGGERS_ENDPOINT_ENABLED:true}
+    
+    # 环境端点配置
+    env:
+      enabled: ${ENV_ENDPOINT_ENABLED:false}
+  
+  # 指标配置
+  metrics:
+    # 启用JVM指标
+    enable:
+      jvm: true
+      process: true
+      system: true
+      tomcat: true
+      http: true
+      jdbc: true
+      hikaricp: true
+    
+    # Prometheus导出配置
+    export:
+      prometheus:
+        enabled: ${PROMETHEUS_ENABLED:true}
+        step: ${PROMETHEUS_STEP:60s}
+        descriptions: true
+    
+    # 指标标签
+    tags:
+      application: ${spring.application.name}
+      environment: ${spring.profiles.active}
+      version: ${project.version:1.0.0}
+  
+  # 监控服务器配置
+  server:
+    port: ${MANAGEMENT_PORT:${server.port}}
+    address: ${MANAGEMENT_ADDRESS:}
+  
+  # 安全配置
+  security:
+    enabled: ${MANAGEMENT_SECURITY_ENABLED:true}
+
+# 应用信息配置
+info:
+  app:
+    name: ${spring.application.name}
+    description: ${APP_DESCRIPTION:TMS物流管理系统}
+    version: ${project.version:1.0.0}
+    encoding: ${project.build.sourceEncoding:UTF-8}
+    java:
+      version: ${java.version}
+  build:
+    time: ${build.time:unknown}
+    artifact: ${project.artifactId:unknown}
+    group: ${project.groupId:unknown}
+  git:
+    branch: ${git.branch:unknown}
+    commit:
+      id: ${git.commit.id:unknown}
+      time: ${git.commit.time:unknown}
+
+# 性能监控配置
+performance:
+  # 慢请求监控
+  slow-request:
+    enabled: ${SLOW_REQUEST_ENABLED:true}
+    threshold: ${SLOW_REQUEST_THRESHOLD:2000}  # 毫秒
+    log-enabled: ${SLOW_REQUEST_LOG_ENABLED:true}
+  
+  # 方法执行时间监控
+  method-timing:
+    enabled: ${METHOD_TIMING_ENABLED:true}
+    threshold: ${METHOD_TIMING_THRESHOLD:1000}  # 毫秒
+  
+  # 数据库查询监控
+  database:
+    slow-query:
+      enabled: ${SLOW_QUERY_ENABLED:true}
+      threshold: ${SLOW_QUERY_THRESHOLD:1000}  # 毫秒
+      log-enabled: ${SLOW_QUERY_LOG_ENABLED:true}
+  
+  # 内存监控
+  memory:
+    warning-threshold: ${MEMORY_WARNING_THRESHOLD:80}  # 百分比
+    critical-threshold: ${MEMORY_CRITICAL_THRESHOLD:90}  # 百分比
+  
+  # CPU监控
+  cpu:
+    warning-threshold: ${CPU_WARNING_THRESHOLD:80}  # 百分比
+    critical-threshold: ${CPU_CRITICAL_THRESHOLD:90}  # 百分比
+
+# 链路追踪配置
+tracing:
+  # Sleuth配置
+  sleuth:
+    enabled: ${SLEUTH_ENABLED:false}
+    sampler:
+      probability: ${SLEUTH_SAMPLE_RATE:0.1}
+    zipkin:
+      base-url: ${ZIPKIN_BASE_URL:http://localhost:9411}
+      sender:
+        type: ${ZIPKIN_SENDER_TYPE:web}
+  
+  # 自定义追踪配置
+  custom:
+    enabled: ${CUSTOM_TRACING_ENABLED:true}
+    trace-id-header: ${TRACE_ID_HEADER:X-Trace-Id}
+    span-id-header: ${SPAN_ID_HEADER:X-Span-Id}
+
+# 告警配置
+alerting:
+  # 是否启用告警
+  enabled: ${ALERTING_ENABLED:true}
+  
+  # 告警规则
+  rules:
+    # 应用健康检查失败
+    health-check-failure:
+      enabled: true
+      threshold: 3  # 连续失败次数
+    
+    # 内存使用率过高
+    high-memory-usage:
+      enabled: true
+      threshold: 85  # 百分比
+    
+    # CPU使用率过高
+    high-cpu-usage:
+      enabled: true
+      threshold: 85  # 百分比
+    
+    # 慢请求过多
+    too-many-slow-requests:
+      enabled: true
+      threshold: 10  # 每分钟慢请求数量
+    
+    # 错误率过高
+    high-error-rate:
+      enabled: true
+      threshold: 5  # 百分比
+  
+  # 告警通知配置
+  notification:
+    # 邮件通知
+    email:
+      enabled: ${EMAIL_ALERT_ENABLED:false}
+      to: ${EMAIL_ALERT_TO:admin@example.com}
+      from: ${EMAIL_ALERT_FROM:noreply@example.com}
+    
+    # 短信通知
+    sms:
+      enabled: ${SMS_ALERT_ENABLED:false}
+      phone: ${SMS_ALERT_PHONE:}
+    
+    # 钉钉通知
+    dingtalk:
+      enabled: ${DINGTALK_ALERT_ENABLED:false}
+      webhook: ${DINGTALK_WEBHOOK:}
+    
+    # 企业微信通知
+    wechat:
+      enabled: ${WECHAT_ALERT_ENABLED:false}
+      webhook: ${WECHAT_WEBHOOK:}
+
+# 日志收集配置
+log-collection:
+  # ELK配置
+  elk:
+    enabled: ${ELK_ENABLED:false}
+    elasticsearch:
+      hosts: ${ELASTICSEARCH_HOSTS:localhost:9200}
+      index-pattern: ${ELASTICSEARCH_INDEX:tms-logs-%{+YYYY.MM.dd}}
+    logstash:
+      host: ${LOGSTASH_HOST:localhost}
+      port: ${LOGSTASH_PORT:5044}
+  
+  # Fluentd配置
+  fluentd:
+    enabled: ${FLUENTD_ENABLED:false}
+    host: ${FLUENTD_HOST:localhost}
+    port: ${FLUENTD_PORT:24224}
+    tag: ${FLUENTD_TAG:tms.${spring.application.name}}
+
+# 系统监控配置
+system-monitoring:
+  # 磁盘空间监控
+  disk:
+    warning-threshold: ${DISK_WARNING_THRESHOLD:80}  # 百分比
+    critical-threshold: ${DISK_CRITICAL_THRESHOLD:90}  # 百分比
+  
+  # 网络监控
+  network:
+    enabled: ${NETWORK_MONITORING_ENABLED:true}
+    check-interval: ${NETWORK_CHECK_INTERVAL:60}  # 秒
+  
+  # 数据库连接池监控
+  connection-pool:
+    enabled: ${CONNECTION_POOL_MONITORING_ENABLED:true}
+    warning-threshold: ${CONNECTION_POOL_WARNING_THRESHOLD:80}  # 百分比
+    critical-threshold: ${CONNECTION_POOL_CRITICAL_THRESHOLD:90}  # 百分比

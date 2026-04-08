@@ -1,0 +1,47 @@
+{
+  "name": "pd-authority-ui",
+  "version": "1.0.0",
+  "description": "前端项目",
+  "author": "pinda",
+  "license": "Apache 2.0",
+  "scripts": {
+    "dev": "vue-cli-service serve",
+    "build:prod": "vue-cli-service build",
+    "build:stage": "vue-cli-service build --mode staging",
+    "preview": "node build/index.js --preview",
+    "lint": "eslint --ext .js,.vue src"
+  },
+  "keywords": [
+    "vue",
+    "admin",
+    "dashboard",
+    "element-ui",
+    "management-system"
+  ],
+  "dependencies": {
+    "axios": "0.19.2",
+    "element-ui": "2.12.0",
+    "vue": "2.6.10",
+    "vue-router": "3.0.2",
+    "vuex": "3.1.0",
+    "normalize.css": "7.0.0",
+    "nprogress": "0.2.0"
+  },
+  "devDependencies": {
+    "@vue/cli-service": "3.5.3",
+    "@vue/cli-plugin-babel": "3.5.3",
+    "@vue/cli-plugin-eslint": "3.5.1",
+    "vue-template-compiler": "2.6.10",
+    "babel-eslint": "10.0.1",
+    "eslint": "5.15.3",
+    "eslint-plugin-vue": "5.2.2"
+  },
+  "engines": {
+    "node": ">=8.9",
+    "npm": ">= 3.0.0"
+  },
+  "browserslist": [
+    "> 1%",
+    "last 2 versions"
+  ]
+}

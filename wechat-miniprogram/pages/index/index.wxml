@@ -1,0 +1,79 @@
+<!--pages/index/index.wxml-->
+<view class="container">
+  <!-- 用户信息卡片 -->
+  <view class="user-card">
+    <view class="user-avatar">
+      <text class="avatar-icon">👨‍💼</text>
+    </view>
+    <view class="user-info">
+      <text class="user-name">{{userInfo.name || '用户'}}</text>
+      <text class="user-role">物流客户</text>
+      <text class="user-phone">{{userInfo.phone}}</text>
+    </view>
+    <view class="user-actions">
+      <button class="action-btn primary" bindtap="onQuickActionTap" data-url="/pages/order/create">
+        <text class="btn-icon">📝</text>
+        <text class="btn-text">立即下单</text>
+      </button>
+    </view>
+  </view>
+
+  <!-- 核心功能（大按钮，一行一个） -->
+  <view class="quick-actions">
+    <view class="action-list">
+      <view class="quick-row" wx:for="{{quickActions}}" wx:key="id" bindtap="onQuickActionTap" data-url="{{item.url}}">
+        <text class="quick-row-icon">{{item.icon}}</text>
+
+        <text class="quick-row-text">{{item.name}}</text>
+      </view>
+    </view>
+  </view>
+  <!-- 数据统计 -->
+  <view class="stats-card">
+    <view class="stats-header">
+      <text class="stats-title">订单统计</text>
+      <text class="stats-subtitle">最近概览</text>
+    </view>
+    <view class="stats-grid">
+      <view class="stat-item">
+        <text class="stat-icon">📦</text>
+        <text class="stat-num">{{orderStats.total}}</text>
+        <text class="stat-label">总订单</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-icon">⏳</text>
+        <text class="stat-num">{{orderStats.pending}}</text>
+        <text class="stat-label">待处理</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-icon">🚚</text>
+        <text class="stat-num">{{orderStats.shipped}}</text>
+        <text class="stat-label">运输中</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-icon">✅</text>
+        <text class="stat-num">{{orderStats.delivered}}</text>
+        <text class="stat-label">已送达</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 最近订单 -->
+  <view class="recent-orders" wx:if="{{recentOrders && recentOrders.length}}">
+    <view class="section-header">
+      <text class="section-title">最近订单</text>
+      <text class="section-subtitle">仅展示最近3条</text>
+    </view>
+    <view class="order-list">
+      <view class="order-item" wx:for="{{recentOrders}}" wx:key="id" bindtap="viewOrderDetail" data-id="{{item.id}}">
+        <view class="order-header">
+          <text class="order-number">{{item.orderNo || ('#'+item.id)}}</text>
+          <text class="order-status">{{item.status}}</text>
+        </view>
+        <view class="order-body">
+          <text class="order-route">{{item.pickupCity}} → {{item.deliveryCity}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

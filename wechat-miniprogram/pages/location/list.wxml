@@ -1,0 +1,181 @@
+<!--pages/location/list.wxml-->
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <text class="page-title">地点管理</text>
+    <view class="header-actions">
+      <view class="action-btn" bindtap="viewNearbyLocations" wx:if="{{userLocation}}">
+        <text class="iconfont icon-location"></text>
+      </view>
+      <view class="action-btn" bindtap="toggleFilter">
+        <text class="iconfont icon-filter"></text>
+      </view>
+      <view class="action-btn primary" bindtap="createLocation">
+        <text class="iconfont icon-plus"></text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 搜索栏 -->
+  <view class="search-section">
+    <view class="search-box">
+      <text class="iconfont icon-search"></text>
+      <input 
+        class="search-input" 
+        placeholder="搜索地点名称、地址或联系人"
+        value="{{searchKeyword}}"
+        bindinput="onSearchInput"
+        bindconfirm="onSearchConfirm"
+      />
+      <view class="search-clear" bindtap="onSearchClear" wx:if="{{searchKeyword}}">
+        <text class="iconfont icon-close"></text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 筛选面板 -->
+  <view class="filter-panel {{showFilter ? 'show' : ''}}" wx:if="{{showFilter}}">
+    <view class="filter-content">
+      <view class="filter-item">
+        <text class="filter-label">地点类型</text>
+        <picker 
+          range="{{typeOptions}}" 
+          range-key="text" 
+          bindchange="onTypeChange"
+          value="{{selectedType}}"
+        >
+          <view class="filter-value">
+            {{typeOptions[selectedType] ? typeOptions[selectedType].text : '全部类型'}}
+            <text class="iconfont icon-arrow-down"></text>
+          </view>
+        </picker>
+      </view>
+      
+      <view class="filter-item">
+        <text class="filter-label">状态</text>
+        <picker 
+          range="{{statusOptions}}" 
+          range-key="text" 
+          bindchange="onStatusChange"
+          value="{{selectedStatus}}"
+        >
+          <view class="filter-value">
+            {{statusOptions[selectedStatus] ? statusOptions[selectedStatus].text : '全部状态'}}
+            <text class="iconfont icon-arrow-down"></text>
+          </view>
+        </picker>
+      </view>
+      
+      <view class="filter-actions">
+        <button class="filter-btn reset" bindtap="resetFilter">重置</button>
+        <button class="filter-btn apply" bindtap="applyFilter">应用</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 附近地点提示 -->
+  <view class="nearby-tip" wx:if="{{showNearby}}">
+    <text class="iconfont icon-location"></text>
+    <text class="tip-text">显示附近10公里内的地点</text>
+    <view class="tip-close" bindtap="refreshLocationList">
+      <text class="iconfont icon-close"></text>
+    </view>
+  </view>
+
+  <!-- 地点列表 -->
+  <view class="location-list">
+    <view 
+      class="location-item" 
+      wx:for="{{locations}}" 
+      wx:key="id"
+      bindtap="viewLocationDetail"
+      data-id="{{item.id}}"
+    >
+      <view class="location-header">
+        <view class="location-info">
+          <text class="location-name">{{item.name}}</text>
+          <view class="location-tags">
+            <text class="tag type">{{item.typeText || getTypeText(item.type)}}</text>
+            <text class="tag status {{item.status}}">{{item.statusText || getStatusText(item.status)}}</text>
+          </view>
+        </view>
+        <view class="location-distance" wx:if="{{item.distance}}">
+          <text class="distance-text">{{formatDistance(item.distance)}}</text>
+        </view>
+      </view>
+      
+      <view class="location-address">
+        <text class="iconfont icon-location"></text>
+        <text class="address-text">{{item.fullAddress || item.address}}</text>
+      </view>
+      
+      <view class="location-contact" wx:if="{{item.contactName || item.contactPhone}}">
+        <text class="iconfont icon-user"></text>
+        <text class="contact-name">{{item.contactName || '联系人'}}</text>
+        <text class="contact-phone">{{item.contactPhone}}</text>
+      </view>
+      
+      <view class="location-hours" wx:if="{{item.businessHoursText}}">
+        <text class="iconfont icon-time"></text>
+        <text class="hours-text">营业时间：{{item.businessHoursText}}</text>
+      </view>
+      
+      <view class="location-actions">
+        <button 
+          class="action-btn-small" 
+          bindtap="makeCall"
+          data-phone="{{item.contactPhone}}"
+          catchtap="true"
+          wx:if="{{item.contactPhone}}"
+        >
+          <text class="iconfont icon-phone"></text>
+          <text>电话</text>
+        </button>
+        
+        <button 
+          class="action-btn-small" 
+          bindtap="viewInMap"
+          data-longitude="{{item.longitude}}"
+          data-latitude="{{item.latitude}}"
+          data-name="{{item.name}}"
+          catchtap="true"
+          wx:if="{{item.longitude && item.latitude}}"
+        >
+          <text class="iconfont icon-map"></text>
+          <text>地图</text>
+        </button>
+        
+        <button 
+          class="action-btn-small" 
+          bindtap="editLocation"
+          data-id="{{item.id}}"
+          catchtap="true"
+        >
+          <text class="iconfont icon-edit"></text>
+          <text>编辑</text>
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{locations.length === 0 && !loading}}">
+    <view class="empty-icon">
+      <text class="iconfont icon-location-empty"></text>
+    </view>
+    <text class="empty-text">暂无地点信息</text>
+    <button class="empty-btn" bindtap="createLocation">创建地点</button>
+  </view>
+
+  <!-- 加载更多 -->
+  <view class="load-more" wx:if="{{hasMore && !loading}}">
+    <text class="load-text">上拉加载更多</text>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-wrapper" wx:if="{{loading}}">
+    <view class="loading">
+      <text class="loading-text">{{refreshing ? '刷新中...' : '加载中...'}}</text>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>代理配置测试</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .success { color: green; }
+        .error { color: red; }
+        .info { color: blue; }
+        button { padding: 10px 20px; margin: 5px; background: #007bff; color: white; border: none; border-radius: 3px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .result { margin: 10px 0; padding: 10px; background: #f8f9fa; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <h1>代理配置测试页面</h1>
+    
+    <div class="test-section">
+        <h3>测试1: 直接访问后端接口</h3>
+        <p>测试前端是否能直接访问后端接口（应该失败）</p>
+        <button onclick="testDirectBackend()">测试直接访问后端</button>
+        <div id="result1" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>测试2: 通过代理访问登录接口</h3>
+        <p>测试前端通过代理访问登录接口（应该成功）</p>
+        <button onclick="testProxyLogin()">测试代理登录接口</button>
+        <div id="result2" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>测试3: 通过代理访问登录日志接口</h3>
+        <p>测试前端通过代理访问登录日志接口（应该成功）</p>
+        <button onclick="testProxyLoginLog()">测试代理登录日志接口</button>
+        <div id="result3" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>测试4: 检查代理配置</h3>
+        <p>检查当前页面的代理配置信息</p>
+        <button onclick="checkProxyConfig()">检查代理配置</button>
+        <div id="result4" class="result"></div>
+    </div>
+
+    <script>
+        function showResult(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<span class="${type}">${message}</span>`;
+        }
+        
+        function testDirectBackend() {
+            showResult('result1', '正在测试直接访问后端...', 'info');
+            
+            fetch('http://localhost:8191/authority/anno/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    username: 'admin',
+                    password: '123456'
+                })
+            })
+            .then(response => {
+                if (response.ok) {
+                    showResult('result1', '✅ 直接访问后端成功！这说明CORS配置有问题', 'error');
+                } else {
+                    showResult('result1', `❌ 直接访问后端失败，状态码: ${response.status}`, 'error');
+                }
+            })
+            .catch(error => {
+                showResult('result1', `❌ 直接访问后端失败: ${error.message}`, 'error');
+            });
+        }
+        
+        function testProxyLogin() {
+            showResult('result2', '正在测试代理登录接口...', 'info');
+            
+            fetch('/tms-api/authority/anno/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    username: 'admin',
+                    password: '123456'
+                })
+            })
+            .then(response => {
+                if (response.ok) {
+                    showResult('result2', '✅ 代理登录接口测试成功！', 'success');
+                } else {
+                    showResult('result2', `❌ 代理登录接口测试失败，状态码: ${response.status}`, 'error');
+                }
+                return response.json();
+            })
+            .then(data => {
+                showResult('result2', `✅ 代理登录接口测试成功！响应数据: ${JSON.stringify(data, null, 2)}`, 'success');
+            })
+            .catch(error => {
+                showResult('result2', `❌ 代理登录接口测试失败: ${error.message}`, 'error');
+            });
+        }
+        
+        function testProxyLoginLog() {
+            showResult('result3', '正在测试代理登录日志接口...', 'info');
+            
+            fetch('/tms-api/authority/loginLog/anno/login/admin?description=测试登录')
+                .then(response => {
+                    if (response.ok) {
+                        showResult('result3', '✅ 代理登录日志接口测试成功！', 'success');
+                    } else {
+                        showResult('result3', `❌ 代理登录日志接口测试失败，状态码: ${response.status}`, 'error');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    showResult('result3', `✅ 代理登录日志接口测试成功！响应数据: ${JSON.stringify(data, null, 2)}`, 'success');
+                })
+                .catch(error => {
+                    showResult('result3', `❌ 代理登录日志接口测试失败: ${error.message}`, 'error');
+                });
+        }
+        
+        function checkProxyConfig() {
+            const config = {
+                frontendPort: window.location.port || '3000',
+                backendPort: '8191',
+                proxyPath: '/tms-api',
+                backendBase: 'http://localhost:8191'
+            };
+            
+            showResult('result4', `
+                <strong>当前代理配置:</strong><br>
+                • 前端端口: ${config.frontendPort}<br>
+                • 后端端口: ${config.backendPort}<br>
+                • 代理路径: ${config.proxyPath}<br>
+                • 后端地址: ${config.backendBase}<br>
+                • 代理规则: ${config.proxyPath} → ${config.backendBase}<br>
+                • 示例: ${config.proxyPath}/authority/anno/login → ${config.backendBase}/authority/anno/login
+            `, 'info');
+        }
+        
+        // 页面加载完成后自动检查配置
+        window.onload = function() {
+            checkProxyConfig();
+        };
+    </script>
+</body>
+</html>

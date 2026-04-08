@@ -1,0 +1,302 @@
+# TMS系统缓存和数据库优化配置模板
+# 包含Redis缓存配置和数据库连接池优化配置
+
+# 数据源配置
+spring:
+  datasource:
+    # 数据库连接配置
+    type: com.alibaba.druid.pool.DruidDataSource
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:pinda_tms}?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=${DB_USE_SSL:false}&serverTimezone=Asia/Shanghai&allowMultiQueries=true&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:zxcvbnm2710}
+    
+    # Druid连接池配置
+    druid:
+      # 初始连接数
+      initial-size: ${DB_INITIAL_SIZE:5}
+      # 最大连接数
+      max-active: ${DB_MAX_ACTIVE:20}
+      # 最小空闲连接数
+      min-idle: ${DB_MIN_IDLE:5}
+      # 获取连接等待超时时间（毫秒）
+      max-wait: ${DB_MAX_WAIT:60000}
+      # 是否缓存preparedStatement
+      pool-prepared-statements: ${DB_POOL_PREPARED_STATEMENTS:true}
+      # 每个连接上PSCache的大小
+      max-pool-prepared-statement-per-connection-size: ${DB_MAX_POOL_PREPARED_STATEMENT_SIZE:20}
+      # 配置间隔多久才进行一次检测，检测需要关闭的空闲连接（毫秒）
+      time-between-eviction-runs-millis: ${DB_TIME_BETWEEN_EVICTION_RUNS:60000}
+      # 配置一个连接在池中最小生存的时间（毫秒）
+      min-evictable-idle-time-millis: ${DB_MIN_EVICTABLE_IDLE_TIME:300000}
+      # 配置一个连接在池中最大生存的时间（毫秒）
+      max-evictable-idle-time-millis: ${DB_MAX_EVICTABLE_IDLE_TIME:900000}
+      # 用来检测连接是否有效的sql
+      validation-query: SELECT 1 FROM DUAL
+      # 检测连接是否有效的超时时间
+      validation-query-timeout: ${DB_VALIDATION_QUERY_TIMEOUT:30}
+      # 申请连接的时候检测
+      test-on-borrow: ${DB_TEST_ON_BORROW:false}
+      # 归还连接的时候检测
+      test-on-return: ${DB_TEST_ON_RETURN:false}
+      # 连接空闲时检测
+      test-while-idle: ${DB_TEST_WHILE_IDLE:true}
+      # 是否自动回收超时连接
+      remove-abandoned: ${DB_REMOVE_ABANDONED:true}
+      # 超时时间（秒）
+      remove-abandoned-timeout: ${DB_REMOVE_ABANDONED_TIMEOUT:1800}
+      # 关闭abanded连接时输出错误日志
+      log-abandoned: ${DB_LOG_ABANDONED:true}
+      
+      # 监控统计配置
+      stat-view-servlet:
+        enabled: ${DRUID_STAT_VIEW_ENABLED:true}
+        url-pattern: ${DRUID_STAT_VIEW_URL_PATTERN:/druid/*}
+        login-username: ${DRUID_STAT_VIEW_USERNAME:admin}
+        login-password: ${DRUID_STAT_VIEW_PASSWORD:admin123}
+        reset-enable: ${DRUID_STAT_VIEW_RESET_ENABLE:false}
+        # 允许访问的IP
+        allow: ${DRUID_STAT_VIEW_ALLOW:127.0.0.1,192.168.0.0/16}
+        # 拒绝访问的IP
+        deny: ${DRUID_STAT_VIEW_DENY:}
+      
+      # Web应用监控配置
+      web-stat-filter:
+        enabled: ${DRUID_WEB_STAT_FILTER_ENABLED:true}
+        url-pattern: ${DRUID_WEB_STAT_FILTER_URL_PATTERN:/*}
+        exclusions: ${DRUID_WEB_STAT_FILTER_EXCLUSIONS:*.js,*.gif,*.jpg,*.png,*.css,*.ico,/druid/*}
+        session-stat-enable: ${DRUID_WEB_STAT_FILTER_SESSION_STAT_ENABLE:true}
+        session-stat-max-count: ${DRUID_WEB_STAT_FILTER_SESSION_STAT_MAX_COUNT:1000}
+      
+      # 过滤器配置
+      filter:
+        # 统计过滤器
+        stat:
+          enabled: ${DRUID_FILTER_STAT_ENABLED:true}
+          # 慢SQL记录
+          log-slow-sql: ${DRUID_FILTER_STAT_LOG_SLOW_SQL:true}
+          slow-sql-millis: ${DRUID_FILTER_STAT_SLOW_SQL_MILLIS:1000}
+          # 合并SQL
+          merge-sql: ${DRUID_FILTER_STAT_MERGE_SQL:true}
+        
+        # 防火墙过滤器
+        wall:
+          enabled: ${DRUID_FILTER_WALL_ENABLED:true}
+          config:
+            # 允许多语句
+            multi-statement-allow: ${DRUID_FILTER_WALL_MULTI_STATEMENT_ALLOW:true}
+            # 允许非基本语句
+            none-base-statement-allow: ${DRUID_FILTER_WALL_NONE_BASE_STATEMENT_ALLOW:false}
+            # 检查UPDATE语句
+            update-check: ${DRUID_FILTER_WALL_UPDATE_CHECK:true}
+            # 检查SELECT语句
+            select-check: ${DRUID_FILTER_WALL_SELECT_CHECK:true}
+            # 检查DELETE语句
+            delete-check: ${DRUID_FILTER_WALL_DELETE_CHECK:true}
+            # 是否允许删除
+            delete-allow: ${DRUID_FILTER_WALL_DELETE_ALLOW:true}
+            # 是否允许删除表
+            drop-table-allow: ${DRUID_FILTER_WALL_DROP_TABLE_ALLOW:false}
+        
+        # 日志过滤器
+        slf4j:
+          enabled: ${DRUID_FILTER_SLF4J_ENABLED:true}
+          statement-create-after-log-enabled: false
+          statement-close-after-log-enabled: false
+          result-set-open-after-log-enabled: false
+          result-set-close-after-log-enabled: false
+
+  # Redis配置
+  redis:
+    # 连接配置
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASSWORD:}
+    database: ${REDIS_DATABASE:0}
+    # 连接超时时间
+    timeout: ${REDIS_TIMEOUT:5000ms}
+    # 连接池配置
+    lettuce:
+      pool:
+        # 最大连接数
+        max-active: ${REDIS_POOL_MAX_ACTIVE:20}
+        # 最大空闲连接数
+        max-idle: ${REDIS_POOL_MAX_IDLE:8}
+        # 最小空闲连接数
+        min-idle: ${REDIS_POOL_MIN_IDLE:2}
+        # 获取连接最大等待时间
+        max-wait: ${REDIS_POOL_MAX_WAIT:-1ms}
+      # 关闭超时时间
+      shutdown-timeout: ${REDIS_SHUTDOWN_TIMEOUT:100ms}
+    
+    # 集群配置（可选）
+    cluster:
+      nodes: ${REDIS_CLUSTER_NODES:}
+      max-redirects: ${REDIS_CLUSTER_MAX_REDIRECTS:3}
+    
+    # 哨兵配置（可选）
+    sentinel:
+      master: ${REDIS_SENTINEL_MASTER:}
+      nodes: ${REDIS_SENTINEL_NODES:}
+
+  # 缓存配置
+  cache:
+    type: ${CACHE_TYPE:redis}
+    redis:
+      # 缓存过期时间
+      time-to-live: ${CACHE_TTL:3600000}  # 1小时
+      # 是否缓存空值
+      cache-null-values: ${CACHE_NULL_VALUES:false}
+      # 键前缀
+      key-prefix: ${CACHE_KEY_PREFIX:tms:}
+      # 是否使用键前缀
+      use-key-prefix: ${CACHE_USE_KEY_PREFIX:true}
+      # 是否启用统计
+      enable-statistics: ${CACHE_ENABLE_STATISTICS:true}
+
+# MyBatis Plus配置
+mybatis-plus:
+  # Mapper文件位置
+  mapper-locations: classpath*:mapper/**/*Mapper.xml
+  # 实体类包路径
+  type-aliases-package: com.itheima.pinda.**.entity
+  # 配置
+  configuration:
+    # 驼峰命名转换
+    map-underscore-to-camel-case: true
+    # 缓存配置
+    cache-enabled: ${MYBATIS_CACHE_ENABLED:true}
+    # 延迟加载
+    lazy-loading-enabled: ${MYBATIS_LAZY_LOADING_ENABLED:false}
+    # 积极延迟加载
+    aggressive-lazy-loading: ${MYBATIS_AGGRESSIVE_LAZY_LOADING:false}
+    # 是否允许单一语句返回多结果集
+    multiple-result-sets-enabled: true
+    # 使用列标签代替列名
+    use-column-label: true
+    # 使用生成的键
+    use-generated-keys: true
+    # 给予被嵌套的resultMap以字段-属性的映射支持
+    auto-mapping-behavior: partial
+    # 对于未知的SQL查询，允许返回不同的结果集以达到通用的效果
+    auto-mapping-unknown-column-behavior: none
+    # 配置默认的执行器
+    default-executor-type: simple
+    # 对象工厂和对象包装器工厂
+    default-statement-timeout: ${MYBATIS_DEFAULT_STATEMENT_TIMEOUT:30}
+    # 设置超时时间
+    default-fetch-size: ${MYBATIS_DEFAULT_FETCH_SIZE:100}
+    # 是否开启自动驼峰命名规则映射
+    map-underscore-to-camel-case: true
+    # 当设置为true的时候，懒加载的对象可能被任何懒属性全部加载
+    aggressive-lazy-loading: false
+    # 允许JDBC 生成主键
+    use-generated-keys: true
+    # 给予被嵌套的resultMap以字段-属性的映射支持
+    auto-mapping-behavior: partial
+    # 配置JdbcTypeForNull
+    jdbc-type-for-null: 'null'
+    # 日志实现
+    log-impl: ${MYBATIS_LOG_IMPL:org.apache.ibatis.logging.slf4j.Slf4jImpl}
+  
+  # 全局配置
+  global-config:
+    # 数据库配置
+    db-config:
+      # 主键类型
+      id-type: ${MYBATIS_ID_TYPE:ID_WORKER}
+      # 字段策略
+      field-strategy: ${MYBATIS_FIELD_STRATEGY:NOT_NULL}
+      # 表名下划线命名
+      table-underline: ${MYBATIS_TABLE_UNDERLINE:true}
+      # 大写命名
+      capital-mode: ${MYBATIS_CAPITAL_MODE:false}
+      # 逻辑删除字段
+      logic-delete-field: ${MYBATIS_LOGIC_DELETE_FIELD:deleted}
+      # 逻辑删除值
+      logic-delete-value: ${MYBATIS_LOGIC_DELETE_VALUE:1}
+      # 逻辑未删除值
+      logic-not-delete-value: ${MYBATIS_LOGIC_NOT_DELETE_VALUE:0}
+    # 是否控制台 print mybatis-plus 的 LOGO
+    banner: ${MYBATIS_BANNER:false}
+
+# 数据库性能优化配置
+database:
+  performance:
+    # 慢查询监控
+    slow-query:
+      enabled: ${DB_SLOW_QUERY_ENABLED:true}
+      threshold: ${DB_SLOW_QUERY_THRESHOLD:1000}  # 毫秒
+      log-enabled: ${DB_SLOW_QUERY_LOG_ENABLED:true}
+    
+    # 连接池监控
+    connection-pool:
+      enabled: ${DB_CONNECTION_POOL_MONITORING_ENABLED:true}
+      warning-threshold: ${DB_CONNECTION_POOL_WARNING_THRESHOLD:80}  # 百分比
+      critical-threshold: ${DB_CONNECTION_POOL_CRITICAL_THRESHOLD:90}  # 百分比
+    
+    # 查询优化
+    query-optimization:
+      # 批量操作大小
+      batch-size: ${DB_BATCH_SIZE:1000}
+      # 分页大小限制
+      max-page-size: ${DB_MAX_PAGE_SIZE:1000}
+      # 是否启用查询缓存
+      query-cache-enabled: ${DB_QUERY_CACHE_ENABLED:true}
+
+# Redis性能优化配置
+redis:
+  performance:
+    # 连接池监控
+    connection-pool:
+      enabled: ${REDIS_CONNECTION_POOL_MONITORING_ENABLED:true}
+      warning-threshold: ${REDIS_CONNECTION_POOL_WARNING_THRESHOLD:80}  # 百分比
+      critical-threshold: ${REDIS_CONNECTION_POOL_CRITICAL_THRESHOLD:90}  # 百分比
+    
+    # 缓存策略
+    cache-strategy:
+      # 默认过期时间
+      default-ttl: ${REDIS_DEFAULT_TTL:3600}  # 秒
+      # 最大过期时间
+      max-ttl: ${REDIS_MAX_TTL:86400}  # 秒
+      # 缓存预热
+      warm-up-enabled: ${REDIS_WARM_UP_ENABLED:false}
+      # 缓存穿透保护
+      penetration-protection: ${REDIS_PENETRATION_PROTECTION:true}
+      # 缓存雪崩保护
+      avalanche-protection: ${REDIS_AVALANCHE_PROTECTION:true}
+    
+    # 序列化配置
+    serialization:
+      # 序列化方式
+      type: ${REDIS_SERIALIZATION_TYPE:json}  # json, kryo, jdk
+      # 压缩
+      compression-enabled: ${REDIS_COMPRESSION_ENABLED:false}
+
+# 缓存策略配置
+cache:
+  strategy:
+    # 用户信息缓存
+    user:
+      ttl: ${CACHE_USER_TTL:1800}  # 30分钟
+      max-size: ${CACHE_USER_MAX_SIZE:10000}
+    
+    # 权限信息缓存
+    permission:
+      ttl: ${CACHE_PERMISSION_TTL:3600}  # 1小时
+      max-size: ${CACHE_PERMISSION_MAX_SIZE:5000}
+    
+    # 字典数据缓存
+    dictionary:
+      ttl: ${CACHE_DICTIONARY_TTL:7200}  # 2小时
+      max-size: ${CACHE_DICTIONARY_MAX_SIZE:1000}
+    
+    # 配置信息缓存
+    config:
+      ttl: ${CACHE_CONFIG_TTL:3600}  # 1小时
+      max-size: ${CACHE_CONFIG_MAX_SIZE:500}
+    
+    # 业务数据缓存
+    business:
+      ttl: ${CACHE_BUSINESS_TTL:1800}  # 30分钟
+      max-size: ${CACHE_BUSINESS_MAX_SIZE:20000}

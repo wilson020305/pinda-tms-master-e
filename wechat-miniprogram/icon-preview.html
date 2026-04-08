@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>删除图标设计方案预览</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .icon-section {
+            margin-bottom: 40px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+        }
+        .icon-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        .icon-description {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        .icon-preview {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+        .icon-sizes {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        .size-label {
+            font-size: 12px;
+            color: #999;
+            margin-right: 5px;
+        }
+        .mock-card {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            position: relative;
+            width: 200px;
+            margin-top: 15px;
+        }
+        .mock-card .delete-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .mock-card .delete-btn:hover {
+            transform: scale(1.1);
+        }
+        .mock-content {
+            color: #666;
+            font-size: 14px;
+        }
+        .comparison {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>删除图标设计方案</h1>
+        
+        <div class="icon-section">
+            <div class="icon-title">方案一：线条型图标</div>
+            <div class="icon-description">
+                <strong>设计理念：</strong>采用简约的线条设计，符合现代极简主义风格。使用细线条和圆形边框，视觉上更加轻盈，不会过于突兀。适合追求简洁美观的界面设计。
+            </div>
+            <div class="icon-preview">
+                <div class="icon-sizes">
+                    <span class="size-label">16px:</span>
+                    <img src="images/delete-line.svg" width="16" height="16" alt="线条型-16px">
+                    <span class="size-label">24px:</span>
+                    <img src="images/delete-line.svg" width="24" height="24" alt="线条型-24px">
+                    <span class="size-label">32px:</span>
+                    <img src="images/delete-line.svg" width="32" height="32" alt="线条型-32px">
+                </div>
+            </div>
+            <div class="mock-card">
+                <img src="images/delete-line.svg" width="20" height="20" class="delete-btn" alt="删除">
+                <div class="mock-content">
+                    <div style="font-weight: 600; margin-bottom: 8px;">货物 1</div>
+                    <div>重量: 10kg | 体积: 2m³</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="icon-section">
+            <div class="icon-title">方案二：面型图标</div>
+            <div class="icon-description">
+                <strong>设计理念：</strong>采用实心填充设计，视觉冲击力更强，更容易识别。使用现代扁平化风格，色彩饱满，适合需要明确操作提示的场景。
+            </div>
+            <div class="icon-preview">
+                <div class="icon-sizes">
+                    <span class="size-label">16px:</span>
+                    <img src="images/delete-filled.svg" width="16" height="16" alt="面型-16px">
+                    <span class="size-label">24px:</span>
+                    <img src="images/delete-filled.svg" width="24" height="24" alt="面型-24px">
+                    <span class="size-label">32px:</span>
+                    <img src="images/delete-filled.svg" width="32" height="32" alt="面型-32px">
+                </div>
+            </div>
+            <div class="mock-card">
+                <img src="images/delete-filled.svg" width="20" height="20" class="delete-btn" alt="删除">
+                <div class="mock-content">
+                    <div style="font-weight: 600; margin-bottom: 8px;">货物 2</div>
+                    <div>重量: 15kg | 体积: 3m³</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="icon-section">
+            <div class="icon-title">方案三：渐变型图标</div>
+            <div class="icon-description">
+                <strong>设计理念：</strong>采用现代渐变设计，增加视觉层次感和时尚感。渐变色彩从浅到深，营造立体效果，适合追求现代感和品质感的应用界面。
+            </div>
+            <div class="icon-preview">
+                <div class="icon-sizes">
+                    <span class="size-label">16px:</span>
+                    <img src="images/delete-gradient.svg" width="16" height="16" alt="渐变型-16px">
+                    <span class="size-label">24px:</span>
+                    <img src="images/delete-gradient.svg" width="24" height="24" alt="渐变型-24px">
+                    <span class="size-label">32px:</span>
+                    <img src="images/delete-gradient.svg" width="32" height="32" alt="渐变型-32px">
+                </div>
+            </div>
+            <div class="mock-card">
+                <img src="images/delete-gradient.svg" width="20" height="20" class="delete-btn" alt="删除">
+                <div class="mock-content">
+                    <div style="font-weight: 600; margin-bottom: 8px;">货物 3</div>
+                    <div>重量: 8kg | 体积: 1.5m³</div>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top: 40px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
+            <h3 style="color: #333; margin-bottom: 15px;">使用建议</h3>
+            <ul style="color: #666; line-height: 1.8;">
+                <li><strong>线条型：</strong>适合简约风格的应用，不会干扰主要内容的视觉焦点</li>
+                <li><strong>面型：</strong>适合需要明确操作提示的场景，删除操作更加明显</li>
+                <li><strong>渐变型：</strong>适合追求现代感的高端应用，提升整体视觉品质</li>
+            </ul>
+            <p style="color: #666; margin-top: 15px;">
+                所有图标均采用SVG矢量格式，支持任意缩放而不失真，颜色可根据主题需要进行调整。
+            </p>
+        </div>
+    </div>
+</body>
+</html>

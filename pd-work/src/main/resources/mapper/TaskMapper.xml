@@ -1,0 +1,384 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itheima.pinda.mapper.TaskMapper">
+
+    <!-- 基础结果映射 -->
+    <resultMap id="BaseResultMap" type="com.itheima.pinda.entity.Task">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="description" property="description"/>
+        <result column="type" property="type"/>
+        <result column="status" property="status"/>
+        <result column="priority" property="priority"/>
+        <result column="workflow_id" property="workflowId"/>
+        <result column="workflow_instance_id" property="workflowInstanceId"/>
+        <result column="parent_task_id" property="parentTaskId"/>
+        <result column="configuration" property="configuration"/>
+        <result column="input_parameters" property="inputParameters"/>
+        <result column="output_result" property="outputResult"/>
+        <result column="error_message" property="errorMessage"/>
+        <result column="executor_id" property="executorId"/>
+        <result column="executor_name" property="executorName"/>
+        <result column="assignee_id" property="assigneeId"/>
+        <result column="assignee_name" property="assigneeName"/>
+        <result column="planned_start_time" property="plannedStartTime"/>
+        <result column="planned_end_time" property="plannedEndTime"/>
+        <result column="actual_start_time" property="actualStartTime"/>
+        <result column="actual_end_time" property="actualEndTime"/>
+        <result column="timeout_minutes" property="timeoutMinutes"/>
+        <result column="retry_count" property="retryCount"/>
+        <result column="max_retry_count" property="maxRetryCount"/>
+        <result column="creator_id" property="creatorId"/>
+        <result column="creator_name" property="creatorName"/>
+        <result column="updater_id" property="updaterId"/>
+        <result column="updater_name" property="updaterName"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="deleted" property="deleted"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="remark" property="remark"/>
+        <result column="tags" property="tags"/>
+        <result column="progress" property="progress"/>
+        <result column="execution_log" property="executionLog"/>
+    </resultMap>
+
+    <!-- 基础字段 -->
+    <sql id="Base_Column_List">
+        id, name, description, type, status, priority, workflow_id, workflow_instance_id,
+        parent_task_id, configuration, input_parameters, output_result, error_message,
+        executor_id, executor_name, assignee_id, assignee_name, planned_start_time,
+        planned_end_time, actual_start_time, actual_end_time, timeout_minutes,
+        retry_count, max_retry_count, creator_id, creator_name, updater_id, updater_name,
+        create_time, update_time, deleted, tenant_id, remark, tags, progress, execution_log
+    </sql>
+
+    <!-- 根据工作流实例ID查询任务 -->
+    <select id="selectByWorkflowInstance" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_task
+        WHERE workflow_instance_id = #{workflowInstanceId} AND deleted = 0
+        ORDER BY create_time ASC
+    </select>
+
+    <!-- 根据分配人查询任务 -->
+    <select id="selectByAssignee" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_task
+        WHERE assignee_id = #{assigneeId} AND deleted = 0
+        ORDER BY priority DESC, create_time DESC
+    </select>
+
+    <!-- 根据执行人查询任务 -->
+    <select id="selectByExecutor" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_task
+        WHERE executor_id = #{executorId} AND deleted = 0
+        ORDER BY actual_start_time DESC
+    </select>
+
+    <!-- 查询待处理任务 -->
+    <select id="selectPendingTasks" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_task
+        WHERE assignee_id = #{assigneeId} AND status = 'PENDING' AND deleted = 0
+        ORDER BY priority DESC, create_time ASC
+    </select>
+
+    <!-- 查询正在执行的任务 -->
+    <select id="selectRunningTasks" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_task
+        WHERE executor_id = #{executorId} AND status = 'RUNNING' AND deleted = 0
+        ORDER BY actual_start_time ASC
+    </select>
+
+    <!-- 查询超时任务 -->
+    <select id="selectTimeoutTasks" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_task
+        WHERE status = 'RUNNING'
+        AND timeout_minutes IS NOT NULL
+        AND actual_start_time IS NOT NULL
+        AND TIMESTAMPDIFF(MINUTE, actual_start_time, NOW()) > timeout_minutes
+        AND deleted = 0
+    </select>
+
+    <!-- 根据状态和类型查询任务 -->
+    <select id="selectByStatusAndType" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_task
+        WHERE status = #{status} AND type = #{type} AND deleted = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 查询可重试的失败任务 -->
+    <select id="selectRetryableTasks" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_task
+        WHERE status = 'FAILED'
+        AND retry_count &lt; max_retry_count
+        AND deleted = 0
+        ORDER BY create_time ASC
+    </select>
+
+    <!-- 更新任务状态 -->
+    <update id="updateTaskStatus">
+        UPDATE pd_task
+        SET status = #{status}, update_time = #{updateTime}
+        WHERE id = #{taskId}
+    </update>
+
+    <!-- 更新任务进度 -->
+    <update id="updateTaskProgress">
+        UPDATE pd_task
+        SET progress = #{progress},
+            execution_log = #{log},
+            update_time = #{updateTime}
+        WHERE id = #{taskId}
+    </update>
+
+    <!-- 分配任务 -->
+    <update id="assignTask">
+        UPDATE pd_task
+        SET assignee_id = #{assigneeId},
+            assignee_name = #{assigneeName},
+            update_time = #{updateTime}
+        WHERE id = #{taskId}
+    </update>
+
+    <!-- 开始执行任务 -->
+    <update id="startTask">
+        UPDATE pd_task
+        SET status = 'RUNNING',
+            executor_id = #{executorId},
+            executor_name = #{executorName},
+            actual_start_time = #{startTime},
+            progress = 0,
+            update_time = #{updateTime}
+        WHERE id = #{taskId}
+    </update>
+
+    <!-- 完成任务 -->
+    <update id="completeTask">
+        UPDATE pd_task
+        SET status = 'COMPLETED',
+            actual_end_time = #{endTime},
+            progress = 100,
+            output_result = #{outputResult},
+            update_time = #{updateTime}
+        WHERE id = #{taskId}
+    </update>
+
+    <!-- 任务失败 -->
+    <update id="failTask">
+        UPDATE pd_task
+        SET status = 'FAILED',
+            actual_end_time = #{endTime},
+            error_message = #{errorMessage},
+            update_time = #{updateTime}
+        WHERE id = #{taskId}
+    </update>
+
+    <!-- 取消任务 -->
+    <update id="cancelTask">
+        UPDATE pd_task
+        SET status = 'CANCELLED',
+            actual_end_time = #{endTime},
+            error_message = #{reason},
+            update_time = #{updateTime}
+        WHERE id = #{taskId}
+    </update>
+
+    <!-- 增加重试次数 -->
+    <update id="incrementRetryCount">
+        UPDATE pd_task
+        SET retry_count = retry_count + 1,
+            status = 'PENDING',
+            error_message = NULL,
+            update_time = #{updateTime}
+        WHERE id = #{taskId}
+    </update>
+
+    <!-- 查询任务统计信息 -->
+    <select id="selectTaskStatistics" resultType="java.util.Map">
+        SELECT status, COUNT(*) as count
+        FROM pd_task
+        WHERE deleted = 0 ${assigneeCondition}
+        GROUP BY status
+    </select>
+
+    <!-- 查询任务类型统计 -->
+    <select id="selectTaskTypeStatistics" resultType="java.util.Map">
+        SELECT type, COUNT(*) as count
+        FROM pd_task
+        WHERE deleted = 0
+        GROUP BY type
+    </select>
+
+    <!-- 查询任务优先级统计 -->
+    <select id="selectTaskPriorityStatistics" resultType="java.util.Map">
+        SELECT priority, COUNT(*) as count
+        FROM pd_task
+        WHERE deleted = 0
+        GROUP BY priority
+        ORDER BY priority
+    </select>
+
+    <!-- 查询任务执行时长统计 -->
+    <select id="selectTaskDurationStatistics" resultType="java.util.Map">
+        SELECT
+            AVG(TIMESTAMPDIFF(MINUTE, actual_start_time, actual_end_time)) as avg_duration,
+            MIN(TIMESTAMPDIFF(MINUTE, actual_start_time, actual_end_time)) as min_duration,
+            MAX(TIMESTAMPDIFF(MINUTE, actual_start_time, actual_end_time)) as max_duration
+        FROM pd_task
+        WHERE actual_start_time IS NOT NULL
+        AND actual_end_time IS NOT NULL
+        AND deleted = 0
+    </select>
+
+    <!-- 查询任务执行趋势 -->
+    <select id="selectTaskExecutionTrend" resultType="java.util.Map">
+        SELECT
+            DATE(create_time) as date,
+            COUNT(*) as total_count,
+            SUM(CASE WHEN status = 'COMPLETED' THEN 1 ELSE 0 END) as completed_count,
+            SUM(CASE WHEN status = 'FAILED' THEN 1 ELSE 0 END) as failed_count
+        FROM pd_task
+        WHERE create_time >= #{startDate}
+        AND create_time &lt;= #{endDate}
+        AND deleted = 0
+        GROUP BY DATE(create_time)
+        ORDER BY date
+    </select>
+
+    <!-- 查询高优先级待处理任务 -->
+    <select id="selectHighPriorityPendingTasks" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_task
+        WHERE status = 'PENDING'
+        AND priority >= #{minPriority}
+        AND deleted = 0
+        ORDER BY priority DESC, create_time ASC
+    </select>
+
+    <!-- 查询长时间运行的任务 -->
+    <select id="selectLongRunningTasks" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_task
+        WHERE status = 'RUNNING'
+        AND actual_start_time IS NOT NULL
+        AND TIMESTAMPDIFF(MINUTE, actual_start_time, NOW()) > #{minutes}
+        AND deleted = 0
+    </select>
+
+    <!-- 查询需要清理的已完成任务 -->
+    <select id="selectTasksToCleanup" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_task
+        WHERE status IN ('COMPLETED', 'CANCELLED')
+        AND actual_end_time &lt; #{beforeTime}
+        AND deleted = 0
+    </select>
+
+    <!-- 批量更新任务状态 -->
+    <update id="batchUpdateStatus">
+        UPDATE pd_task
+        SET status = #{status}, update_time = #{updateTime}
+        WHERE FIND_IN_SET(id, #{taskIds}) AND deleted = 0
+    </update>
+
+    <!-- 批量分配任务 -->
+    <update id="batchAssignTasks">
+        UPDATE pd_task
+        SET assignee_id = #{assigneeId},
+            assignee_name = #{assigneeName},
+            update_time = #{updateTime}
+        WHERE FIND_IN_SET(id, #{taskIds}) AND deleted = 0
+    </update>
+
+    <!-- 查询任务依赖关系 -->
+    <select id="selectChildTasks" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_task
+        WHERE parent_task_id = #{taskId} AND deleted = 0
+        ORDER BY create_time ASC
+    </select>
+
+    <!-- 查询父任务 -->
+    <select id="selectParentTask" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_task
+        WHERE id = (SELECT parent_task_id FROM pd_task WHERE id = #{taskId})
+        AND deleted = 0
+    </select>
+
+    <!-- 查询工作负载统计 -->
+    <select id="selectWorkloadStatistics" resultType="java.util.Map">
+        SELECT
+            assignee_id,
+            assignee_name,
+            COUNT(*) as task_count,
+            SUM(CASE WHEN status = 'PENDING' THEN 1 ELSE 0 END) as pending_count,
+            SUM(CASE WHEN status = 'RUNNING' THEN 1 ELSE 0 END) as running_count
+        FROM pd_task
+        WHERE assignee_id IS NOT NULL AND deleted = 0
+        GROUP BY assignee_id, assignee_name
+        ORDER BY task_count DESC
+    </select>
+
+    <!-- 查询任务完成率排行 -->
+    <select id="selectCompletionRateRanking" resultType="java.util.Map">
+        SELECT
+            executor_id,
+            executor_name,
+            COUNT(*) as total_tasks,
+            SUM(CASE WHEN status = 'COMPLETED' THEN 1 ELSE 0 END) as completed_tasks,
+            ROUND(SUM(CASE WHEN status = 'COMPLETED' THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) as completion_rate
+        FROM pd_task
+        WHERE executor_id IS NOT NULL AND deleted = 0
+        GROUP BY executor_id, executor_name
+        HAVING total_tasks >= #{minTasks}
+        ORDER BY completion_rate DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 物理删除任务 -->
+    <delete id="physicalDelete">
+        DELETE FROM pd_task WHERE id = #{taskId}
+    </delete>
+
+    <!-- 分页查询任务 -->
+    <select id="selectTaskPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM pd_task
+        <where>
+            deleted = 0
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="type != null and type != ''">
+                AND type = #{type}
+            </if>
+            <if test="assigneeId != null and assigneeId != ''">
+                AND assignee_id = #{assigneeId}
+            </if>
+            <if test="executorId != null and executorId != ''">
+                AND executor_id = #{executorId}
+            </if>
+            <if test="workflowId != null and workflowId != ''">
+                AND workflow_id = #{workflowId}
+            </if>
+            <if test="workflowInstanceId != null and workflowInstanceId != ''">
+                AND workflow_instance_id = #{workflowInstanceId}
+            </if>
+            <if test="priority != null">
+                AND priority = #{priority}
+            </if>
+        </where>
+        ORDER BY priority DESC, create_time DESC
+    </select>
+
+</mapper>

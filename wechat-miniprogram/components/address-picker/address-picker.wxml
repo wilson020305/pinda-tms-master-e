@@ -1,0 +1,139 @@
+<!--components/address-picker/address-picker.wxml-->
+<view class="address-picker {{show ? 'show' : ''}}" bindtap="onClose">
+  <view class="picker-content" catchtap="true">
+    <!-- 头部 -->
+    <view class="picker-header">
+      <text class="picker-title">{{addressType === 'sender' ? '选择发货地址' : '选择收货地址'}}</text>
+      <view class="close-btn" bindtap="onClose">
+        <text class="close-icon">×</text>
+      </view>
+    </view>
+
+    <!-- 地址选择表单 -->
+    <view class="picker-body">
+      <!-- 省份选择 -->
+      <view class="form-item">
+        <text class="form-label">省份</text>
+        <picker 
+          class="form-picker" 
+          range="{{provinces}}" 
+          range-key="name"
+          value="{{provinceIndex}}"
+          bindchange="onProvinceChange"
+        >
+          <view class="picker-display">
+            <text class="picker-text" wx:if="{{selectedProvince}}">
+              {{selectedProvinceName}}
+            </text>
+            <text class="picker-placeholder" wx:else>请选择省份</text>
+            <text class="picker-arrow">></text>
+          </view>
+        </picker>
+      </view>
+
+      <!-- 城市选择 -->
+      <view class="form-item">
+        <text class="form-label">城市</text>
+        <picker
+          class="form-picker"
+          range="{{cities}}"
+          range-key="name"
+          value="{{selectedCityIndex}}"
+          bindchange="onCityChange"
+          disabled="{{!selectedProvince}}"
+        >
+          <view class="picker-display {{!selectedProvince ? 'disabled' : ''}}">
+            <text class="picker-text" wx:if="{{selectedCityName}}">
+              {{selectedCityName}}
+            </text>
+            <text class="picker-placeholder" wx:else>请选择城市</text>
+            <text class="picker-arrow">></text>
+          </view>
+        </picker>
+      </view>
+
+      <!-- 区县选择 -->
+      <view class="form-item">
+        <text class="form-label">区县</text>
+        <picker
+          class="form-picker"
+          range="{{counties}}"
+          range-key="name"
+          value="{{selectedCountyIndex}}"
+          bindchange="onCountyChange"
+          disabled="{{!selectedCity}}"
+        >
+          <view class="picker-display {{!selectedCity ? 'disabled' : ''}}">
+            <text class="picker-text" wx:if="{{selectedCountyName}}">
+              {{selectedCountyName}}
+            </text>
+            <text class="picker-placeholder" wx:else>请选择区县</text>
+            <text class="picker-arrow">></text>
+          </view>
+        </picker>
+      </view>
+
+      <!-- 详细地址 -->
+      <view class="form-item">
+        <text class="form-label">详细地址</text>
+        <textarea 
+          class="form-textarea" 
+          placeholder="请输入详细地址，如街道、门牌号等"
+          value="{{detailAddress}}"
+          bindinput="onDetailAddressInput"
+          maxlength="100"
+        ></textarea>
+      </view>
+
+      <!-- 联系人姓名 -->
+      <view class="form-item">
+        <text class="form-label">联系人姓名</text>
+        <input 
+          class="form-input" 
+          placeholder="请输入联系人姓名"
+          value="{{contactName}}"
+          bindinput="onContactNameInput"
+          maxlength="20"
+        />
+      </view>
+
+      <!-- 联系电话 -->
+      <view class="form-item">
+        <text class="form-label">联系电话</text>
+        <input 
+          class="form-input" 
+          type="number"
+          placeholder="请输入联系电话"
+          value="{{contactPhone}}"
+          bindinput="onContactPhoneInput"
+          maxlength="11"
+        />
+      </view>
+
+      <!-- 设为默认地址 -->
+      <view class="form-item checkbox-item">
+        <text class="form-label">设为默认地址</text>
+        <switch 
+          class="form-switch" 
+          checked="{{isDefault}}" 
+          bindchange="onDefaultChange"
+          color="#667eea"
+        />
+      </view>
+    </view>
+
+    <!-- 底部操作按钮 -->
+    <view class="picker-footer">
+      <button class="btn btn-secondary" bindtap="onCancel">取消</button>
+      <button class="btn btn-primary" bindtap="onConfirm">确认</button>
+    </view>
+
+    <!-- 加载状态 -->
+    <view class="loading-overlay" wx:if="{{isLoading}}">
+      <view class="loading-content">
+        <view class="loading-spinner"></view>
+        <text class="loading-text">加载中...</text>
+      </view>
+    </view>
+  </view>
+</view>

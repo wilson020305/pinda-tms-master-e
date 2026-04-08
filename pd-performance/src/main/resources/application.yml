@@ -1,0 +1,12 @@
+server:
+  port: 8209
+  servlet:
+    context-path: /performance-api
+spring:
+  cloud:
+    nacos:
+      config:
+        enabled: false
+      discovery:
+        enabled: false
+

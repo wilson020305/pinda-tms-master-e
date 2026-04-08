@@ -1,0 +1,86 @@
+spring:
+  # 应用名称
+  application:
+    name: pd-web-manager
+
+  # 自动配置排除
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+      - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
+      - com.baomidou.mybatisplus.autoconfigure.MybatisPlusAutoConfiguration
+
+  # 数据源配置（开发环境）- 暂时注释
+  # datasource:
+  #   driver-class-name: com.mysql.cj.jdbc.Driver
+  #   url: jdbc:mysql://localhost:3306/pinda_tms?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true
+  #   username: root
+  #   password:
+
+  # Redis配置（开发环境）
+  redis:
+    host: localhost
+    port: 6379
+    password:
+    database: 0
+    timeout: 3000
+    jedis:
+      pool:
+        max-active: 8
+        max-wait: -1
+        max-idle: 8
+        min-idle: 0
+
+  cloud:
+    nacos:
+      discovery:
+        enabled: false
+        server-addr: localhost:8848
+      config:
+        enabled: false
+        server-addr: localhost:8848
+    # 禁用服务发现
+    discovery:
+      enabled: false
+#    nacos:
+#      username: pinda
+#      password: pinda
+#      discovery:
+#        server-addr: 101.43.184.54:8848
+#        group: pinda-tms
+#        namespace: 1cb93ce4-dc0e-4730-b759-d35fd7ed93c3
+#      config:
+#        server-addr: 101.43.184.54:8848
+#        file-extension: yml
+#        group: pinda-tms
+#        namespace: 1cb93ce4-dc0e-4730-b759-d35fd7ed93c3
+
+  # jackson时间格式化
+  jackson:
+    time-zone: GMT+8
+    date-format: yyyy-MM-dd HH:mm:ss
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+      enabled: true
+
+# MyBatis Plus配置 - 暂时注释
+# mybatis-plus:
+#   mapper-locations: classpath*:mapper/*.xml
+#   type-aliases-package: com.itheima.pinda.entity
+#   configuration:
+#     map-underscore-to-camel-case: true
+#     call-setters-on-nulls: true
+#   global-config:
+#     db-config:
+#       id-type: auto
+#       logic-delete-field: deleted
+#       logic-delete-value: 1
+#       logic-not-delete-value: 0
+
+# 日志配置
+logging:
+  level:
+    root: info
+    com.itheima.pinda: debug

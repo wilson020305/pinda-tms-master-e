@@ -1,0 +1,179 @@
+/* pages/test/api-test.wxss */
+.container {
+  padding: 20rpx;
+  background-color: #f5f5f5;
+  min-height: 100vh;
+}
+
+.header {
+  margin-bottom: 30rpx;
+  padding: 20rpx;
+  background: white;
+  border-radius: 15rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+}
+
+.title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 15rpx;
+}
+
+.api-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.api-url {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.connection-status {
+  font-size: 24rpx;
+  color: #007aff;
+  font-weight: 500;
+}
+
+.action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15rpx;
+  margin-bottom: 30rpx;
+  padding: 20rpx;
+  background: white;
+  border-radius: 15rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+}
+
+.retry-btn, .clear-btn, .test-btn {
+  background: #007aff;
+  color: white;
+  border-radius: 20rpx;
+  padding: 15rpx 30rpx;
+  font-size: 26rpx;
+  border: none;
+  flex: 1;
+  min-width: 120rpx;
+}
+
+.clear-btn {
+  background: #ff9500;
+}
+
+.test-btn {
+  background: #34c759;
+}
+
+.retry-btn[disabled], .clear-btn[disabled], .test-btn[disabled] {
+  background: #ccc;
+}
+
+.test-results {
+  background: white;
+  border-radius: 15rpx;
+  overflow: hidden;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+}
+
+.test-item {
+  padding: 30rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+  transition: background-color 0.2s;
+}
+
+.test-item:last-child {
+  border-bottom: none;
+}
+
+.test-item:active {
+  background-color: #f8f8f8;
+}
+
+.test-item.success {
+  border-left: 6rpx solid #4caf50;
+}
+
+.test-item.error {
+  border-left: 6rpx solid #f44336;
+}
+
+.test-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15rpx;
+}
+
+.test-name {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #333;
+}
+
+.test-status {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.status-icon {
+  font-size: 24rpx;
+  font-weight: bold;
+}
+
+.test-item.success .status-icon {
+  color: #4caf50;
+}
+
+.test-item.error .status-icon {
+  color: #f44336;
+}
+
+.status-text {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.test-details {
+  margin-bottom: 15rpx;
+}
+
+.test-message {
+  display: block;
+  font-size: 26rpx;
+  color: #666;
+  margin-bottom: 8rpx;
+}
+
+.test-duration {
+  font-size: 22rpx;
+  color: #999;
+}
+
+.test-data {
+  padding: 15rpx;
+  background: #f8f8f8;
+  border-radius: 8rpx;
+}
+
+.data-preview {
+  font-size: 24rpx;
+  color: #007aff;
+}
+
+.loading {
+  text-align: center;
+  padding: 100rpx;
+  color: #666;
+  font-size: 28rpx;
+}
+
+.empty {
+  text-align: center;
+  padding: 100rpx;
+  color: #999;
+  font-size: 28rpx;
+}

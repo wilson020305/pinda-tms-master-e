@@ -1,0 +1,207 @@
+package com.itheima.pinda.config;
+
+import com.itheima.pinda.entity.RolePermission;
+import com.itheima.pinda.enums.BusinessPermissionEnum;
+import com.itheima.pinda.enums.UserRoleEnum;
+import com.itheima.pinda.service.IRolePermissionService;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.stereotype.Component;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * 角色权限初始化配置类
+ * 系统启动时自动初始化默认的角色权限配置
+ * 
+ * @author TMS开发团队
+ * @since 2025-08-12
+ */
+@Slf4j
+@Component
+public class RolePermissionInitializer implements CommandLineRunner {
+
+    @Autowired
+    private IRolePermissionService rolePermissionService;
+
+    @Override
+    public void run(String... args) throws Exception {
+        log.info("开始初始化TMS系统默认角色权限配置...");
+        
+        try {
+            boolean success = initializeDefaultRolePermissions();
+            if (success) {
+                log.info("TMS系统默认角色权限配置初始化成功");
+            } else {
+                log.warn("TMS系统默认角色权限配置初始化失败");
+            }
+        } catch (Exception e) {
+            log.error("初始化TMS系统默认角色权限配置时发生错误", e);
+        }
+    }
+
+    /**
+     * 初始化默认角色权限配置
+     * 
+     * @return 是否初始化成功
+     */
+    private boolean initializeDefaultRolePermissions() {
+        try {
+            // 初始化普通客户角色权限
+            initializeCustomerRolePermissions();
+            
+            // 初始化客户经理角色权限
+            initializeCustomerManagerRolePermissions();
+            
+            // 初始化调度员角色权限
+            initializeDispatcherRolePermissions();
+            
+            // 初始化管理员角色权限
+            initializeAdminRolePermissions();
+            
+            return true;
+        } catch (Exception e) {
+            log.error("初始化默认角色权限配置失败", e);
+            return false;
+        }
+    }
+
+    /**
+     * 初始化普通客户角色权限
+     */
+    private void initializeCustomerRolePermissions() {
+        List<String> permissionCodes = new ArrayList<>();
+        
+        // 订单管理权限
+        permissionCodes.add(BusinessPermissionEnum.ORDER_CREATE.getCode());
+        permissionCodes.add(BusinessPermissionEnum.ORDER_VIEW_PERSONAL.getCode());
+        permissionCodes.add(BusinessPermissionEnum.ORDER_TRACKING_VIEW.getCode());
+        permissionCodes.add(BusinessPermissionEnum.ORDER_CANCEL.getCode());
+        
+        // 用户管理权限
+        permissionCodes.add(BusinessPermissionEnum.USER_VIEW.getCode());
+        permissionCodes.add(BusinessPermissionEnum.USER_MODIFY.getCode());
+        
+        // 地址管理权限
+        permissionCodes.add(BusinessPermissionEnum.ADDRESS_MANAGE_PERSONAL.getCode());
+        
+        // 报表查看权限
+        permissionCodes.add(BusinessPermissionEnum.REPORT_VIEW_PERSONAL.getCode());
+        
+        // 保存权限配置
+        rolePermissionService.batchSaveRolePermissions(
+                UserRoleEnum.CUSTOMER.getCode(), 
+                permissionCodes, 
+                "SYSTEM_INIT"
+        );
+        
+        log.info("普通客户角色权限配置初始化完成");
+    }
+
+    /**
+     * 初始化客户经理角色权限
+     */
+    private void initializeCustomerManagerRolePermissions() {
+        List<String> permissionCodes = new ArrayList<>();
+        
+        // 包含普通客户的所有权限
+        permissionCodes.add(BusinessPermissionEnum.ORDER_CREATE.getCode());
+        permissionCodes.add(BusinessPermissionEnum.ORDER_VIEW_PERSONAL.getCode());
+        permissionCodes.add(BusinessPermissionEnum.ORDER_TRACKING_VIEW.getCode());
+        permissionCodes.add(BusinessPermissionEnum.ORDER_CANCEL.getCode());
+        permissionCodes.add(BusinessPermissionEnum.USER_VIEW.getCode());
+        permissionCodes.add(BusinessPermissionEnum.USER_MODIFY.getCode());
+        permissionCodes.add(BusinessPermissionEnum.ADDRESS_MANAGE_PERSONAL.getCode());
+        permissionCodes.add(BusinessPermissionEnum.REPORT_VIEW_PERSONAL.getCode());
+        
+        // 客户经理特有权限
+        permissionCodes.add(BusinessPermissionEnum.ORDER_STATUS_TO_SHIPPING.getCode());
+        permissionCodes.add(BusinessPermissionEnum.ORDER_TRACKING_NUMBER_INPUT.getCode());
+        
+        // 保存权限配置
+        rolePermissionService.batchSaveRolePermissions(
+                UserRoleEnum.CUSTOMER_MANAGER.getCode(), 
+                permissionCodes, 
+                "SYSTEM_INIT"
+        );
+        
+        log.info("客户经理角色权限配置初始化完成");
+    }
+
+    /**
+     * 初始化调度员角色权限
+     */
+    private void initializeDispatcherRolePermissions() {
+        List<String> permissionCodes = new ArrayList<>();
+        
+        // 订单管理权限
+        permissionCodes.add(BusinessPermissionEnum.ORDER_VIEW_ALL.getCode());
+        permissionCodes.add(BusinessPermissionEnum.ORDER_STATUS_MODIFY.getCode());
+        permissionCodes.add(BusinessPermissionEnum.ORDER_TRACKING_VIEW.getCode());
+        
+        // 用户管理权限
+        permissionCodes.add(BusinessPermissionEnum.USER_VIEW.getCode());
+        
+        // 地址管理权限
+        permissionCodes.add(BusinessPermissionEnum.ADDRESS_MANAGE_ALL.getCode());
+        
+        // 报表查看权限
+        permissionCodes.add(BusinessPermissionEnum.REPORT_VIEW_ALL.getCode());
+        
+        // 保存权限配置
+        rolePermissionService.batchSaveRolePermissions(
+                UserRoleEnum.DISPATCHER.getCode(), 
+                permissionCodes, 
+                "SYSTEM_INIT"
+        );
+        
+        log.info("调度员角色权限配置初始化完成");
+    }
+
+    /**
+     * 初始化管理员角色权限
+     */
+    private void initializeAdminRolePermissions() {
+        List<String> permissionCodes = new ArrayList<>();
+        
+        // 管理员拥有所有权限
+        for (BusinessPermissionEnum permission : BusinessPermissionEnum.values()) {
+            permissionCodes.add(permission.getCode());
+        }
+        
+        // 保存权限配置
+        rolePermissionService.batchSaveRolePermissions(
+                UserRoleEnum.ADMIN.getCode(), 
+                permissionCodes, 
+                "SYSTEM_INIT"
+        );
+        
+        log.info("管理员角色权限配置初始化完成");
+    }
+
+    /**
+     * 创建角色权限配置对象
+     * 
+     * @param roleCode 角色代码
+     * @param permissionCode 权限代码
+     * @param userId 操作用户ID
+     * @return 角色权限配置对象
+     */
+    private RolePermission createRolePermission(String roleCode, String permissionCode, String userId) {
+        RolePermission rolePermission = new RolePermission();
+        rolePermission.setRoleCode(roleCode);
+        rolePermission.setPermissionCode(permissionCode);
+        rolePermission.setPermissionType(2); // 功能权限
+        rolePermission.setStatus(1); // 启用
+        rolePermission.setCreateUser(userId);
+        rolePermission.setUpdateUser(userId);
+        rolePermission.setCreateTime(LocalDateTime.now());
+        rolePermission.setUpdateTime(LocalDateTime.now());
+        rolePermission.setRemark("系统初始化");
+        
+        return rolePermission;
+    }
+}

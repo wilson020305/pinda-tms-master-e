@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TMS 8081端口连接测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 6px;
+            border-left: 4px solid #ddd;
+        }
+        .success { border-left-color: #52c41a; background-color: #f6ffed; }
+        .error { border-left-color: #ff4d4f; background-color: #fff2f0; }
+        .info { border-left-color: #1890ff; background-color: #f0f9ff; }
+        
+        .btn {
+            background: #1890ff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:hover { background: #40a9ff; }
+        
+        .result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+        .result.success { background: #f6ffed; border: 1px solid #b7eb8f; }
+        .result.error { background: #fff2f0; border: 1px solid #ffccc7; }
+        .result.info { background: #f0f9ff; border: 1px solid #91d5ff; }
+        
+        .status {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .status-online { background: #52c41a; }
+        .status-offline { background: #ff4d4f; }
+        .status-unknown { background: #faad14; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔗 TMS前后端连接测试 (8081端口)</h1>
+        <p>测试前端8081端口与后端8191端口的连接状态</p>
+        
+        <div class="test-section info">
+            <h3>📊 当前配置状态</h3>
+            <p><span class="status status-online"></span>前端服务: http://localhost:8081</p>
+            <p><span class="status status-online"></span>后端服务: http://localhost:8191/tms-api</p>
+            <p><span class="status status-unknown"></span>代理配置: 待测试</p>
+            <p><span class="status status-unknown"></span>API连接: 待测试</p>
+        </div>
+
+        <div class="test-section">
+            <h3>🧪 连接测试</h3>
+            <button class="btn" onclick="testDirectConnection()">直接连接后端</button>
+            <button class="btn" onclick="testProxyConnection()">测试代理连接</button>
+            <button class="btn" onclick="testCustomerAPI()">测试客户API</button>
+            <button class="btn" onclick="runAllTests()">运行所有测试</button>
+            <div id="testResults"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🔧 问题诊断</h3>
+            <div id="diagnosis"></div>
+        </div>
+    </div>
+
+    <script>
+        const BACKEND_URL = 'http://localhost:8191/tms-api';
+        const FRONTEND_URL = 'http://localhost:8081';
+        
+        // 测试直接连接后端
+        async function testDirectConnection() {
+            const results = document.getElementById('testResults');
+            results.innerHTML = '<div class="result info">🔄 正在测试直接连接后端...</div>';
+            
+            try {
+                const response = await fetch(`${BACKEND_URL}/test/ping`, {
+                    method: 'GET',
+                    mode: 'cors'
+                });
+                
+                if (response.ok) {
+                    const data = await response.text();
+                    results.innerHTML = `<div class="result success">✅ 直接连接成功!\n响应: ${data}</div>`;
+                } else {
+                    results.innerHTML = `<div class="result error">❌ 直接连接失败!\n状态码: ${response.status}</div>`;
+                }
+            } catch (error) {
+                results.innerHTML = `<div class="result error">❌ 连接错误!\n错误信息: ${error.message}</div>`;
+            }
+        }
+
+        // 测试代理连接
+        async function testProxyConnection() {
+            const results = document.getElementById('testResults');
+            results.innerHTML = '<div class="result info">🔄 正在测试代理连接...</div>';
+            
+            try {
+                // 通过前端代理访问后端
+                const response = await fetch(`${FRONTEND_URL}/api/test/ping`, {
+                    method: 'GET'
+                });
+                
+                if (response.ok) {
+                    const data = await response.text();
+                    results.innerHTML = `<div class="result success">✅ 代理连接成功!\n响应: ${data}</div>`;
+                } else {
+                    results.innerHTML = `<div class="result error">❌ 代理连接失败!\n状态码: ${response.status}</div>`;
+                }
+            } catch (error) {
+                results.innerHTML = `<div class="result error">❌ 代理连接错误!\n错误信息: ${error.message}</div>`;
+            }
+        }
+
+        // 测试客户API
+        async function testCustomerAPI() {
+            const results = document.getElementById('testResults');
+            results.innerHTML = '<div class="result info">🔄 正在测试客户API...</div>';
+            
+            try {
+                const response = await fetch(`${FRONTEND_URL}/api/app/customer/page`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    results.innerHTML = `<div class="result success">✅ 客户API调用成功!\n响应: ${JSON.stringify(data, null, 2)}</div>`;
+                } else {
+                    results.innerHTML = `<div class="result error">❌ 客户API调用失败!\n状态码: ${response.status}</div>`;
+                }
+            } catch (error) {
+                results.innerHTML = `<div class="result error">❌ API调用错误!\n错误信息: ${error.message}</div>`;
+            }
+        }
+
+        // 运行所有测试
+        async function runAllTests() {
+            const results = document.getElementById('testResults');
+            results.innerHTML = '<div class="result info">🔄 正在运行所有测试...</div>';
+            
+            let testResults = [];
+            
+            // 测试1: 直接连接
+            try {
+                const directResponse = await fetch(`${BACKEND_URL}/test/ping`, { mode: 'cors' });
+                testResults.push(`直接连接: ${directResponse.ok ? '✅ 成功' : '❌ 失败'}`);
+            } catch (error) {
+                testResults.push(`直接连接: ❌ 错误 (${error.message})`);
+            }
+            
+            // 测试2: 代理连接
+            try {
+                const proxyResponse = await fetch(`${FRONTEND_URL}/api/test/ping`);
+                testResults.push(`代理连接: ${proxyResponse.ok ? '✅ 成功' : '❌ 失败'}`);
+            } catch (error) {
+                testResults.push(`代理连接: ❌ 错误 (${error.message})`);
+            }
+            
+            // 测试3: 健康检查
+            try {
+                const healthResponse = await fetch(`${BACKEND_URL}/test/status`, { mode: 'cors' });
+                testResults.push(`健康检查: ${healthResponse.ok ? '✅ 成功' : '❌ 失败'}`);
+            } catch (error) {
+                testResults.push(`健康检查: ❌ 错误 (${error.message})`);
+            }
+            
+            results.innerHTML = `<div class="result info">📊 测试结果:\n${testResults.join('\n')}</div>`;
+            
+            // 生成诊断建议
+            generateDiagnosis(testResults);
+        }
+
+        // 生成诊断建议
+        function generateDiagnosis(testResults) {
+            const diagnosis = document.getElementById('diagnosis');
+            let suggestions = [];
+            
+            if (testResults.some(r => r.includes('❌'))) {
+                suggestions.push('🔧 检测到连接问题，建议按以下步骤排查:');
+                
+                if (testResults.some(r => r.includes('直接连接') && r.includes('❌'))) {
+                    suggestions.push('1. 后端服务可能未正常启动或端口被占用');
+                    suggestions.push('2. 检查防火墙设置，确保端口8191可访问');
+                }
+                
+                if (testResults.some(r => r.includes('代理连接') && r.includes('❌'))) {
+                    suggestions.push('3. 前端代理配置可能有问题');
+                    suggestions.push('4. 需要重启前端服务使配置生效');
+                    suggestions.push('5. 检查vue.config.js中的代理设置');
+                }
+                
+                suggestions.push('6. 使用 start-8081-fixed.bat 重新启动前端服务');
+            } else {
+                suggestions.push('🎉 所有测试通过！前后端连接正常');
+                suggestions.push('✅ 可以正常使用系统功能');
+            }
+            
+            diagnosis.innerHTML = `<div class="result info">${suggestions.join('\n')}</div>`;
+        }
+
+        // 页面加载完成后的初始化
+        window.onload = function() {
+            console.log('TMS 8081端口连接测试页面已加载');
+            console.log('前端地址:', FRONTEND_URL);
+            console.log('后端地址:', BACKEND_URL);
+        };
+    </script>
+</body>
+</html>

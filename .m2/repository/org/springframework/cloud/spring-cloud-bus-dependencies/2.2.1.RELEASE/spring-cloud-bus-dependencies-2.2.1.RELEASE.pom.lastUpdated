@@ -1,0 +1,5 @@
+#NOTE: This is a Maven Resolver internal implementation file, its format can be changed without prior notice.
+#Sat Mar 21 16:38:47 CST 2026
+https\://repo.rdc.aliyun.com/repository/130518-release-5pCGIf/.error=Could not transfer artifact org.springframework.cloud\:spring-cloud-bus-dependencies\:pom\:2.2.1.RELEASE from/to itcast-pinda (https\://repo.rdc.aliyun.com/repository/130518-release-5pCGIf/)\: repo.rdc.aliyun.com
+@default-itcast-pinda-https\://repo.rdc.aliyun.com/repository/130518-release-5pCGIf/.lastUpdated=1774082327325
+http\://maven.aliyun.com/nexus/content/groups/public/.lastUpdated=1774082327652

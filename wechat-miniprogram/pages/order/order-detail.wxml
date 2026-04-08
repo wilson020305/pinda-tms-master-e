@@ -1,0 +1,251 @@
+<!--pages/order/order-detail.wxml-->
+<view class="container">
+  <!-- 加载状态 -->
+  <view class="loading-overlay" wx:if="{{isLoading}}">
+    <view class="loading-content">
+      <view class="loading-spinner"></view>
+      <text class="loading-text">正在加载订单详情...</text>
+    </view>
+  </view>
+
+  <!-- 订单详情内容 -->
+  <view class="order-content" wx:if="{{!isLoading && orderInfo}}">
+    <!-- 订单状态卡片 -->
+    <view class="status-card">
+      <view class="status-header">
+        <view class="status-icon" style="background-color: {{statusConfig[orderInfo.status].color}}">
+          <text class="icon-text">{{statusConfig[orderInfo.status].icon}}</text>
+        </view>
+        <view class="status-info">
+          <text class="status-text">{{statusConfig[orderInfo.status].text}}</text>
+          <text class="status-desc">订单正在处理中</text>
+        </view>
+      </view>
+      <view class="order-id-section">
+        <text class="order-id-label">订单号：{{orderId}}</text>
+        <button class="copy-btn" bindtap="copyOrderId">复制</button>
+      </view>
+    </view>
+
+    <!-- 发货信息 -->
+    <view class="info-card">
+      <view class="card-header">
+        <text class="card-title">发货信息</text>
+        <view class="card-action" bindtap="viewMap">
+          <text class="action-text">查看地图</text>
+          <text class="action-arrow">></text>
+        </view>
+      </view>
+      <view class="info-content">
+        <view class="info-item">
+          <text class="info-label">发货人：</text>
+          <text class="info-value">{{orderInfo.senderAddress.contactName}}</text>
+        </view>
+        <view class="info-item">
+          <text class="info-label">联系电话：</text>
+          <text class="info-value phone" data-phone="{{orderInfo.senderAddress.contactPhone}}" data-type="sender" bindtap="makePhoneCall">{{orderInfo.senderAddress.contactPhone}}</text>
+        </view>
+        <view class="info-item">
+          <text class="info-label">发货地址：</text>
+          <text class="info-value address">{{orderInfo.senderAddress.fullAddress}}</text>
+        </view>
+        <view class="info-item" wx:if="{{orderInfo.senderAddress.detailAddress}}">
+          <text class="info-label">详细地址：</text>
+          <text class="info-value">{{orderInfo.senderAddress.detailAddress}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 收货信息 -->
+    <view class="info-card">
+      <view class="card-header">
+        <text class="card-title">收货信息</text>
+        <view class="card-action" bindtap="viewMap">
+          <text class="action-text">查看地图</text>
+          <text class="action-arrow">></text>
+        </view>
+      </view>
+      <view class="info-content">
+        <view class="info-item">
+          <text class="info-label">收货人：</text>
+          <text class="info-value">{{orderInfo.receiverAddress.contactName}}</text>
+        </view>
+        <view class="info-item">
+          <text class="info-label">联系电话：</text>
+          <text class="info-value phone" data-phone="{{orderInfo.receiverAddress.contactPhone}}" data-type="receiver" bindtap="makePhoneCall">{{orderInfo.receiverAddress.contactPhone}}</text>
+        </view>
+        <view class="info-item">
+          <text class="info-label">收货地址：</text>
+          <text class="info-value address">{{orderInfo.receiverAddress.fullAddress}}</text>
+        </view>
+        <view class="info-item" wx:if="{{orderInfo.receiverAddress.detailAddress}}">
+          <text class="info-label">详细地址：</text>
+          <text class="info-value">{{orderInfo.receiverAddress.detailAddress}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 货物信息 -->
+    <view class="info-card">
+      <view class="card-header">
+        <text class="card-title">货物信息</text>
+      </view>
+      <view class="info-content">
+        <view class="info-item">
+          <text class="info-label">货物名称：</text>
+          <text class="info-value">{{orderInfo.cargoInfo.name}}</text>
+        </view>
+        <view class="info-item">
+          <text class="info-label">货物类型：</text>
+          <text class="info-value">{{orderInfo.cargoInfo.type}}</text>
+        </view>
+        <view class="info-row">
+          <view class="info-item half">
+            <text class="info-label">重量：</text>
+            <text class="info-value">{{orderInfo.cargoInfo.weight}}kg</text>
+          </view>
+          <view class="info-item half">
+            <text class="info-label">体积：</text>
+            <text class="info-value">{{orderInfo.cargoInfo.volume}}m³</text>
+          </view>
+        </view>
+        <view class="info-row">
+          <view class="info-item half">
+            <text class="info-label">数量：</text>
+            <text class="info-value">{{orderInfo.cargoInfo.quantity}}件</text>
+          </view>
+          <view class="info-item half">
+            <text class="info-label">尺寸：</text>
+            <text class="info-value">{{orderInfo.cargoInfo.length}}×{{orderInfo.cargoInfo.width}}×{{orderInfo.cargoInfo.height}}cm</text>
+          </view>
+        </view>
+        <view class="info-item" wx:if="{{orderInfo.cargoInfo.specialRequirements}}">
+          <text class="info-label">特殊要求：</text>
+          <text class="info-value">{{orderInfo.cargoInfo.specialRequirements}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 订单信息 -->
+    <view class="info-card">
+      <view class="card-header">
+        <text class="card-title">订单信息</text>
+      </view>
+      <view class="info-content">
+        <view class="info-row">
+          <view class="info-item half">
+            <text class="info-label">订单类型：</text>
+            <text class="info-value">{{orderInfo.orderInfo.orderType === 1 ? '同城订单' : '城际订单'}}</text>
+          </view>
+          <view class="info-item half">
+            <text class="info-label">取件方式：</text>
+            <text class="info-value">{{orderInfo.orderInfo.pickupType === 1 ? '上门取件' : '网点自寄'}}</text>
+          </view>
+        </view>
+        <view class="info-row">
+          <view class="info-item half">
+            <text class="info-label">付款方式：</text>
+            <text class="info-value">{{orderInfo.orderInfo.paymentMethod === 1 ? '预结' : '到付'}}</text>
+          </view>
+          <view class="info-item half">
+            <text class="info-label">预计到达：</text>
+            <text class="info-value">{{orderInfo.orderInfo.estimatedArrivalTime ? orderInfo.orderInfo.estimatedArrivalTime.substring(0, 16) : '待定'}}</text>
+          </view>
+        </view>
+        <view class="info-item">
+          <text class="info-label">创建时间：</text>
+          <text class="info-value">{{orderInfo.createTime.substring(0, 19)}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 价格信息 -->
+    <view class="info-card">
+      <view class="card-header">
+        <text class="card-title">价格信息</text>
+      </view>
+      <view class="price-content">
+        <view class="price-item">
+          <text class="price-label">基础运费</text>
+          <text class="price-value">¥{{orderInfo.priceInfo.basePrice}}</text>
+        </view>
+        <view class="price-item">
+          <text class="price-label">重量费用</text>
+          <text class="price-value">¥{{orderInfo.priceInfo.weightPrice}}</text>
+        </view>
+        <view class="price-item">
+          <text class="price-label">距离费用</text>
+          <text class="price-value">¥{{orderInfo.priceInfo.distancePrice}}</text>
+        </view>
+        <view class="price-item total">
+          <text class="price-label">总计</text>
+          <text class="price-value">¥{{orderInfo.priceInfo.totalPrice}}</text>
+        </view>
+        <view class="price-item">
+          <text class="price-label">运输距离</text>
+          <text class="price-value">{{orderInfo.priceInfo.distance}}km</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 物流轨迹 -->
+    <view class="info-card">
+      <view class="card-header" bindtap="toggleLogistics">
+        <text class="card-title">物流轨迹</text>
+        <view class="card-action">
+          <text class="action-text">{{showLogistics ? '收起' : '展开'}}</text>
+          <text class="action-arrow {{showLogistics ? 'up' : ''}}">></text>
+        </view>
+      </view>
+      <view class="logistics-content" wx:if="{{showLogistics}}">
+        <view class="logistics-trail">
+          <view 
+            class="trail-item {{index === 0 ? 'current' : ''}}" 
+            wx:for="{{logisticsTrail}}" 
+            wx:key="index"
+          >
+            <view class="trail-icon">
+              <view class="trail-dot {{index === 0 ? 'current' : ''}}"></view>
+              <view class="trail-line" wx:if="{{index < logisticsTrail.length - 1}}"></view>
+            </view>
+            <view class="trail-info">
+              <text class="trail-description">{{item.description}}</text>
+              <text class="trail-location">{{item.location}}</text>
+              <text class="trail-time">{{item.time.substring(0, 19)}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 操作按钮 -->
+    <view class="action-section" wx:if="{{actionButtons.length > 0 || canEditOrder}}">
+      <view class="action-buttons">
+        <button 
+          class="action-btn edit-btn" 
+          wx:if="{{canEditOrder && orderInfo.status === 'pending'}}"
+          bindtap="editOrder"
+        >
+          编辑订单
+        </button>
+        <button 
+          class="action-btn {{item.type}}" 
+          wx:for="{{actionButtons}}" 
+          wx:key="index"
+          data-action="{{item.action}}"
+          bindtap="handleActionClick"
+          loading="{{isUpdating}}"
+        >
+          {{item.text}}
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{!isLoading && !orderInfo}}">
+    <view class="empty-icon">📦</view>
+    <text class="empty-text">订单信息不存在</text>
+    <button class="empty-btn" bindtap="goBack">返回上一页</button>
+  </view>
+</view>

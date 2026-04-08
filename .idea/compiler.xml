@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <annotationProcessing>
+      <profile default="true" name="Default" enabled="true" />
+      <profile name="Maven default annotation processors profile" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <module name="pd-tools-databases" />
+        <module name="pd-tools-user" />
+        <module name="pd-gateway" />
+        <module name="pd-tools-j2cache" />
+        <module name="pd-tools-xss" />
+        <module name="pd-tools-core" />
+        <module name="pd-tools-validator" />
+        <module name="pd-auth-server" />
+        <module name="pd-tools-dozer" />
+        <module name="pd-tools-common" />
+        <module name="pd-tools-swagger2" />
+        <module name="pd-auth-entity" />
+        <module name="pd-tools-jwt" />
+        <module name="pd-tools-log" />
+        <module name="pd-auth-api" />
+        <module name="pd-service-payable-api (1)" />
+        <module name="pd-service-payable-api (2)" />
+      </profile>
+      <profile name="Annotation profile for pinda-tms-java" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$PROJECT_DIR$/../../repository/org/projectlombok/lombok/1.18.26/lombok-1.18.26.jar" />
+        </processorPath>
+        <module name="pd-service-customer-domain" />
+        <module name="pd-pickup" />
+        <module name="pd-service-reconciliation-domain" />
+        <module name="pd-service-user-domain" />
+        <module name="pd-service-work-domain" />
+        <module name="pd-service-resource-domain" />
+        <module name="pd-user" />
+        <module name="pd-base" />
+        <module name="pd-dispatch" />
+        <module name="pd-service-monitor-domain" />
+        <module name="pd-service-reconciliation-api" />
+        <module name="pd-aggregation" />
+        <module name="pd-service-geofence-domain" />
+        <module name="pd-service-resource-api" />
+        <module name="pd-web-manager" />
+        <module name="pd-rate" />
+        <module name="pd-service-oms-api" />
+        <module name="pd-service-user-api" />
+        <module name="pd-service-cargo-domain" />
+        <module name="pd-druid" />
+        <module name="pd-service-billing-api" />
+        <module name="pd-payable" />
+        <module name="pd-service-payable-api" />
+        <module name="pd-monitor" />
+        <module name="pd-service-dispatch-api" />
+        <module name="pd-service-performance-domain" />
+        <module name="pd-service-aggregation-domain" />
+        <module name="pd-service-base-api" />
+        <module name="pd-service-payable-domain" />
+        <module name="pd-service-rate-domain" />
+        <module name="pd-netty" />
+        <module name="pd-resource" />
+        <module name="pd-reconciliation" />
+        <module name="pd-partner" />
+        <module name="pd-web-courier" />
+        <module name="pd-billing" />
+        <module name="pd-service-monitor-api" />
+        <module name="pd-oms" />
+        <module name="pd-service-pickup-api" />
+        <module name="pd-web-customer" />
+        <module name="pd-geofence" />
+        <module name="pd-service-location-domain" />
+        <module name="pd-service-billing-domain" />
+        <module name="pd-work" />
+        <module name="pd-service-work-api" />
+        <module name="pd-service-signature-api" />
+        <module name="pd-performance" />
+        <module name="pd-service-aggregation-api" />
+        <module name="pd-signature" />
+        <module name="pd-web-driver" />
+        <module name="pd-service-pickup-domain" />
+        <module name="pd-service-signature-domain" />
+        <module name="pd-service-performance-api" />
+        <module name="pd-tracking" />
+        <module name="pd-service-base-domain" />
+        <module name="pd-service-rate-api" />
+        <module name="pd-location" />
+        <module name="pd-service-oms-domain" />
+        <module name="pd-service-cargo-api" />
+        <module name="pd-service-geofence-api" />
+        <module name="pd-cargo" />
+        <module name="pd-service-location-api" />
+      </profile>
+      <profile name="Annotation profile for pd-common" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$PROJECT_DIR$/../../repository/org/projectlombok/lombok/1.18.4/lombok-1.18.4.jar" />
+        </processorPath>
+        <module name="pd-common" />
+      </profile>
+    </annotationProcessing>
+    <bytecodeTargetLevel target="17" />
+  </component>
+  <component name="JavacSettings">
+    <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="pd-aggregation" options="-parameters -parameters" />
+      <module name="pd-auth-api" options="-parameters" />
+      <module name="pd-auth-entity" options="-parameters" />
+      <module name="pd-auth-server" options="-parameters" />
+      <module name="pd-base" options="-parameters -parameters" />
+      <module name="pd-billing" options="-parameters -parameters" />
+      <module name="pd-cargo" options="-parameters -parameters" />
+      <module name="pd-common" options="-parameters -parameters" />
+      <module name="pd-dispatch" options="-parameters -parameters" />
+      <module name="pd-druid" options="-parameters -parameters" />
+      <module name="pd-gateway" options="-parameters" />
+      <module name="pd-geofence" options="-parameters -parameters" />
+      <module name="pd-location" options="-parameters -parameters" />
+      <module name="pd-monitor" options="-parameters -parameters" />
+      <module name="pd-netty" options="-parameters -parameters" />
+      <module name="pd-oms" options="-parameters -parameters" />
+      <module name="pd-partner" options="-parameters -parameters" />
+      <module name="pd-payable" options="-parameters -parameters" />
+      <module name="pd-performance" options="-parameters -parameters" />
+      <module name="pd-pickup" options="-parameters -parameters" />
+      <module name="pd-rate" options="-parameters -parameters" />
+      <module name="pd-reconciliation" options="-parameters -parameters" />
+      <module name="pd-resource" options="-parameters -parameters" />
+      <module name="pd-service-aggregation-api" options="-parameters -parameters" />
+      <module name="pd-service-aggregation-domain" options="-parameters -parameters" />
+      <module name="pd-service-api" options="-parameters -parameters" />
+      <module name="pd-service-base-api" options="-parameters -parameters" />
+      <module name="pd-service-base-domain" options="-parameters -parameters" />
+      <module name="pd-service-billing-api" options="-parameters -parameters" />
+      <module name="pd-service-billing-domain" options="-parameters -parameters" />
+      <module name="pd-service-cargo-api" options="-parameters -parameters" />
+      <module name="pd-service-cargo-domain" options="-parameters -parameters" />
+      <module name="pd-service-customer-domain" options="-parameters -parameters" />
+      <module name="pd-service-dispatch-api" options="-parameters -parameters" />
+      <module name="pd-service-geofence-api" options="-parameters -parameters" />
+      <module name="pd-service-geofence-domain" options="-parameters -parameters" />
+      <module name="pd-service-location-api" options="-parameters -parameters" />
+      <module name="pd-service-location-domain" options="-parameters -parameters" />
+      <module name="pd-service-monitor-api" options="-parameters -parameters" />
+      <module name="pd-service-monitor-domain" options="-parameters -parameters" />
+      <module name="pd-service-oms-api" options="-parameters -parameters" />
+      <module name="pd-service-oms-domain" options="-parameters -parameters" />
+      <module name="pd-service-payable-api" options="-parameters -parameters" />
+      <module name="pd-service-payable-domain" options="-parameters -parameters" />
+      <module name="pd-service-performance-api" options="-parameters -parameters" />
+      <module name="pd-service-performance-domain" options="-parameters -parameters" />
+      <module name="pd-service-pickup-api" options="-parameters -parameters" />
+      <module name="pd-service-pickup-domain" options="-parameters -parameters" />
+      <module name="pd-service-rate-api" options="-parameters -parameters" />
+      <module name="pd-service-rate-domain" options="-parameters -parameters" />
+      <module name="pd-service-reconciliation-api" options="-parameters -parameters" />
+      <module name="pd-service-reconciliation-domain" options="-parameters -parameters" />
+      <module name="pd-service-resource-api" options="-parameters -parameters" />
+      <module name="pd-service-resource-domain" options="-parameters -parameters" />
+      <module name="pd-service-signature-api" options="-parameters -parameters" />
+      <module name="pd-service-signature-domain" options="-parameters -parameters" />
+      <module name="pd-service-user-api" options="-parameters -parameters" />
+      <module name="pd-service-user-domain" options="-parameters -parameters" />
+      <module name="pd-service-work-api" options="-parameters -parameters" />
+      <module name="pd-service-work-domain" options="-parameters -parameters" />
+      <module name="pd-signature" options="-parameters -parameters" />
+      <module name="pd-tools-common" options="-parameters" />
+      <module name="pd-tools-core" options="-parameters" />
+      <module name="pd-tools-databases" options="-parameters" />
+      <module name="pd-tools-dozer" options="-parameters" />
+      <module name="pd-tools-j2cache" options="-parameters" />
+      <module name="pd-tools-jwt" options="-parameters" />
+      <module name="pd-tools-log" options="-parameters" />
+      <module name="pd-tools-swagger2" options="-parameters" />
+      <module name="pd-tools-user" options="-parameters" />
+      <module name="pd-tools-validator" options="-parameters" />
+      <module name="pd-tools-xss" options="-parameters" />
+      <module name="pd-tracking" options="-parameters -parameters" />
+      <module name="pd-user" options="-parameters -parameters" />
+      <module name="pd-web" options="-parameters -parameters" />
+      <module name="pd-web-courier" options="-parameters -parameters" />
+      <module name="pd-web-customer" options="-parameters -parameters" />
+      <module name="pd-web-driver" options="-parameters -parameters" />
+      <module name="pd-web-manager" options="-parameters -parameters" />
+      <module name="pd-work" options="-parameters -parameters" />
+      <module name="pinda-tms-java" options="-parameters -parameters" />
+    </option>
+  </component>
+</project>

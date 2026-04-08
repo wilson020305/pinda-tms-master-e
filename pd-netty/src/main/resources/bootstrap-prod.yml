@@ -1,0 +1,37 @@
+spring:
+  cloud:
+    nacos:
+      username: pinda
+      password: pinda
+      discovery:
+        server-addr: 192.168.1.80:8848
+        group: pinda-tms
+        namespace: 1cb93ce4-dc0e-4730-b759-d35fd7ed93c3
+      config:
+        server-addr: 192.168.1.80:8848
+        file-extension: yml
+        group: pinda-tms
+        namespace: 1cb93ce4-dc0e-4730-b759-d35fd7ed93c3
+
+  # jackson时间格式化
+  jackson:
+    time-zone: GMT+8
+    date-format: yyyy-MM-dd HH:mm:ss
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+      enabled: true
+  # kafka - 暂时禁用，避免循环引用
+  # kafka:
+  #   bootstrap-servers: localhost:9092
+  #   listener:
+  #     concurrency: 3
+  #   producer:
+  #     retries: 0
+  #     batch-size: 16384
+  #     buffer-memory: 33554432
+  #     key-serializer: org.apache.kafka.common.serialization.StringSerializer
+  #     value-serializer: org.apache.kafka.common.serialization.StringSerializer
+  #   consumer:
+  #     group-id: netty-group

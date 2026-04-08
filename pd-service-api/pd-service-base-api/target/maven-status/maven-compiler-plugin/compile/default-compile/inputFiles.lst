@@ -1,0 +1,11 @@
+D:\pinda-tms-master-e\pinda-tms-master-e\pd-service-api\pd-service-base-api\src\main\java\com\itheima\pinda\feign\transportline\TransportTripsFeign.java
+D:\pinda-tms-master-e\pinda-tms-master-e\pd-service-api\pd-service-base-api\src\main\java\com\itheima\pinda\feign\user\DriverFeign.java
+D:\pinda-tms-master-e\pinda-tms-master-e\pd-service-api\pd-service-base-api\src\main\java\com\itheima\pinda\feign\agency\AgencyScopeFeign.java
+D:\pinda-tms-master-e\pinda-tms-master-e\pd-service-api\pd-service-base-api\src\main\java\com\itheima\pinda\feign\common\GoodsTypeFeign.java
+D:\pinda-tms-master-e\pinda-tms-master-e\pd-service-api\pd-service-base-api\src\main\java\com\itheima\pinda\feign\agency\FleetFeign.java
+D:\pinda-tms-master-e\pinda-tms-master-e\pd-service-api\pd-service-base-api\src\main\java\com\itheima\pinda\feign\transportline\TransportLineFeign.java
+D:\pinda-tms-master-e\pinda-tms-master-e\pd-service-api\pd-service-base-api\src\main\java\com\itheima\pinda\feign\truck\TruckFeign.java
+D:\pinda-tms-master-e\pinda-tms-master-e\pd-service-api\pd-service-base-api\src\main\java\com\itheima\pinda\feign\transportline\TransportLineTypeFeign.java
+D:\pinda-tms-master-e\pinda-tms-master-e\pd-service-api\pd-service-base-api\src\main\java\com\itheima\pinda\feign\user\CourierScopeFeign.java
+D:\pinda-tms-master-e\pinda-tms-master-e\pd-service-api\pd-service-base-api\src\main\java\com\itheima\pinda\feign\truck\TruckLicenseFeign.java
+D:\pinda-tms-master-e\pinda-tms-master-e\pd-service-api\pd-service-base-api\src\main\java\com\itheima\pinda\feign\truck\TruckTypeFeign.java

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CORS配置修复测试</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .test-button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-button:hover {
+            background: #45a049;
+        }
+        .result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+            background: #f9f9f9;
+            border-left: 4px solid #4CAF50;
+        }
+        .result.error {
+            border-left-color: #f44336;
+            background: #ffebee;
+        }
+        .result.success {
+            border-left-color: #4CAF50;
+            background: #e8f5e8;
+        }
+        .config {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 CORS配置修复测试</h1>
+        
+        <div class="config">
+            <h3>📋 CORS配置修复内容</h3>
+            <p><strong>修复1:</strong> 移除了重复的CORS配置Bean</p>
+            <p><strong>修复2:</strong> 将allowedOrigins("*")改为allowedOriginPatterns("*")</p>
+            <p><strong>修复3:</strong> 保留了allowCredentials(true)支持</p>
+        </div>
+
+        <h3>🧪 CORS测试</h3>
+        <button class="test-button" onclick="testDirectCORS()">直接跨域测试</button>
+        <button class="test-button" onclick="testProxyCORS()">代理跨域测试</button>
+        <button class="test-button" onclick="testComplexCORS()">复杂请求测试</button>
+        <button class="test-button" onclick="clearResults()">清除结果</button>
+
+        <div id="test-results"></div>
+    </div>
+
+    <script>
+        function addResult(title, content, type = 'success') {
+            const resultsDiv = document.getElementById('test-results');
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `result ${type}`;
+            resultDiv.innerHTML = `
+                <h4>${title}</h4>
+                <div>${content}</div>
+                <small>时间: ${new Date().toLocaleTimeString()}</small>
+            `;
+            resultsDiv.appendChild(resultDiv);
+        }
+
+        async function testDirectCORS() {
+            try {
+                const response = await fetch('http://localhost:8191/tms-api/test/health', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Test-Header': 'test-value'
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    addResult('直接跨域测试', `✅ 成功 - ${data.message}`, 'success');
+                } else {
+                    addResult('直接跨域测试', `⚠️ 响应异常: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                if (error.message.includes('CORS')) {
+                    addResult('直接跨域测试', '❌ CORS错误，配置仍有问题', 'error');
+                } else {
+                    addResult('直接跨域测试', `❌ 请求失败: ${error.message}`, 'error');
+                }
+            }
+        }
+
+        async function testProxyCORS() {
+            try {
+                const response = await fetch('/api/test/health', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Test-Header': 'test-value'
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    addResult('代理跨域测试', `✅ 成功 - ${data.message}`, 'success');
+                } else {
+                    addResult('代理跨域测试', `⚠️ 响应异常: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                addResult('代理跨域测试', `❌ 请求失败: ${error.message}`, 'error');
+            }
+        }
+
+        async function testComplexCORS() {
+            try {
+                // 测试OPTIONS预检请求
+                const response = await fetch('http://localhost:8191/tms-api/test/health', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Custom-Header': 'custom-value',
+                        'Authorization': 'Bearer test-token'
+                    },
+                    body: JSON.stringify({test: 'data'})
+                });
+                
+                if (response.ok) {
+                    addResult('复杂请求测试', '✅ 成功 - 预检请求通过', 'success');
+                } else {
+                    addResult('复杂请求测试', `⚠️ 响应异常: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                if (error.message.includes('CORS')) {
+                    addResult('复杂请求测试', '❌ CORS预检请求失败', 'error');
+                } else {
+                    addResult('复杂请求测试', `❌ 请求失败: ${error.message}`, 'error');
+                }
+            }
+        }
+
+        function clearResults() {
+            document.getElementById('test-results').innerHTML = '';
+        }
+
+        // 页面加载完成后自动测试
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                testDirectCORS();
+                setTimeout(() => testProxyCORS(), 1000);
+                setTimeout(() => testComplexCORS(), 2000);
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
